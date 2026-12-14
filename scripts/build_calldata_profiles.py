@@ -37,6 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from execution_index import dataset  # noqa: E402
 from execution_index.calldata import (  # noqa: E402
     SELECTOR_INCH_SWAP,
     SELECTOR_INCH_UNOSWAP,
@@ -192,8 +193,9 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", default="data/raw")
+    parser.add_argument("--archive", default="data/archive")
     parser.add_argument("--out", default="data/calldata_profiles.json")
-    parser.add_argument("--cache", default="data/raw/calldata_cache.json")
+    parser.add_argument("--cache", default="data/cache/calldata_cache.json")
     parser.add_argument(
         "--split",
         action="store_true",
@@ -202,31 +204,31 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    files = sorted(
-        os.path.join(args.raw, name)
-        for name in os.listdir(args.raw)
-        if name.endswith(".ndjson")
-    )
-    if not files:
-        print("no raw files found", file=sys.stderr)
+    records = list(dataset.iter_records(args.raw, args.archive))
+    if not records:
+        print("no raw records found", file=sys.stderr)
         return 1
-    path = files[-1]
 
     outputs: dict[str, int] = {}
     hashes: list[str] = []
     seen: set[str] = set()
     blocks: list[int] = []
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
-            record = json.loads(line)
-            tx_hash = record["tx_hash"]
-            amount0 = int(record["amount0"])
-            amount1 = int(record["amount1"])
-            outputs[tx_hash] = abs(amount1) if amount0 > 0 else abs(amount0)
-            blocks.append(int(record["block_number"]))
-            if tx_hash not in seen:
-                seen.add(tx_hash)
-                hashes.append(tx_hash)
+    block_of: dict[str, int] = {}
+    calldata: dict[str, str] = {}
+    for record in records:
+        tx_hash = str(record["tx_hash"]).lower()
+        amount0 = int(record["amount0"])
+        amount1 = int(record["amount1"])
+        outputs[tx_hash] = abs(amount1) if amount0 > 0 else abs(amount0)
+        blocks.append(int(record["block_number"]))
+        block_of[tx_hash] = int(record["block_number"])
+        if tx_hash not in seen:
+            seen.add(tx_hash)
+            hashes.append(tx_hash)
+        calldata_value = record.get("tx_input")
+        if calldata_value:
+            calldata[tx_hash] = calldata_value
+    del records
 
     first_block = min(blocks)
     last_block = max(blocks)
@@ -238,40 +240,52 @@ def main() -> int:
         discovery_blocks = set(blocks)
         validation_blocks = set()
 
+    # The raw records carry the transaction calldata, so the chain is only
+    # asked for the transactions whose calldata the collector could not
+    # fetch. The cache is keyed by transaction hash, so it survives the
+    # collection cycles.
     cache_path = args.cache
     cache: dict = {}
     if os.path.exists(cache_path):
         try:
-            cache = json.load(open(cache_path, encoding="utf-8"))
+            with open(cache_path, "r", encoding="utf-8") as handle:
+                cache = json.load(handle)
         except Exception:
             cache = {}
-    # The cache is only valid for the dataset it was built from.
-    if cache.get("source") != os.path.basename(path):
-        cache = {}
+    cached = cache.get("transactions", {}) if isinstance(cache, dict) else {}
 
-    transactions = cache.get("transactions", {})
-    missing = [tx_hash for tx_hash in hashes if tx_hash not in transactions]
-    if missing:
+    missing = [tx_hash for tx_hash in hashes if tx_hash not in calldata]
+    fetched_from_cache = 0
+    still_missing: list[str] = []
+    for tx_hash in missing:
+        entry = cached.get(tx_hash)
+        if entry and entry.get("input"):
+            calldata[tx_hash] = entry["input"]
+            fetched_from_cache += 1
+        else:
+            still_missing.append(tx_hash)
+    if still_missing:
         rpc = JsonRpc(BATCH_ENDPOINT)
-        fetched = rpc.get_transactions(missing)
+        fetched = rpc.get_transactions(still_missing)
         for tx_hash, transaction in fetched.items():
-            transactions[tx_hash] = {
-                "to": transaction.get("to"),
-                "input": transaction.get("input"),
-            }
+            value = transaction.get("input")
+            if value:
+                calldata[tx_hash] = value
+                cached[tx_hash] = {"to": transaction.get("to"), "input": value}
+    if still_missing:
         os.makedirs(os.path.dirname(cache_path) or ".", exist_ok=True)
         with open(cache_path, "w", encoding="utf-8") as handle:
-            json.dump(
-                {"source": os.path.basename(path), "transactions": transactions},
-                handle,
-            )
-    print(f"transactions with calldata: {len(transactions)}")
+            json.dump({"transactions": cached}, handle)
+    print(
+        f"transactions: {len(hashes)}, with calldata: {len(calldata)}, "
+        f"from the cache: {fetched_from_cache}, fetched from the chain: {len(still_missing)}"
+    )
 
-    block_of: dict[str, int] = {}
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
-            record = json.loads(line)
-            block_of[record["tx_hash"]] = int(record["block_number"])
+    transactions = {
+        tx_hash: {"to": None, "input": calldata[tx_hash]}
+        for tx_hash in hashes
+        if tx_hash in calldata
+    }
 
     def restrict(allowed: set[int]) -> tuple[dict[str, int], dict[str, dict]]:
         selected_outputs = {
@@ -335,7 +349,14 @@ def main() -> int:
             "derived from Arbitrum One swap data."
         ),
         "chain_id": 42161,
-        "source_dataset": os.path.basename(path),
+        "source_dataset": {
+            "raw_directory": args.raw,
+            "archive_directory": args.archive,
+            "from_block": first_block,
+            "to_block": last_block,
+            "records": len(blocks),
+            "transactions": len(hashes),
+        },
         "discovery": {
             "from_block": min(discovery_blocks) if discovery_blocks else None,
             "to_block": max(discovery_blocks) if discovery_blocks else None,

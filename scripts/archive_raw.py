@@ -39,6 +39,12 @@ def archive_window(path: str, archive_dir: str) -> dict:
                 records += 1
             sink.write(line)
 
+    # The window metadata travels with the window.
+    metadata_source = os.path.join(os.path.dirname(path), f"{stem}.json")
+    metadata_target = os.path.join(archive_dir, f"{stem}.json")
+    if os.path.exists(metadata_source) and not os.path.exists(metadata_target):
+        shutil.copyfile(metadata_source, metadata_target)
+
     return {
         "window": name,
         "status": "archived",
@@ -75,6 +81,9 @@ def main() -> int:
         if args.remove and result["status"] == "archived":
             os.remove(path)
             result["raw_removed"] = True
+            metadata = path[: -len(".ndjson")] + ".json"
+            if os.path.exists(metadata):
+                os.remove(metadata)
 
     index_path = os.path.join(args.archive, "index.json")
     index = {"windows": []}

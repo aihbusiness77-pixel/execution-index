@@ -7,7 +7,7 @@ number carries its window. One number per line.
 
 The spoken version of this deck is in the speaker notes under each slide.
 The ninety second demo script, which is a different artifact, is in
-[`README.md`](README.md) section 11.
+[`README.md`](README.md) section 12.
 
 ---
 

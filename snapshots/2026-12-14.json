@@ -552,6 +552,26 @@
     "swaps_measured": 4796,
     "swaps_with_variable_fee": 1171
   },
+  "dataset": {
+    "archived_windows": 1,
+    "covered_blocks": 19992,
+    "first_block": 533063429,
+    "gap_blocks": 0,
+    "gaps": [],
+    "last_block": 533083420,
+    "ranges": [
+      {
+        "archived": true,
+        "from_block": 533063429,
+        "records": 4835,
+        "requested": false,
+        "to_block": 533083420,
+        "window": "swaps_20261214T001115Z.ndjson.gz"
+      }
+    ],
+    "span_blocks": 19992,
+    "windows": 1
+  },
   "fee_sensitivity": {
     "fee_range_ppm": {
       "0x30c83aaecc7ceabea96b881a62729a1df366efd5": [
@@ -611,5 +631,5 @@
     },
     "pools_with_a_moving_fee": 5
   },
-  "generated_at": "2026-12-14T20:35:58.214720+00:00"
+  "generated_at": "2026-12-14T21:58:29.544184+00:00"
 }

@@ -38,7 +38,7 @@ Rules for the deck: no more than six words per bullet, no emoji, one number per 
 
 No dead air. No narration that is not pointing at a number.
 
-The full spoken script is in the root `README.md`, section 11. Rehearse
+The full spoken script is in the root `README.md`, section 12. Rehearse
 that one, not this table.
 
 ## 4. Judge Q&A bank
@@ -109,7 +109,7 @@ Terms: $10K on contracting, $5K on deliverable, rolling applications, no deadlin
 |---|---|
 | Project name and tagline match the kit | Done |
 | Deck, six slides, English, no emoji | Done, `DECK.md`, with speaker notes and a test that checks its numbers against the summary |
-| Demo video, 90 seconds, uploaded | Not started, script is in `README.md` section 11 |
+| Demo video, 90 seconds, uploaded | Not started, script is in `README.md` section 12 |
 | Live public URL for the snapshot | Blocked on the GitHub repository |
 | Repository public, with license | License and citation are written, the push is pending |
 | Reproduction command tested from a fresh clone | The contract is tested against the committed archive; a fresh clone is pending |

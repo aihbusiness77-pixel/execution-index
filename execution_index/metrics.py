@@ -28,6 +28,7 @@ import os
 from dataclasses import dataclass
 from typing import Any, Iterable
 
+from . import dataset
 from .decode import pool_price_from_sqrt, realized_price, shortfall_bps
 
 # Pre-registered reporting thresholds, in basis points.
@@ -126,64 +127,107 @@ class Swap:
         return self.amount_in_human * self.price_token_in_usd
 
 
-def load_raw(directory: str, fee_map: dict[str, int] | None = None) -> list[Swap]:
-    """Load every raw record from a directory, de-duplicated."""
+def load_raw(
+    directory: str,
+    fee_map: dict[str, int] | None = None,
+    archive_directory: str | None = None,
+    profiles: dict[str, Any] | None = None,
+) -> list[Swap]:
+    """Load every raw record from the dataset, de-duplicated.
+
+    The dataset is the live directory plus the archive. The archive is the
+    durable form and the repository is the database, so a fresh checkout
+    that has the archive can rebuild every published number without
+    asking the chain for anything.
+
+    The trader's output bound is decoded here rather than being stored in
+    the raw record. The raw record keeps the transaction calldata, and the
+    decoding is a function of that calldata and of the current profiles.
+    Decoding at load time means the archive never has to be rewritten when
+    the decoder improves, and the change shows up as a diff of the derived
+    rows on the same block range, which is what the audit trail is for.
+    """
+    from .calldata import decode_limit, load_profiles
+
     fee_map = fee_map or {}
+    if profiles is None:
+        profiles = load_profiles()
+
+    counts = dataset.transaction_counts(directory, archive_directory)
+
     seen: set[tuple[str, str, int]] = set()
     swaps: list[Swap] = []
-    for path in sorted(glob.glob(os.path.join(directory, "*.ndjson"))):
-        with open(path, "r", encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if not line:
-                    continue
-                record = json.loads(line)
-                key = (record["pool_address"], record["tx_hash"], record["log_index"])
-                if key in seen:
-                    continue
-                seen.add(key)
-                pool_address = record["pool_address"]
-                swaps.append(
-                    Swap(
-                        block_number=int(record["block_number"]),
-                        log_index=int(record["log_index"]),
-                        tx_hash=record["tx_hash"],
-                        pool_address=pool_address,
-                        token0=record["token0"],
-                        token1=record["token1"],
-                        decimals0=int(record["decimals0"]),
-                        decimals1=int(record["decimals1"]),
-                        amount0=int(record["amount0"]),
-                        amount1=int(record["amount1"]),
-                        sqrt_price_x96=int(record["sqrt_price_x96"]),
-                        liquidity=int(record["liquidity"]),
-                        tick=int(record["tick"]),
-                        fee_ppm=int(
-                            record.get("fee_ppm", fee_map.get(pool_address, 0))
-                        ),
-                        fee_source=record.get("fee_source", "frozen"),
-                        variable_fee=bool(record.get("variable_fee", False)),
-                        pool_protocol=record.get("pool_protocol", ""),
-                        tx_to=record.get("tx_to"),
-                        tx_selector=record.get("tx_selector"),
-                        venue_class=record.get("venue_class", "unknown"),
-                        venue_address=record.get("venue_address"),
-                        amount_out_min_raw=(
-                            int(record["amount_out_min_raw"])
-                            if record.get("amount_out_min_raw") is not None
-                            else None
-                        ),
-                        amount_out_exact_raw=(
-                            int(record["amount_out_exact_raw"])
-                            if record.get("amount_out_exact_raw") is not None
-                            else None
-                        ),
-                        min_output_source=record.get("min_output_source"),
-                        order_type=record.get("order_type"),
-                        limit_validated=record.get("limit_validated"),
-                        price_token_in_usd=record.get("price_token_in_usd"),
-                    )
-                )
+    for record in dataset.iter_records(directory, archive_directory):
+        key = dataset.record_key(record)
+        if key in seen:
+            continue
+        seen.add(key)
+        pool_address = record["pool_address"]
+        fee_ppm = int(record.get("fee_ppm", fee_map.get(pool_address, 0)))
+
+        amount_out_min_raw = record.get("amount_out_min_raw")
+        amount_out_exact_raw = record.get("amount_out_exact_raw")
+        min_output_source = record.get("min_output_source")
+        order_type = record.get("order_type")
+        limit_validated = record.get("limit_validated")
+
+        calldata = record.get("tx_input")
+        if calldata:
+            amount0 = int(record["amount0"])
+            amount1 = int(record["amount1"])
+            realised = abs(amount1) if amount0 > 0 else abs(amount0)
+            limit = decode_limit(
+                calldata,
+                record["token0"],
+                record["token1"],
+                fee_ppm,
+                realised_out=realised,
+                swaps_in_transaction=counts.get(str(record["tx_hash"]).lower(), 1),
+                profiles=profiles,
+            )
+            if limit is not None:
+                amount_out_min_raw = limit.amount_out_min_raw
+                amount_out_exact_raw = limit.amount_out_exact_raw
+                min_output_source = limit.source
+                order_type = limit.order_type
+                limit_validated = limit.validated
+
+        swaps.append(
+            Swap(
+                block_number=int(record["block_number"]),
+                log_index=int(record["log_index"]),
+                tx_hash=record["tx_hash"],
+                pool_address=pool_address,
+                token0=record["token0"],
+                token1=record["token1"],
+                decimals0=int(record["decimals0"]),
+                decimals1=int(record["decimals1"]),
+                amount0=int(record["amount0"]),
+                amount1=int(record["amount1"]),
+                sqrt_price_x96=int(record["sqrt_price_x96"]),
+                liquidity=int(record["liquidity"]),
+                tick=int(record["tick"]),
+                fee_ppm=fee_ppm,
+                fee_source=record.get("fee_source", "frozen"),
+                variable_fee=bool(record.get("variable_fee", False)),
+                pool_protocol=record.get("pool_protocol", ""),
+                tx_to=record.get("tx_to"),
+                tx_selector=record.get("tx_selector"),
+                venue_class=record.get("venue_class", "unknown"),
+                venue_address=record.get("venue_address"),
+                amount_out_min_raw=(
+                    int(amount_out_min_raw) if amount_out_min_raw is not None else None
+                ),
+                amount_out_exact_raw=(
+                    int(amount_out_exact_raw) if amount_out_exact_raw is not None else None
+                ),
+                min_output_source=min_output_source,
+                order_type=order_type,
+                limit_validated=limit_validated,
+                price_token_in_usd=record.get("price_token_in_usd"),
+            )
+        )
+    swaps.sort(key=lambda swap: (swap.block_number, swap.log_index))
     return swaps
 
 

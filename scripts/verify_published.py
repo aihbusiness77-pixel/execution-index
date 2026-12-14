@@ -1,0 +1,89 @@
+"""Check the published numbers against the numbers recomputed from the archive.
+
+The archive is the database. This script rebuilds the metrics from it,
+offline, with no network access, and compares them with the published
+summary and the published snapshot. If the two differ, the repository is
+not reproducing its own numbers, and that is a defect.
+
+Usage:
+    python scripts/verify_published.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from execution_index import dataset, metrics  # noqa: E402
+from execution_index.pools import load_universe  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The envelope carries a generation time. The metric tables do not.
+ENVELOPE_KEYS = ("generated_at",)
+
+
+def load_json(path: str) -> dict:
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", default=os.path.join(ROOT, "data", "archive"))
+    parser.add_argument("--summary", default=os.path.join(ROOT, "data", "derived", "summary.json"))
+    parser.add_argument("--pools", default=os.path.join(ROOT, "data", "pools.json"))
+    args = parser.parse_args()
+
+    fee_map = {
+        pool["address"]: int(pool.get("fee_ppm", 0))
+        for pool in load_universe(args.pools)
+    }
+
+    swaps = metrics.load_raw(None, fee_map=fee_map, archive_directory=args.archive)
+    if not swaps:
+        print(f"the archive at {args.archive} holds no records", file=sys.stderr)
+        return 1
+    result = metrics.compute(swaps)
+    result["dataset"] = dataset.coverage(None, args.archive)
+
+    published = load_json(args.summary)
+    for key in ENVELOPE_KEYS:
+        published.pop(key, None)
+        result.pop(key, None)
+    result.pop("_rows", None)
+
+    differences = []
+    for section in sorted(set(published) | set(result)):
+        before = published.get(section)
+        after = result.get(section)
+        if json.dumps(before, sort_keys=True) != json.dumps(after, sort_keys=True):
+            differences.append(section)
+
+    print(
+        json.dumps(
+            {
+                "records_in_the_archive": len(swaps),
+                "sections_compared": len(published),
+                "sections_that_differ": differences,
+            },
+            indent=2,
+        )
+    )
+    if differences:
+        print(
+            "the published numbers differ from the numbers recomputed from the archive: "
+            + ", ".join(differences),
+            file=sys.stderr,
+        )
+        return 1
+    print("the published numbers are reproduced from the archive")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

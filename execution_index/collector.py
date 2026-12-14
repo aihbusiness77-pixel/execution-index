@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any
 
@@ -25,6 +26,10 @@ from .decode import SWAP_TOPIC0, decode_swap_log
 from .fees import FeeSchedule, build_schedules, save_schedules
 from .rpc import DEFAULT_ENDPOINTS, JsonRpc
 from .venue import VenueRegistry, default_registry
+
+# How many pools are queried at the same time. The endpoint is public and
+# free, so the collector stays polite rather than fast.
+LOG_WORKERS = 4
 
 
 def load_json(path: str, default: Any = None) -> Any:
@@ -105,13 +110,24 @@ def collect(
         f"{len(changed)} pools changed fee inside the window"
     )
 
-    records: list[dict[str, Any]] = []
-    for pool in universe:
+    def fetch_logs(pool: dict[str, Any]) -> tuple[str, list[dict] | None]:
         address = pool["address"]
         try:
-            logs = rpc.get_logs(address, SWAP_TOPIC0, from_block, to_block)
+            return address, rpc.get_logs(address, SWAP_TOPIC0, from_block, to_block)
         except Exception as exc:
             print(f"logs failed for {pool.get('name', address)}: {exc}")
+            return address, None
+
+    # The pools are queried at the same time, a few at a time. The endpoint
+    # is public and free, so the collector stays polite rather than fast,
+    # but a long catch-up window has to finish inside the workflow timeout.
+    print(f"reading the swap events of {len(universe)} pools")
+    with ThreadPoolExecutor(max_workers=LOG_WORKERS) as executor:
+        fetched = list(executor.map(fetch_logs, universe))
+
+    records: list[dict[str, Any]] = []
+    for pool, (address, logs) in zip(universe, fetched):
+        if logs is None:
             continue
         schedule = schedules.get(address.lower())
         for log in logs:
@@ -249,6 +265,16 @@ def collect(
         "collected_at": datetime.now(timezone.utc).isoformat(),
         "endpoint": rpc.url,
     }
+
+    # The window metadata is written next to the window itself. The archive
+    # carries it along, so the block range that was asked for is part of the
+    # published record and a gap in the series can be detected rather than
+    # inferred from the records that happen to exist.
+    metadata_path = out_path[: -len(".ndjson")] + ".json"
+    with open(metadata_path, "w", encoding="utf-8") as handle:
+        json.dump(summary, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+
     print(json.dumps(summary, indent=2))
     return summary
 

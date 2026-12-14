@@ -3,6 +3,10 @@ name: Snapshot
 # A dated snapshot is published once a day. The snapshot is the citable
 # artifact: a human readable table and a machine readable file, both with
 # the block range, the coverage and the limitations attached.
+#
+# The snapshot is computed over the whole series, not over the last
+# window. The archive is the database, so the metrics are the metrics of
+# every window collected so far.
 
 on:
   schedule:
@@ -20,7 +24,7 @@ jobs:
   snapshot:
     name: Publish the daily snapshot
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -28,14 +32,20 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Locate the trader's output bound arguments
+        run: python scripts/build_calldata_profiles.py --raw data/raw --archive data/archive --split
+
       - name: Compute the metrics
-        run: python scripts/compute.py --raw data/raw --date "$(date -u +%Y-%m-%d)"
+        run: python scripts/compute.py --raw data/raw --archive data/archive --date "$(date -u +%Y-%m-%d)"
+
+      - name: Draw the figures
+        run: python scripts/figures.py
 
       - name: Commit the snapshot
         run: |
           git config user.name "execution-index-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add snapshots data/derived || true
+          git add snapshots data/derived data/calldata_profiles.json paper/figures || true
           if git diff --cached --quiet; then
             echo "the snapshot did not change"
           else

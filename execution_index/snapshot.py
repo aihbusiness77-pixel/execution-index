@@ -109,6 +109,37 @@ def render(result: dict[str, Any], snapshot_date: str) -> str:
     lines.append(f"Swaps without a USD price, excluded from size buckets: {m2['swaps_without_price']}")
     lines.append("")
 
+    dataset_info = result.get("dataset", {})
+    if dataset_info:
+        lines.append("## Dataset coverage")
+        lines.append("")
+        lines.append(
+            "The dataset is the collection series. Every window is archived, and the "
+            "block ranges below are the ranges that were asked for, so a gap in the "
+            "series is visible rather than implied."
+        )
+        lines.append("")
+        lines.append("| Field | Value |")
+        lines.append("|---|---|")
+        lines.append(f"| Collection windows | {dataset_info['windows']} |")
+        lines.append(f"| Archived windows | {dataset_info['archived_windows']} |")
+        lines.append(f"| First block of the series | {dataset_info['first_block']} |")
+        lines.append(f"| Last block of the series | {dataset_info['last_block']} |")
+        lines.append(f"| Blocks covered | {dataset_info['covered_blocks']} |")
+        lines.append(f"| Blocks between the first and the last | {dataset_info['span_blocks']} |")
+        lines.append(f"| Missing blocks | {dataset_info['gap_blocks']} |")
+        gaps = dataset_info.get("gaps", [])
+        if gaps:
+            lines.append("")
+            lines.append("| Gap | From block | To block | Blocks |")
+            lines.append("|---|---|---|---|")
+            for gap in gaps:
+                lines.append(
+                    f"| {gap['blocks']} blocks | {gap['from_block']} | "
+                    f"{gap['to_block']} | {gap['blocks']} |"
+                )
+        lines.append("")
+
     lines.append("## M3: the trader's own protection")
     lines.append("")
     coverage_m3 = m3["coverage"]
@@ -227,12 +258,19 @@ def render(result: dict[str, Any], snapshot_date: str) -> str:
 
     lines.append("## Limitations")
     lines.append("")
+    dataset_info = result.get("dataset", {})
+    if dataset_info.get("windows", 0) > 1:
+        series = (
+            f"This snapshot covers {dataset_info['windows']} collection windows and "
+            f"{dataset_info['covered_blocks']} blocks of the chain"
+        )
+    else:
+        series = "Coverage in this snapshot is a single collection window, not a long series"
     lines.append(
         "Reference prices are reconstructed from the previous Swap event in the same pool. "
         "Without archive state or transaction traces, the ordering effect cannot be attributed "
         "to a specific transaction, and the venue classification is inferred from the transaction "
-        "destination. Coverage in this snapshot is a single collection window, not a long series. "
-        "See `docs/limitations.md`."
+        f"destination. {series}. See `docs/limitations.md`."
     )
     lines.append("")
     return "\n".join(lines)

@@ -4,18 +4,21 @@
 identical input and that there are no timestamps inside the metric tables.
 This test checks both against the archived raw window, which is the
 committed evidence.
+
+The archive is the database: the metrics are recomputed from it alone,
+with no network access and no live raw directory, because that is what a
+reader who clones the repository has.
 """
 
 from __future__ import annotations
 
-import gzip
 import json
 import os
 import shutil
 import tempfile
 import unittest
 
-from execution_index import metrics
+from execution_index import dataset, metrics
 from execution_index.pools import load_universe
 from execution_index.snapshot import write_snapshot
 
@@ -23,43 +26,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE = os.path.join(ROOT, "data", "archive")
 
 
-def archive_records() -> list[dict]:
-    """Every raw record of the committed window."""
-    records: list[dict] = []
-    if not os.path.isdir(ARCHIVE):
-        return records
-    for name in sorted(os.listdir(ARCHIVE)):
-        if not name.endswith(".ndjson.gz"):
-            continue
-        with gzip.open(os.path.join(ARCHIVE, name), "rt", encoding="utf-8") as handle:
-            for line in handle:
-                if line.strip():
-                    records.append(json.loads(line))
-    return records
+def fee_map() -> dict[str, int]:
+    return {
+        pool["address"]: int(pool.get("fee_ppm", 0))
+        for pool in load_universe(os.path.join(ROOT, "data", "pools.json"))
+    }
 
 
-def extract_archive(destination: str) -> str:
-    """Decompress the archive into a directory of plain NDJSON windows.
-
-    The loader reads plain NDJSON. The durable form is compressed, so the
-    archive is expanded into a temporary directory first. That is the same
-    path a reader takes when they rebuild the dataset from the chain.
-    """
-    os.makedirs(destination, exist_ok=True)
-    for name in sorted(os.listdir(ARCHIVE)):
-        if not name.endswith(".ndjson.gz"):
-            continue
-        target = os.path.join(destination, name[: -len(".gz")])
-        with gzip.open(os.path.join(ARCHIVE, name), "rb") as source:
-            with open(target, "wb") as sink:
-                shutil.copyfileobj(source, sink)
-    return destination
+def compute_from_the_archive() -> dict:
+    """The published result, recomputed from the committed archive."""
+    swaps = metrics.load_raw(None, fee_map=fee_map(), archive_directory=ARCHIVE)
+    result = metrics.compute(swaps)
+    result["dataset"] = dataset.coverage(None, ARCHIVE)
+    return result
 
 
 class TestReproducibilityContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.records = archive_records()
+        cls.records = list(dataset.iter_records(None, ARCHIVE))
 
     def test_the_archive_holds_the_published_window(self) -> None:
         if not self.records:
@@ -67,17 +52,8 @@ class TestReproducibilityContract(unittest.TestCase):
         self.assertGreater(len(self.records), 1000)
 
     def test_the_metrics_are_reproducible_from_the_archive(self) -> None:
-        fee_map = {
-            pool["address"]: int(pool.get("fee_ppm", 0))
-            for pool in load_universe(os.path.join(ROOT, "data", "pools.json"))
-        }
-        directory = tempfile.mkdtemp(prefix="execution-index-raw-")
-        try:
-            swaps = metrics.load_raw(extract_archive(directory), fee_map=fee_map)
-            self.assertTrue(swaps, "the archived window did not load")
-            result = metrics.compute(swaps)
-        finally:
-            shutil.rmtree(directory, ignore_errors=True)
+        result = compute_from_the_archive()
+        self.assertTrue(result["M1"]["swaps_above_floor"], "the archived window did not load")
 
         with open(os.path.join(ROOT, "data", "derived", "summary.json"), encoding="utf-8") as handle:
             published = json.load(handle)
@@ -106,12 +82,7 @@ class TestReproducibilityContract(unittest.TestCase):
             )
 
     def test_the_snapshot_is_stable_across_runs(self) -> None:
-        fee_map = {
-            pool["address"]: int(pool.get("fee_ppm", 0))
-            for pool in load_universe(os.path.join(ROOT, "data", "pools.json"))
-        }
-        swaps = metrics.load_raw(ARCHIVE, fee_map=fee_map)
-        result = metrics.compute(swaps)
+        result = compute_from_the_archive()
 
         first = tempfile.mkdtemp(prefix="execution-index-check-")
         second = tempfile.mkdtemp(prefix="execution-index-check-")
@@ -128,16 +99,7 @@ class TestReproducibilityContract(unittest.TestCase):
             shutil.rmtree(second, ignore_errors=True)
 
     def test_the_published_snapshot_matches_the_recomputed_one(self) -> None:
-        fee_map = {
-            pool["address"]: int(pool.get("fee_ppm", 0))
-            for pool in load_universe(os.path.join(ROOT, "data", "pools.json"))
-        }
-        directory = tempfile.mkdtemp(prefix="execution-index-raw-")
-        try:
-            swaps = metrics.load_raw(extract_archive(directory), fee_map=fee_map)
-            result = metrics.compute(swaps)
-        finally:
-            shutil.rmtree(directory, ignore_errors=True)
+        result = compute_from_the_archive()
 
         output = tempfile.mkdtemp(prefix="execution-index-check-")
         try:
@@ -153,6 +115,17 @@ class TestReproducibilityContract(unittest.TestCase):
             )
         finally:
             shutil.rmtree(output, ignore_errors=True)
+
+    def test_the_dataset_coverage_is_reported(self) -> None:
+        coverage = dataset.coverage(None, ARCHIVE)
+        self.assertGreaterEqual(coverage["windows"], 1)
+        self.assertIsNotNone(coverage["first_block"])
+        self.assertIsNotNone(coverage["last_block"])
+        self.assertEqual(
+            coverage["gap_blocks"],
+            0,
+            "the published window has a gap in it",
+        )
 
 
 if __name__ == "__main__":

@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
-# Reproduce the published numbers from the public chain.
+# Reproduce the published numbers.
 #
 # The command needs Python 3.11 and nothing else: no packages, no API keys,
-# no paid services and no gas. It reads a public Arbitrum One endpoint,
-# collects a raw window, locates the trader's output bound arguments,
-# decodes them, computes the metrics and writes a dated snapshot.
+# no paid services and no gas.
+#
+# By default it rebuilds the published numbers from the committed archive.
+# The archive is the database, so this run is deterministic and offline: it
+# either reproduces the published numbers or it does not.
+#
+# With --collect it also reads the chain: it collects a fresh raw window,
+# locates the trader's output bound arguments, computes the metrics over
+# the whole series and draws the figures. That run is not expected to
+# match the published snapshot, because it measures a different, later
+# part of the chain.
 #
 # Usage:
 #     bash scripts/reproduce.sh [BLOCKS]
-#
-# BLOCKS defaults to 20000, which is roughly eighty minutes of Arbitrum
-# blocks. The published snapshots used the same setting.
+#     bash scripts/reproduce.sh --collect [BLOCKS]
 
 set -euo pipefail
+
+COLLECT=0
+if [ "${1:-}" = "--collect" ]; then
+  COLLECT=1
+  shift
+fi
 
 BLOCKS="${1:-20000}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,17 +37,29 @@ echo "Execution Index, reproduction run"
 echo "blocks: $BLOCKS"
 echo
 
-echo "1/4 collecting the raw window"
-"$PYTHON" scripts/collect.py --blocks "$BLOCKS" --out data/raw
+if [ "$COLLECT" = "1" ]; then
+  echo "1/5 collecting a fresh raw window from the chain"
+  "$PYTHON" scripts/collect.py --blocks "$BLOCKS" --out data/raw
 
-echo "2/4 locating the trader's output bound arguments"
-"$PYTHON" scripts/build_calldata_profiles.py --raw data/raw --split
+  echo "2/5 locating the trader's output bound arguments"
+  "$PYTHON" scripts/build_calldata_profiles.py --raw data/raw --archive data/archive --split
 
-echo "3/4 re-decoding the bound fields"
-"$PYTHON" scripts/redecode.py --raw data/raw
+  echo "3/5 computing the metrics over the whole series"
+  "$PYTHON" scripts/compute.py --raw data/raw --archive data/archive
 
-echo "4/4 computing the metrics"
-"$PYTHON" scripts/compute.py --raw data/raw
+  echo "4/5 drawing the figures"
+  "$PYTHON" scripts/figures.py
+
+  echo "5/5 checking the published numbers against the archive"
+  "$PYTHON" scripts/verify_published.py
+else
+  echo "1/2 rebuilding the published numbers from the committed archive"
+  "$PYTHON" scripts/verify_published.py
+
+  echo
+  echo "2/2 replaying the golden fixtures"
+  "$PYTHON" scripts/verify_fixtures.py
+fi
 
 echo
 echo "done. the snapshot is in snapshots/, the machine readable form is in"

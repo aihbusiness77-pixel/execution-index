@@ -1,9 +1,10 @@
 name: Collect
 
 # The collector runs every ten minutes. It reads the public Arbitrum One
-# endpoint, writes one raw window, and commits the compressed window and
-# the derived tables. There are no secrets in this repository and the job
-# needs no token beyond the default write permission.
+# endpoint, writes one raw window, and archives it. The archive is the
+# database: the metrics, the snapshots and the figures are all rebuilt
+# from it. There are no secrets in this repository and the job needs no
+# token beyond the default write permission.
 
 on:
   schedule:
@@ -26,7 +27,7 @@ jobs:
   collect:
     name: Collect and publish
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -40,15 +41,6 @@ jobs:
             --blocks "${{ github.event.inputs.blocks || '3000' }}" \
             --out data/raw
 
-      - name: Locate the trader's output bound arguments
-        run: python scripts/build_calldata_profiles.py --raw data/raw --split
-
-      - name: Re-decode the bound fields
-        run: python scripts/redecode.py --raw data/raw
-
-      - name: Compute the metrics
-        run: python scripts/compute.py --raw data/raw
-
       - name: Archive the raw window
         run: python scripts/archive_raw.py --raw data/raw --archive data/archive --remove
 
@@ -56,7 +48,7 @@ jobs:
         run: |
           git config user.name "execution-index-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/archive data/derived snapshots data/raw/calldata_profiles.json || true
+          git add data/archive data/collector_state.json || true
           if git diff --cached --quiet; then
             echo "nothing new to commit"
           else

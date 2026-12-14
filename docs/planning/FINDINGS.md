@@ -180,7 +180,40 @@ Two bugs were found in the second implementation itself while it was being writt
 
 The paper now has figures rather than only tables, and each figure states the window it describes. The check that the row table and the summary agree runs inside the figure script, so a stale or drifted summary cannot produce a chart that quietly contradicts the published numbers.
 
-## F11: Pending
+## F11: The collection architecture, December 15, 2026
+
+### Setup
+
+- The continuous collection was about to start, and the architecture as it stood would have published a series of disconnected snapshots rather than an index.
+- Three defects were found by reading the workflows against the code rather than by running them.
+- The evidence for each: the workflow steps, the code they call, and a live collection run of 3,000 blocks.
+
+### The three defects
+
+| Defect | What would have happened | Fix |
+|---|---|---|
+| The archive was written and the raw window deleted, and the metrics were computed over the live directory only | Every cycle would have published the metrics of its own window. The series would have been a sequence of single windows, and the daily snapshot would have covered ten minutes of the chain. | The dataset is now the live directory plus the archive, and the metrics are computed over both. The archive is the database. |
+| The bound fields were written into the raw record by a separate rewrite step | The archive could not be written without the rewrite, and the rewrite would have changed the bytes of the evidence every time the decoder improved. | The bound is decoded when the dataset is read. The raw record is never rewritten, and an improvement to the decoder shows up as a diff of the derived rows on the same block range. |
+| A single log request covered the whole window | The public endpoint rejects a query that matches more than about ten thousand logs, so a long window would have failed for every pool, and a cycle that was missed would have left a permanent hole in the series. | The requests are chunked into blocks of twenty thousand, and the pools are read a few at a time. |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The chunked log request against an unchunked one, over 100,000 blocks | 6,599 logs both ways, identical |
+| A live collection of 3,000 blocks | 731 records, 47 pools, every transaction decoded, about one minute |
+| The archive step and the dataset coverage | One window, 3,001 blocks covered, no gap reported |
+| The published numbers before and after the change | Identical, byte for byte, on the published window |
+
+### What this changed
+
+The snapshot now publishes a dataset coverage section: the number of windows, the first and the last block of the series, the blocks covered, and the blocks missed. A gap is a hole in the measurement and it is reported rather than skipped.
+
+The collector state is committed with the archive. The collection runner is a fresh checkout every time, so without that state every window would have started from the head of the chain and left a gap behind it.
+
+The change is recorded in `METHODOLOGY.md` section 7 and in `DECISIONS.md` D19 and D20. No metric definition, threshold, filter or fee treatment changed, and the published numbers for the published window are identical before and after.
+
+## F12: Pending
 
 | Item | Expected date |
 |---|---|

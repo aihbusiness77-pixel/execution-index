@@ -33,7 +33,14 @@
       "word_index": 5
     }
   ],
-  "source_dataset": "swaps_20261214T001115Z.ndjson",
+  "source_dataset": {
+    "archive_directory": "data/archive",
+    "from_block": 533063429,
+    "raw_directory": "data/raw",
+    "records": 9670,
+    "to_block": 533083420,
+    "transactions": 4704
+  },
   "validation_window": {
     "from_block": 533073428,
     "results": {

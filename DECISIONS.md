@@ -233,6 +233,52 @@ the paper all say "by the same author" wherever the cross check is
 mentioned, and the request for an external reimplementation stays open in
 `CONTRIBUTING.md` and in `METHODOLOGY.md` section 5.5.
 
+## D19. The archive is the database, and the raw record is never rewritten
+
+The collected windows are compressed into `data/archive/` and committed. The
+metrics, the snapshot and the figures are all rebuilt from the archive
+alone.
+
+Reason: the collection runner is a fresh checkout every time, so the only
+state that survives between the cycles is what is committed. The first
+version of the pipeline archived the raw window and deleted it, and the
+next cycle computed the metrics over its own window only, which would have
+published a series of disconnected snapshots rather than an index.
+
+The same reason decides that the trader's output bound is decoded when the
+dataset is read, rather than being written into the raw record. The raw
+record keeps the transaction calldata, and the decoding is a function of
+that calldata and of the current profiles. Decoding at load time means
+the archive never has to be rewritten when the decoder improves, and the
+improvement shows up as a diff of the derived rows on the same block range,
+which is what the audit trail is for.
+
+Cost: the dataset is read twice per computation, once to count the swaps
+in each transaction and once to build the rows. The memory cost is bounded,
+because the records are streamed rather than held.
+
+The consequence that matters for the reader is that a gap in the series is
+published. Every window records the block range that was asked for, the
+snapshot lists the ranges that were covered and the blocks that were
+missed, and a gap is never silently skipped.
+
+## D20. The collection log requests are chunked and the pools are read in parallel
+
+A single `eth_getLogs` request over a long window is rejected by the
+public endpoint, because it matches more logs than the endpoint will
+serve. The requests are therefore split into blocks of twenty thousand,
+and a window of any length can be collected without losing a period to a
+rejected request.
+
+The pools are queried a few at a time. The endpoint is public and free, so
+the collector stays polite rather than fast, but a catch-up window after a
+missed cycle has to finish inside the workflow timeout.
+
+Cost: a long catch-up window needs more requests, and the transaction
+lookups are the slow part. A window that is too large to finish inside the
+timeout is collected again by the next cycle, from the same state, so
+nothing is lost and the series catches up over several cycles.
+
 ## Open questions
 
 | ID | Question | Owner |

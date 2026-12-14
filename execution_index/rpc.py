@@ -34,6 +34,11 @@ BATCH_ENDPOINT = "https://arbitrum-one-rpc.publicnode.com"
 # Endpoint used for log collection.
 LOG_ENDPOINT = "https://arb1.arbitrum.io/rpc"
 
+# How many blocks one log request covers. The public endpoint rejects a
+# query that matches more than about ten thousand logs, so the range is
+# split into chunks well below that.
+LOG_CHUNK_BLOCKS = 20_000
+
 # 4-byte function selectors used by this project.
 SELECTOR_TOKEN0 = "0x0dfe1681"
 SELECTOR_TOKEN1 = "0xd21220a7"
@@ -164,6 +169,32 @@ class JsonRpc:
         return result
 
     def get_logs(
+        self,
+        address: str | list[str] | None,
+        topic0: str | None,
+        from_block: int,
+        to_block: int,
+        chunk_size: int = LOG_CHUNK_BLOCKS,
+    ) -> list[dict]:
+        """Fetch logs for a block range, in chunks the endpoint will serve.
+
+        The public endpoint rejects a query that matches more than about ten
+        thousand logs, and a long collection window matches far more than
+        that in a busy pool. The range is therefore split into chunks and
+        the results are concatenated, so a window of any length can be
+        collected without losing a period to a rejected request.
+        """
+        if to_block < from_block:
+            return []
+        logs: list[dict] = []
+        start = from_block
+        while start <= to_block:
+            end = min(start + chunk_size - 1, to_block)
+            logs.extend(self._get_logs_chunk(address, topic0, start, end))
+            start = end + 1
+        return logs
+
+    def _get_logs_chunk(
         self,
         address: str | list[str] | None,
         topic0: str | None,

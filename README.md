@@ -327,13 +327,28 @@ for, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to do it.
 ```bash
 git clone https://github.com/OWNER/execution-index.git
 cd execution-index
-python scripts/pipeline.py --blocks 20000
+bash scripts/reproduce.sh
+```
+
+That rebuilds every published number from the committed archive, offline,
+and checks it against the published summary. It needs Python 3.11 and
+nothing else: no packages, no API keys, no paid services, no gas.
+
+To do the same against the live chain, collecting a fresh window as well:
+
+```bash
+bash scripts/reproduce.sh --collect 20000
 ```
 
 The pipeline collects from a public Arbitrum endpoint, locates the trader's
-bound arguments, decodes them, computes the metrics and writes a dated
-snapshot. It needs Python 3.11 and nothing else: no packages, no API keys,
-no paid services, no gas.
+bound arguments, computes the metrics over the whole series, draws the
+figures and writes a dated snapshot.
+
+The archive under `data/archive` is the database. The metrics, the snapshot
+and the figures are all rebuilt from it, so a reader who clones the
+repository reproduces the published numbers without asking the chain for
+anything. A fresh collection measures a different, later part of the chain,
+so it is not expected to match the published snapshot.
 
 To run the test suite and replay the fixtures:
 
@@ -359,6 +374,7 @@ execution_index/
   pools.py       Pool universe construction and on-chain pool metadata
   venue.py       Venue registry with the evidence for each label
   metrics.py     M1 to M5, the thresholds and the filters
+  dataset.py     The collected dataset: the live window plus the archive
   collector.py   Raw NDJSON collection
   snapshot.py    Dated snapshot, machine readable output and diffs
 scripts/         collect, compute, profiles, re-decode, fixtures, figures, pipeline
@@ -380,8 +396,35 @@ Design constraints that shaped it:
   reported as unidentified. A limit that cannot be decoded is reported as
   uncovered. The coverage figure is the headline, not a footnote.
 - **Append only.** The collector never deletes and never rewrites history.
+  The archive is append only, and the raw record is never rewritten: the
+  trader's bound is decoded when the dataset is read, so an improvement to
+  the decoder changes the derived rows on the same block range instead of
+  changing the evidence.
 
-## 10. Product: Check
+## 10. The collection cycle
+
+Two workflows run on a schedule, and neither needs a secret.
+
+| Workflow | When | What it does |
+|---|---|---|
+| Collect | every 10 minutes | Reads a fresh window from the public endpoint, archives it, commits it |
+| Snapshot | every day at 05:17 UTC | Rebuilds the profiles, recomputes the metrics over the whole series, redraws the figures, publishes a dated snapshot |
+
+The collector state is committed with the archive. The collection runner is
+a fresh checkout every time, so without that state every window would
+start from the head of the chain and leave a gap behind it. The windows
+overlap on purpose: a cycle that was missed is collected again rather than
+skipped.
+
+Every window records the block range that was asked for. The snapshot
+publishes the ranges that were covered and the blocks that were missed, so
+a gap in the series is visible rather than implied.
+
+The snapshot is the citable artifact. Each dated snapshot carries the
+metric tables, the block range, the coverage and the limitations, and each
+one carries a diff against the previous snapshot.
+
+## 11. Product: Check
 
 Check is a single static page. It takes a token pair, a trade size and a
 slippage tolerance, and returns the expected execution shortfall in basis
@@ -399,7 +442,7 @@ It exists because M3 showed that a trader cannot rely on their own bound
 being visible anywhere. If the market's execution quality is not published,
 it is not available to the person about to trade.
 
-## 11. Demo script
+## 12. Demo script
 
 Ninety seconds.
 
@@ -427,7 +470,7 @@ Ninety seconds.
 > And that is the input to Check: before you sign, you can see what your
 > trade is likely to cost.
 
-## 12. Roadmap and milestones
+## 13. Roadmap and milestones
 
 | Milestone | Status |
 |---|---|
@@ -437,14 +480,16 @@ Ninety seconds.
 | Trader bound recovery with held-out validation | Done |
 | Golden fixtures and test suite | Done |
 | The Check page, with its values checked against the published data | Done |
+| The submission deck and the paper's figures | Done, `DECK.md` and `paper/figures/`, both tested |
+| The dataset layer: the archive is the database, the gaps are published | Done |
 | Continuous scheduled collection | Awaiting a repository to run it in |
 | Long series across regimes | Requires the collection to run |
 | A second implementation of M1, used as a cross check | Done, in `validation/`, and it runs on every push |
 | An external reimplementation of M1 | Open |
-| The paper | Written, at `paper/index.md`; the figures are still to be generated |
+| The paper | Written, at `paper/index.md`, with three generated figures |
 | Testnet deployments | Planned |
 
-## 13. Known limitations
+## 14. Known limitations
 
 Published in full in [`METHODOLOGY.md`](METHODOLOGY.md) section 6. The ones
 that matter most:
@@ -463,7 +508,7 @@ that matter most:
 - **USD notional uses a public price source.** Bucketing is approximate for
   volatile assets.
 
-## 14. Submission checklist
+## 15. Submission checklist
 
 | Item | Where |
 |---|---|
@@ -473,10 +518,11 @@ that matter most:
 | Data and provenance | Section 5 and `data/` |
 | Numbers, with windows and units | Section 7 and `snapshots/` |
 | One command reproduction | Section 8 |
+| The collection cycle | Section 10 |
 | Live tool | `app/` |
 | Presentation deck, six slides | `DECK.md` |
-| Demo script | Section 11 |
-| Limitations | Section 13 and `METHODOLOGY.md` section 6 |
+| Demo script | Section 12 |
+| Limitations | Section 14 and `METHODOLOGY.md` section 6 |
 | License | `LICENSE` |
 | How to cite | `CITATION.cff` |
 | How to contribute | `CONTRIBUTING.md` |

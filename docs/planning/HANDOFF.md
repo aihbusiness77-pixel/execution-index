@@ -107,7 +107,7 @@ deployments go live.
 
 ## H5. Record the demo (ninety seconds, twice)
 
-The demo script is in `README.md` section 11. It is written to be spoken,
+The demo script is in `README.md` section 12. It is written to be spoken,
 not read. The numbers in it are the published ones and they are checked
 by the test suite.
 
@@ -171,8 +171,9 @@ available.
 | The paper | `paper/index.md`, with three generated figures in `paper/figures/` |
 | The `Check` page | `app/` |
 | The submission deck | `DECK.md` |
-| The offline test suite, 95 tests | `tests/` |
+| The offline test suite, 101 tests | `tests/` |
 | A second implementation of M1, used as a cross check | `validation/independent_m1.py` |
+| The dataset layer: the archive is the database, the gaps are published | `execution_index/dataset.py` |
 | The scheduled collection workflow | `.github/workflows/collect.yml` |
 | The daily snapshot workflow | `.github/workflows/snapshot.yml` |
 | The continuous integration workflow | `.github/workflows/ci.yml` |
