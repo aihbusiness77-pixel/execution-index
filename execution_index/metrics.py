@@ -155,13 +155,8 @@ def load_raw(
 
     counts = dataset.transaction_counts(directory, archive_directory)
 
-    seen: set[tuple[str, str, int]] = set()
     swaps: list[Swap] = []
-    for record in dataset.iter_records(directory, archive_directory):
-        key = dataset.record_key(record)
-        if key in seen:
-            continue
-        seen.add(key)
+    for record in dataset.latest_records(directory, archive_directory):
         pool_address = record["pool_address"]
         fee_ppm = int(record.get("fee_ppm", fee_map.get(pool_address, 0)))
 

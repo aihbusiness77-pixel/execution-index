@@ -2,8 +2,12 @@
 
 The live collector writes an NDJSON window every cycle. Those windows are
 large, because each record carries the transaction calldata, and they are
-rewritten constantly. The archive is the durable form: one gzip file per
-window, append only, compressed by about twenty to one.
+rewritten constantly. The archive is the durable form: one compressed file
+per window, append only.
+
+The archive uses LZMA rather than gzip. On the collected data it is about
+a third smaller, which matters because the archive grows by several
+megabytes a day and the repository is the database.
 
 Usage:
     python scripts/archive_raw.py --raw data/raw --archive data/archive
@@ -15,11 +19,16 @@ alone, and the archive is never rewritten.
 from __future__ import annotations
 
 import argparse
-import gzip
 import json
+import lzma
 import os
 import shutil
 import sys
+
+# The compressor and its level. Level six is a good trade: it is close to
+# the size of level nine and much faster.
+COMPRESSOR = "xz"
+PRESET = 6
 
 
 def archive_window(path: str, archive_dir: str) -> dict:
@@ -28,12 +37,14 @@ def archive_window(path: str, archive_dir: str) -> dict:
     if not name.endswith(".ndjson"):
         raise ValueError(f"{path} is not an NDJSON window")
     stem = name[: -len(".ndjson")]
-    target = os.path.join(archive_dir, f"{stem}.ndjson.gz")
+    target = os.path.join(archive_dir, f"{stem}.ndjson.xz")
     if os.path.exists(target):
         return {"window": name, "status": "already archived", "path": target}
 
     records = 0
-    with open(path, "rb") as source, gzip.open(target, "wb", compresslevel=9) as sink:
+    with open(path, "rb") as source, lzma.open(
+        target, "wb", format=lzma.FORMAT_XZ, preset=PRESET
+    ) as sink:
         for line in source:
             if line.strip():
                 records += 1
@@ -55,6 +66,41 @@ def archive_window(path: str, archive_dir: str) -> dict:
     }
 
 
+def rebuild_index(archive_dir: str) -> dict:
+    """Rebuild the index from the windows that are in the archive.
+
+    The index is a description of the archive, not a separate record. It
+    can always be rebuilt from the windows and their metadata, so a
+    disagreement is a defect that is repaired rather than accumulated.
+    """
+    windows = []
+    for name in sorted(os.listdir(archive_dir)):
+        if not (name.endswith(".ndjson.xz") or name.endswith(".ndjson.gz")):
+            continue
+        stem = name[: name.index(".ndjson")]
+        entry = {
+            "window": stem + ".ndjson",
+            "archived_bytes": os.path.getsize(os.path.join(archive_dir, name)),
+            "file": name,
+        }
+        metadata_path = os.path.join(archive_dir, stem + ".json")
+        if os.path.exists(metadata_path):
+            with open(metadata_path, "r", encoding="utf-8") as handle:
+                metadata = json.load(handle)
+            for key in (
+                "from_block",
+                "to_block",
+                "blocks",
+                "pools",
+                "records",
+                "collected_at",
+            ):
+                if key in metadata:
+                    entry[key] = metadata[key]
+        windows.append(entry)
+    return {"compressor": COMPRESSOR, "windows": windows}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", default="data/raw")
@@ -64,7 +110,21 @@ def main() -> int:
         action="store_true",
         help="delete the raw window after it has been archived",
     )
+    parser.add_argument(
+        "--reindex",
+        action="store_true",
+        help="rebuild the index from the archive and do nothing else",
+    )
     args = parser.parse_args()
+
+    if args.reindex:
+        index = rebuild_index(args.archive)
+        index_path = os.path.join(args.archive, "index.json")
+        with open(index_path, "w", encoding="utf-8") as handle:
+            json.dump(index, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+        print(json.dumps({"archive": args.archive, "windows": len(index["windows"])}, indent=2))
+        return 0
 
     if not os.path.isdir(args.raw):
         print(f"{args.raw} does not exist", file=sys.stderr)
@@ -86,22 +146,7 @@ def main() -> int:
                 os.remove(metadata)
 
     index_path = os.path.join(args.archive, "index.json")
-    index = {"windows": []}
-    if os.path.exists(index_path):
-        with open(index_path, "r", encoding="utf-8") as handle:
-            index = json.load(handle)
-    known = {entry["window"] for entry in index.get("windows", [])}
-    for result in results:
-        if result["window"] in known:
-            continue
-        index["windows"].append(
-            {
-                key: value
-                for key, value in result.items()
-                if key not in ("status", "raw_removed")
-            }
-        )
-    index["windows"].sort(key=lambda entry: entry["window"])
+    index = rebuild_index(args.archive)
     with open(index_path, "w", encoding="utf-8") as handle:
         json.dump(index, handle, indent=2, sort_keys=True)
         handle.write("\n")
@@ -114,7 +159,7 @@ def main() -> int:
                 "bytes": sum(
                     os.path.getsize(os.path.join(args.archive, name))
                     for name in os.listdir(args.archive)
-                    if name.endswith(".ndjson.gz")
+                    if name.endswith(".ndjson.xz") or name.endswith(".ndjson.gz")
                 ),
             },
             indent=2,

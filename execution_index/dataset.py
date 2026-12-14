@@ -6,11 +6,13 @@ already been collected, compressed, and it is the durable form: the
 repository is the database, and a fresh checkout rebuilds every published
 number from the archive alone.
 
-The order is deterministic. The archive is read first, in file name order,
-and the live directory second, so a record that exists in both is taken
-from the archive and the result never depends on which window happened to
-be copied where. The file names carry the collection timestamp, so the
-archive order is chronological.
+The windows are ordered by the collection timestamp that their file name
+carries, so the order is chronological and deterministic. When the same
+swap appears in more than one window, the most recent collection of it is
+the one that is kept. That happens in two ordinary ways: consecutive
+windows overlap slightly, so that a cycle that was interrupted at its last
+block is completed by the next one, and a window may be collected again
+when the way it was collected improves.
 
 Nothing in this module interprets a record. It reads, it de-duplicates and
 it orders. The metrics decide what a record means.
@@ -20,46 +22,100 @@ from __future__ import annotations
 
 import gzip
 import json
+import lzma
 import os
 from typing import Any, Iterator
 
 RAW_SUFFIX = ".ndjson"
-ARCHIVE_SUFFIX = ".ndjson.gz"
+ARCHIVE_SUFFIXES = (".ndjson.gz", ".ndjson.xz")
+
+# How many identities are kept while de-duplicating. The set is pruned
+# after every window, so the limit only decides how often that happens.
+PRUNE_LIMIT = 50_000
 
 
-def _paths(directory: str | None, suffix: str) -> list[str]:
+def _paths(directory: str | None, suffixes: tuple[str, ...]) -> list[str]:
     if not directory or not os.path.isdir(directory):
         return []
     return [
         os.path.join(directory, name)
         for name in sorted(os.listdir(directory))
-        if name.endswith(suffix)
+        if name.endswith(suffixes)
     ]
+
+
+def window_stem(path: str) -> str:
+    """The identity of a window, which is the same in the raw and the archive."""
+    name = os.path.basename(path)
+    for suffix in (RAW_SUFFIX,) + ARCHIVE_SUFFIXES:
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def is_compressed(path: str) -> bool:
+    return path.endswith(ARCHIVE_SUFFIXES)
+
+
+def open_window(path: str):
+    """Open a window for reading, whether it is compressed or not."""
+    if path.endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8")
+    if path.endswith(".xz"):
+        return lzma.open(path, "rt", encoding="utf-8")
+    return open(path, "r", encoding="utf-8")
 
 
 def window_paths(
     raw_directory: str | None = None, archive_directory: str | None = None
-) -> list[tuple[str, bool]]:
-    """Every window in the dataset, archive first, as (path, compressed)."""
-    paths: list[tuple[str, bool]] = [
-        (path, True) for path in _paths(archive_directory, ARCHIVE_SUFFIX)
-    ]
-    paths.extend((path, False) for path in _paths(raw_directory, RAW_SUFFIX))
-    return paths
+) -> list[str]:
+    """Every window in the dataset, oldest collection first.
+
+    A window that exists both in the live directory and in the archive is
+    one window, and the archived copy is the one that is read: the archive
+    is the durable form.
+    """
+    chosen: dict[str, str] = {}
+    for path in _paths(archive_directory, ARCHIVE_SUFFIXES):
+        chosen[window_stem(path)] = path
+    for path in _paths(raw_directory, (RAW_SUFFIX,)):
+        chosen.setdefault(window_stem(path), path)
+    return [chosen[stem] for stem in sorted(chosen)]
+
+
+def window_metadata(path: str) -> dict[str, Any] | None:
+    """The window metadata that travels with a window, if it is there."""
+    candidate = os.path.join(
+        os.path.dirname(path), window_stem(path) + ".json"
+    )
+    if not os.path.exists(candidate):
+        return None
+    try:
+        with open(candidate, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return payload
+
+
+def iter_window_records(path: str) -> Iterator[dict[str, Any]]:
+    """The records of one window, in block order."""
+    with open_window(path) as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            yield json.loads(line)
 
 
 def iter_records(
     raw_directory: str | None = None, archive_directory: str | None = None
 ) -> Iterator[dict[str, Any]]:
     """Yield every record in the dataset, in file order."""
-    for path, compressed in window_paths(raw_directory, archive_directory):
-        opener = gzip.open if compressed else open
-        with opener(path, "rt", encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if not line:
-                    continue
-                yield json.loads(line)
+    for path in window_paths(raw_directory, archive_directory):
+        yield from iter_window_records(path)
 
 
 def record_key(record: dict[str, Any]) -> tuple[str, str, int]:
@@ -69,6 +125,51 @@ def record_key(record: dict[str, Any]) -> tuple[str, str, int]:
         str(record["tx_hash"]).lower(),
         int(record["log_index"]),
     )
+
+
+def latest_records(
+    raw_directory: str | None = None, archive_directory: str | None = None
+) -> Iterator[dict[str, Any]]:
+    """Yield every swap once, taking the most recent collection of it.
+
+    The windows are walked from the newest collection to the oldest, and a
+    swap that has already been seen is skipped. The set of identities is
+    pruned after every window, because an older window cannot contain a
+    swap from a block that is above its own range, and the memory the
+    de-duplication needs is therefore bounded by the size of a window
+    rather than by the size of the series.
+    """
+    paths = window_paths(raw_directory, archive_directory)
+    ranges: list[tuple[int, int]] = []
+    for path in paths:
+        metadata = window_metadata(path)
+        if metadata is None:
+            ranges.append((-1, -1))
+        else:
+            ranges.append(
+                (
+                    int(metadata.get("from_block", -1)),
+                    int(metadata.get("to_block", -1)),
+                )
+            )
+
+    seen: dict[tuple[str, str, int], int] = {}
+    for index in range(len(paths) - 1, -1, -1):
+        older_max = -1
+        for _from_block, to_block in ranges[:index]:
+            older_max = max(older_max, to_block)
+        for record in iter_window_records(paths[index]):
+            key = record_key(record)
+            if key in seen:
+                continue
+            seen[key] = int(record["block_number"])
+            yield record
+        if len(seen) > PRUNE_LIMIT:
+            seen = {
+                identity: block
+                for identity, block in seen.items()
+                if block <= older_max
+            }
 
 
 def transaction_counts(
@@ -82,20 +183,10 @@ def transaction_counts(
     memory bounded: the records themselves are never held in memory.
     """
     counts: dict[str, int] = {}
-    for record in iter_records(raw_directory, archive_directory):
+    for record in latest_records(raw_directory, archive_directory):
         key = str(record["tx_hash"]).lower()
         counts[key] = counts.get(key, 0) + 1
     return counts
-
-
-def window_stem(path: str) -> str:
-    """The identity of a window, which is the same in the raw and the archive."""
-    name = os.path.basename(path)
-    if name.endswith(ARCHIVE_SUFFIX):
-        return name[: -len(ARCHIVE_SUFFIX)]
-    if name.endswith(RAW_SUFFIX):
-        return name[: -len(RAW_SUFFIX)]
-    return name
 
 
 def window_ranges(
@@ -108,70 +199,43 @@ def window_ranges(
     The window metadata is used when it is available, because it carries
     the range that was asked for rather than the range of the records that
     happened to exist.
-
-    A window that exists both in the live directory and in the archive is
-    one window, not two: the archive is the durable copy of the same
-    collection.
     """
-    ranges: dict[str, dict[str, Any]] = {}
-    for path, compressed in window_paths(raw_directory, archive_directory):
-        stem = window_stem(path)
-        if stem in ranges:
-            continue
-        metadata = _metadata(path)
+    ranges: list[dict[str, Any]] = []
+    for path in window_paths(raw_directory, archive_directory):
+        metadata = window_metadata(path)
         if metadata is not None:
-            ranges[stem] = {
-                "window": os.path.basename(path),
-                "archived": compressed,
-                "from_block": metadata.get("from_block"),
-                "to_block": metadata.get("to_block"),
-                "records": metadata.get("records"),
-                "requested": True,
-            }
+            ranges.append(
+                {
+                    "window": os.path.basename(path),
+                    "archived": is_compressed(path),
+                    "from_block": metadata.get("from_block"),
+                    "to_block": metadata.get("to_block"),
+                    "records": metadata.get("records"),
+                    "requested": True,
+                }
+            )
             continue
         first: int | None = None
         last: int | None = None
         records = 0
-        opener = gzip.open if compressed else open
-        with opener(path, "rt", encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if not line:
-                    continue
-                record = json.loads(line)
-                block = int(record["block_number"])
-                records += 1
-                if first is None or block < first:
-                    first = block
-                if last is None or block > last:
-                    last = block
-        ranges[stem] = {
-            "window": os.path.basename(path),
-            "archived": compressed,
-            "from_block": first,
-            "to_block": last,
-            "records": records,
-            "requested": False,
-        }
-    return [ranges[stem] for stem in sorted(ranges)]
-
-
-def _metadata(path: str) -> dict[str, Any] | None:
-    """The window metadata that travels with a window, if it is there."""
-    if path.endswith(ARCHIVE_SUFFIX):
-        candidate = path[: -len(ARCHIVE_SUFFIX)] + ".json"
-    else:
-        candidate = path[: -len(RAW_SUFFIX)] + ".json"
-    if not os.path.exists(candidate):
-        return None
-    try:
-        with open(candidate, "r", encoding="utf-8") as handle:
-            payload = json.load(handle)
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not isinstance(payload, dict):
-        return None
-    return payload
+        for record in iter_window_records(path):
+            block = int(record["block_number"])
+            records += 1
+            if first is None or block < first:
+                first = block
+            if last is None or block > last:
+                last = block
+        ranges.append(
+            {
+                "window": os.path.basename(path),
+                "archived": is_compressed(path),
+                "from_block": first,
+                "to_block": last,
+                "records": records,
+                "requested": False,
+            }
+        )
+    return ranges
 
 
 def coverage(

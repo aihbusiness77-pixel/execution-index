@@ -1,0 +1,13 @@
+{
+  "blocks": 19992,
+  "collected_at": "2026-12-14T00:11:15Z",
+  "endpoint": "https://arb1.arbitrum.io/rpc",
+  "from_block": 533063429,
+  "pools": 47,
+  "pools_failed": [],
+  "pools_with_fee_change": 5,
+  "records": 4835,
+  "to_block": 533083420,
+  "transactions_decoded": 4835,
+  "transactions_requested": 4667
+}

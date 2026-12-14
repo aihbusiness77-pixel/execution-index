@@ -279,6 +279,39 @@ lookups are the slow part. A window that is too large to finish inside the
 timeout is collected again by the next cycle, from the same state, so
 nothing is lost and the series catches up over several cycles.
 
+## D21. The fee tier is read through an endpoint that serves the archive
+
+The public Arbitrum endpoints serve state for roughly the last ten thousand
+blocks and nothing older, so `fee()` cannot be read at the block of a swap
+that was collected more than a few minutes ago. The first published window
+carries 898 swaps whose fee was the nearest available reading rather than
+the fee at the swap's own block.
+
+Reason: the fee of a pool with a dynamic tier can change, so an
+approximation is an approximation, and the excess shortfall, which is the
+cost beyond the disclosed fee, inherits the error. A second public
+endpoint serves the archive, and the fee of every swap in a window
+collected days ago is then read exactly, at the block of the swap itself.
+
+Cost: the fee reads no longer use the batched endpoint, so they are one
+request per pool, a few at a time. The window takes about a minute longer
+to collect, which is the price of an exact fee.
+
+## D22. The archive is compressed with LZMA, and the collection checkout is sparse
+
+The archive grows by several megabytes a day, because every record carries
+the transaction calldata. LZMA is about a third smaller than gzip on this
+data, and both are in the standard library.
+
+The collection workflow checks the repository out sparsely, with a partial
+clone. The job only adds a window to the archive, so it does not need the
+archive itself, and a full checkout every ten minutes would download the
+whole archive over and over.
+
+Cost: the collection job cannot read the archive, so it cannot check the
+series for gaps. The snapshot job, which runs once a day, checks the whole
+series and publishes the coverage.
+
 ## Open questions
 
 | ID | Question | Owner |

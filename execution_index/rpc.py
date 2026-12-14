@@ -34,6 +34,17 @@ BATCH_ENDPOINT = "https://arbitrum-one-rpc.publicnode.com"
 # Endpoint used for log collection.
 LOG_ENDPOINT = "https://arb1.arbitrum.io/rpc"
 
+# Endpoint used for historical state reads.
+#
+# The public Arbitrum endpoints serve state for roughly the last ten
+# thousand blocks and nothing older, so a fee tier cannot be read at the
+# block of a swap that was collected a day ago. This gateway serves the
+# archive, so ``fee()`` can be read at the block of the swap itself, for
+# any block, and the fee of a window collected days ago is still exact.
+# It does not accept JSON-RPC batches, so the reads are issued one at a
+# time and a few of them at once.
+STATE_ENDPOINT = "https://arbitrum.gateway.tenderly.co"
+
 # How many blocks one log request covers. The public endpoint rejects a
 # query that matches more than about ten thousand logs, so the range is
 # split into chunks well below that.
@@ -73,6 +84,10 @@ class JsonRpc:
         self.max_retries = max_retries
         self.backoff = backoff
         self.request_count = 0
+        # An endpoint that rejects a batch will reject every batch. The
+        # first rejection turns the batch off, so the retries are not spent
+        # again on every request.
+        self.batch_supported = True
 
     # --- transport -----------------------------------------------------------
 
@@ -129,6 +144,8 @@ class JsonRpc:
         """
         if not calls:
             return []
+        if not self.batch_supported:
+            raise RpcError(f"{self.url} does not accept JSON-RPC batches")
         payload = [
             {"jsonrpc": "2.0", "id": index, "method": method, "params": list(params)}
             for index, (method, params) in enumerate(calls)
@@ -155,6 +172,7 @@ class JsonRpc:
                 last_error = exc
                 if attempt < self.max_retries - 1:
                     time.sleep(self.backoff ** attempt)
+        self.batch_supported = False
         raise RpcError(f"batch failed after {self.max_retries} attempts: {last_error}")
 
     # --- convenience wrappers -------------------------------------------------

@@ -418,11 +418,22 @@ The collector state is committed with the archive. The collection runner is
 a fresh checkout every time, so without that state every window would
 start from the head of the chain and leave a gap behind it. The windows
 overlap on purpose: a cycle that was missed is collected again rather than
-skipped.
+skipped, and a window that could not be read completely is not published at
+all.
 
 Every window records the block range that was asked for. The snapshot
 publishes the ranges that were covered and the blocks that were missed, so
 a gap in the series is visible rather than implied.
+
+Every swap's fee tier is read on chain at the block of the swap itself.
+The public Arbitrum endpoints serve state for only the last few thousand
+blocks, so the fee reads go through an endpoint that serves the archive.
+The consequence is that the fee of a window collected days ago is still
+exact, including for the pools whose fee tier moves.
+
+The archive is compressed with LZMA rather than gzip. On the collected data
+it is about a third smaller, and the archive grows by several megabytes a
+day.
 
 The snapshot is the citable artifact. Each dated snapshot carries the
 metric tables, the block range, the coverage and the limitations, and each

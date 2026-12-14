@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from typing import Any, Sequence
 
@@ -43,6 +44,9 @@ DEFAULT_PROBE_STEP = 500
 
 # How many points an immutable pool is sampled at.
 CONSTANT_POOL_PROBES = 3
+
+# How many fee reads are issued at the same time.
+READ_WORKERS = 8
 
 
 @dataclass(frozen=True)
@@ -106,31 +110,53 @@ def _read_fee(rpc: JsonRpc, pool_address: str, block_number: int) -> int | None:
         return None
 
 
-def _read_fees_batched(
-    rpc: JsonRpc, addresses: Sequence[str], block_number: int
+def _read_fees_at(
+    rpc: JsonRpc,
+    addresses: Sequence[str],
+    block_number: int,
+    workers: int = READ_WORKERS,
 ) -> dict[str, int]:
-    """Read ``fee()`` for many pools at one block with a single request."""
+    """Read ``fee()`` for many pools at one block.
+
+    The batch is attempted first, because one request costs less than many.
+    An endpoint that rejects batches, or that serves no state at that
+    block, leaves some or all of the pools unread, and the missing ones
+    are then read one at a time, a few at a time.
+    """
     if not addresses:
         return {}
+    block = hex(block_number)
+    readings: dict[str, int] = {}
+
     try:
         results = rpc.eth_calls(
-            [(address, SELECTOR_FEE) for address in addresses], block=hex(block_number)
+            [(address, SELECTOR_FEE) for address in addresses], block=block
         )
+        for address, raw in results.items():
+            try:
+                readings[address.lower()] = int(raw, 16)
+            except (TypeError, ValueError):
+                continue
     except Exception:
-        # A batch can fail as a whole when one of the calls asks for state
-        # the endpoint does not serve. Fall back to individual reads.
-        readings: dict[str, int] = {}
-        for address in addresses:
-            fee = _read_fee(rpc, address, block_number)
-            if fee is not None:
-                readings[address] = fee
+        pass
+
+    missing = [address for address in addresses if address.lower() not in readings]
+    if not missing:
         return readings
-    readings = {}
-    for address, raw in results.items():
+
+    def read(address: str) -> tuple[str, int | None]:
         try:
-            readings[address] = int(raw, 16)
-        except ValueError:
-            continue
+            raw = rpc.call("eth_call", [{"to": address, "data": SELECTOR_FEE}, block])
+            if not raw or raw in ("0x", ""):
+                return address, None
+            return address, int(raw, 16)
+        except Exception:
+            return address, None
+
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        for address, value in executor.map(read, missing):
+            if value is not None:
+                readings[address.lower()] = value
     return readings
 
 
@@ -158,13 +184,20 @@ def build_schedules(
     from_block: int,
     to_block: int,
     probe_step: int = DEFAULT_PROBE_STEP,
+    state_rpc: JsonRpc | None = None,
 ) -> dict[str, FeeSchedule]:
     """Build a fee schedule for every pool in the universe.
 
     The fee of a pool whose fee tier is immutable by construction is sampled
     at three points. The fee of a pool with a dynamic fee tier is sampled at
     a fine interval. Both are read on chain.
+
+    The state reads are made through ``state_rpc`` when one is given. The
+    public endpoints serve state for only the last few thousand blocks, so
+    a window that was collected a day ago cannot be priced exactly through
+    them, while an endpoint that serves the archive can.
     """
+    reader = state_rpc or rpc
     constant_pools = [
         pool for pool in universe if not pool.get("variable_fee", False)
     ]
@@ -177,7 +210,7 @@ def build_schedules(
     def probe(group: list[dict[str, Any]], blocks: list[int]) -> None:
         addresses = [pool["address"].lower() for pool in group]
         for block in blocks:
-            values = _read_fees_batched(rpc, addresses, block)
+            values = _read_fees_at(reader, addresses, block)
             for address, fee_ppm in values.items():
                 readings.setdefault(address, []).append((block, fee_ppm))
 

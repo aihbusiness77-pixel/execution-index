@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import gzip
 import json
+import lzma
 import os
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -143,6 +146,99 @@ class TestDataset(unittest.TestCase):
         coverage = dataset.coverage(None, ARCHIVE)
         self.assertGreaterEqual(coverage["windows"], 1)
         self.assertEqual(coverage["gap_blocks"], 0)
+
+    def test_an_xz_window_is_read(self) -> None:
+        window = os.path.join(self.raw, "swaps_20260101T020000Z.ndjson")
+        write_window(window, [record(300)], {"from_block": 300, "to_block": 300, "records": 1})
+        os.makedirs(self.archive, exist_ok=True)
+        with open(window, "rb") as source:
+            with lzma.open(
+                os.path.join(self.archive, "swaps_20260101T020000Z.ndjson.xz"), "wb"
+            ) as sink:
+                shutil.copyfileobj(source, sink)
+
+        records = list(dataset.iter_records(None, self.archive))
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["block_number"], 300)
+
+    def test_the_most_recent_collection_of_a_swap_wins(self) -> None:
+        # The same block range collected twice. The later collection carries
+        # the better fee, so it is the one that is used.
+        first = record(100)
+        first["fee_ppm"] = 500
+        second = record(100)
+        second["fee_ppm"] = 3000
+        write_window(
+            os.path.join(self.raw, "swaps_20260101T000000Z.ndjson"),
+            [first],
+            {"from_block": 100, "to_block": 100, "records": 1},
+        )
+        write_window(
+            os.path.join(self.raw, "swaps_20260102T000000Z.ndjson"),
+            [second],
+            {"from_block": 100, "to_block": 100, "records": 1},
+        )
+        swaps = metrics.load_raw(self.raw)
+        self.assertEqual(len(swaps), 1)
+        self.assertEqual(swaps[0].fee_ppm, 3000)
+
+    def test_a_window_collected_again_keeps_one_copy(self) -> None:
+        write_window(
+            os.path.join(self.raw, "swaps_20260101T000000Z.ndjson"),
+            [record(100), record(200)],
+            {"from_block": 100, "to_block": 200, "records": 2},
+        )
+        write_window(
+            os.path.join(self.raw, "swaps_20260102T000000Z.ndjson"),
+            [record(100), record(200)],
+            {"from_block": 100, "to_block": 200, "records": 2},
+        )
+        swaps = metrics.load_raw(self.raw)
+        self.assertEqual(len(swaps), 2)
+
+
+class TestArchiveIndex(unittest.TestCase):
+    """The index has to describe the windows that are actually there."""
+
+    def setUp(self) -> None:
+        self.directory = tempfile.mkdtemp(prefix="execution-index-index-")
+        self.addCleanup(shutil.rmtree, self.directory, True)
+        self.archive = os.path.join(self.directory, "archive")
+
+    def test_the_index_lists_every_archived_window(self) -> None:
+        os.makedirs(self.archive, exist_ok=True)
+        for stamp in ("20260101T000000Z", "20260102T000000Z"):
+            write_window(
+                os.path.join(self.directory, f"swaps_{stamp}.ndjson"),
+                [record(100)],
+                {"from_block": 100, "to_block": 100, "records": 1},
+            )
+        result = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(ROOT, "scripts", "archive_raw.py"),
+                "--raw",
+                self.directory,
+                "--archive",
+                self.archive,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        with open(os.path.join(self.archive, "index.json"), encoding="utf-8") as handle:
+            index = json.load(handle)
+        self.assertEqual(len(index["windows"]), 2)
+        for entry in index["windows"]:
+            self.assertIn("from_block", entry)
+            self.assertIn("to_block", entry)
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(self.archive, entry["window"][: -len(".ndjson")] + ".ndjson.xz")
+                ),
+                "the index names a window that is not in the archive",
+            )
 
 
 if __name__ == "__main__":

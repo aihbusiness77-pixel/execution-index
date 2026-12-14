@@ -49,6 +49,7 @@ import argparse
 import csv
 import gzip
 import json
+import lzma
 import math
 import os
 import sys
@@ -283,9 +284,14 @@ def load_archive() -> list[dict]:
     if not os.path.isdir(archive):
         raise SystemExit("data/archive holds no window")
     for name in sorted(os.listdir(archive)):
-        if not name.endswith(".ndjson.gz"):
+        path = os.path.join(archive, name)
+        if name.endswith(".ndjson.gz"):
+            opener = gzip.open
+        elif name.endswith(".ndjson.xz"):
+            opener = lzma.open
+        else:
             continue
-        with gzip.open(os.path.join(archive, name), "rt", encoding="utf-8") as handle:
+        with opener(path, "rt", encoding="utf-8") as handle:
             for line in handle:
                 if line.strip():
                     records.append(json.loads(line))

@@ -19,8 +19,24 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from execution_index.collector import collect, load_json, refresh_prices, save_json  # noqa: E402
 from execution_index.pools import load_universe  # noqa: E402
-from execution_index.rpc import BATCH_ENDPOINT, LOG_ENDPOINT, JsonRpc  # noqa: E402
+from execution_index.rpc import (  # noqa: E402
+    BATCH_ENDPOINT,
+    LOG_ENDPOINT,
+    STATE_ENDPOINT,
+    JsonRpc,
+)
 from execution_index.venue import VenueRegistry  # noqa: E402
+
+# How many blocks of the previous window are read again. The overlap is
+# small, and it means that a window that was interrupted at its last block
+# is completed by the next one instead of leaving a hole.
+OVERLAP_BLOCKS = 200
+
+# The largest window one cycle may ask for. A window is bounded so that
+# one cycle cannot request more than the endpoint will serve, and so that
+# a backlog is caught up in several windows rather than one very large
+# one that would not finish inside the workflow timeout.
+MAX_WINDOW_BLOCKS = 20_000
 
 
 def main() -> int:
@@ -30,7 +46,13 @@ def main() -> int:
     parser.add_argument("--prices", default="data/prices.json")
     parser.add_argument("--venues", default="data/venues.json")
     parser.add_argument("--fee-schedule", default="data/fee_schedule.json")
-    parser.add_argument("--blocks", type=int, default=20_000)
+    parser.add_argument(
+        "--blocks",
+        type=int,
+        default=MAX_WINDOW_BLOCKS,
+        help="the largest collection window, in blocks; a shorter window is "
+        "used when the chain has not advanced that far",
+    )
     parser.add_argument(
         "--sample-tx",
         type=int,
@@ -39,6 +61,7 @@ def main() -> int:
     )
     parser.add_argument("--rpc", default=LOG_ENDPOINT)
     parser.add_argument("--tx-rpc", default=BATCH_ENDPOINT)
+    parser.add_argument("--state-rpc", default=STATE_ENDPOINT)
     parser.add_argument("--state", default="data/collector_state.json")
     args = parser.parse_args()
 
@@ -59,16 +82,30 @@ def main() -> int:
     state = load_json(args.state, {}) or {}
     last_block = int(state.get("last_block", 0))
 
-    # Always collect a fresh window that overlaps the previous run so that a
-    # missed cycle does not create a permanent hole.
-    from_block = max(0, latest - args.blocks)
+    # The window continues where the last one stopped, with a small overlap,
+    # and it ends at the head of the chain. It is bounded, so that a backlog
+    # is caught up over several cycles rather than in one window that would
+    # not finish inside the workflow timeout. When the chain has not moved
+    # far since the last cycle, the window is short and the archive grows
+    # at the rate of the chain, not at the rate of the schedule.
     if last_block:
-        from_block = min(from_block, max(0, last_block - 2_000))
-    to_block = latest
+        from_block = max(0, last_block - OVERLAP_BLOCKS)
+        to_block = min(latest, from_block + args.blocks - 1)
+    else:
+        from_block = max(0, latest - args.blocks)
+        to_block = latest
+
+    if to_block <= from_block:
+        print(
+            f"nothing new to collect: the head is at {latest} and the last "
+            f"window ended at {last_block}"
+        )
+        return 0
 
     prices = refresh_prices(rpc, universe, args.prices)
 
     tx_rpc = JsonRpc(args.tx_rpc)
+    state_rpc = JsonRpc(args.state_rpc)
     summary = collect(
         rpc=rpc,
         universe=universe,
@@ -80,7 +117,20 @@ def main() -> int:
         registry=registry,
         tx_rpc=tx_rpc,
         fee_schedule_path=args.fee_schedule,
+        state_rpc=state_rpc,
     )
+
+    # A window with a hole in it is not published. If a pool could not be
+    # read, the cycle fails and the next one collects the same range again,
+    # because the collector state was not advanced.
+    failed = summary.get("pools_failed") or []
+    if failed:
+        print(
+            "the window is incomplete, the pools below could not be read: "
+            + ", ".join(failed),
+            file=sys.stderr,
+        )
+        return 1
 
     save_json(
         args.state,

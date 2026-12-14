@@ -17,16 +17,18 @@ permissions:
   contents: write
 
 concurrency:
-  group: snapshot
+  group: write
   cancel-in-progress: false
 
 jobs:
   snapshot:
     name: Publish the daily snapshot
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-python@v5
         with:
@@ -41,11 +43,14 @@ jobs:
       - name: Draw the figures
         run: python scripts/figures.py
 
+      - name: Check that the published numbers are reproduced from the archive
+        run: python scripts/verify_published.py
+
       - name: Commit the snapshot
         run: |
           git config user.name "execution-index-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add snapshots data/derived data/calldata_profiles.json paper/figures || true
+          git add snapshots data/derived data/calldata_profiles.json paper/figures
           if git diff --cached --quiet; then
             echo "the snapshot did not change"
           else

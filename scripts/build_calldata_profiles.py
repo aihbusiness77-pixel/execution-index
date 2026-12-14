@@ -204,7 +204,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    records = list(dataset.iter_records(args.raw, args.archive))
+    records = list(dataset.latest_records(args.raw, args.archive))
     if not records:
         print("no raw records found", file=sys.stderr)
         return 1

@@ -207,6 +207,14 @@ not from a declared field.
    when the dataset is read, so an improvement to the decoder changes the
    derived rows on the same block range and is visible as a diff, and the
    archive stays exactly as it was collected.
+8. Every window records the block range that was asked for, and the
+   snapshot publishes the ranges that were covered and the blocks that were
+   missed. A window that could not be read completely is not published at
+   all: the collection cycle fails, the collector state is not advanced,
+   and the next cycle collects the same range again.
+9. Every swap's fee tier is read on chain at the block of the swap itself.
+   The archive state endpoint serves the history, so a window that was
+   collected days ago is priced exactly rather than approximately.
 
 ## 5. Validation plan and results
 
@@ -290,6 +298,7 @@ reimplementation closes that gap, so the request for one stays open.
 | 2026-12-14 | M3 redefined from a count of limit hits to the trader's own protection | A Uniswap V3 transaction reverts when the output falls below the trader's own minimum, so a successful trade can never violate its own bound and a hit count would always have been zero. The earlier draft of this definition is kept in `docs/planning/METHODOLOGY.md` |
 | 2026-12-14 | The shortfall is rounded once, at the end, instead of being truncated to three decimal places before it was used | A floor division truncated every shortfall downwards by up to 0.001 basis points, and it pushed one swap of 3,323 across the one basis point threshold. The defect was found by the second implementation in `validation/`, and it is a defect in the arithmetic, not in the definition: no metric definition, threshold, filter or fee treatment changed |
 | 2026-12-15 | The reproducibility contract was extended: the archive is the database, the raw record is never rewritten, and the gaps in the collection series are computed and published | The continuous collection was about to start, and the architecture as it stood would have published a snapshot of the last window only, would have lost the series every cycle, and would have had to rewrite the archive whenever the decoder improved. The contract is strengthened, not relaxed: the metrics, the thresholds and the filters are untouched, and the published numbers for the published window are identical before and after the change |
+| 2026-12-15 | The fee tier is read through an endpoint that serves the archive, and the archive is compressed with LZMA | The public endpoints serve state for only the last few thousand blocks, so the fee of a window collected a day ago could only be approximated. The fee is now read at the block of the swap itself, for every swap. The compression change moves no bytes of data: the records are identical before and after, and the published numbers for the published window are identical |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count
@@ -319,3 +328,15 @@ durable copy, the live window is merged with it, the bound is decoded when
 the dataset is read rather than written into the raw record, and the
 snapshot publishes the block ranges that were covered and the blocks that
 were missed.
+
+The fifth row changes where the data comes from, not what is measured. The
+fee of every swap is now read on chain at the block of the swap itself,
+rather than at the nearest block the endpoint would serve. The published
+window of 4,835 records was collected before that change, and its fee
+provenance is still what it was: 3,898 swaps with the fee read on chain
+and 898 with the nearest available reading. The windows collected after
+the change have every fee read on chain, and the published coverage
+reports the provenance of every window, so the reader can see which is
+which. The archive was compressed with LZMA at the same time; the records
+are byte identical after decompression, and the published numbers for the
+published window are identical before and after.

@@ -15,6 +15,7 @@ from __future__ import annotations
 import gzip
 import html.parser
 import json
+import lzma
 import os
 import re
 import unittest
@@ -251,13 +252,14 @@ class TestPublishedValues(unittest.TestCase):
         windows = [
             os.path.join(archive, name)
             for name in sorted(os.listdir(archive))
-            if name.endswith(".ndjson.gz")
+            if name.endswith(".ndjson.gz") or name.endswith(".ndjson.xz")
         ]
         self.assertTrue(windows, "the archive holds no window")
 
         last_sqrt: dict[str, tuple[int, int]] = {}
         for path in windows:
-            with gzip.open(path, "rt", encoding="utf-8") as handle:
+            opener = lzma.open if path.endswith(".xz") else gzip.open
+            with opener(path, "rt", encoding="utf-8") as handle:
                 for line in handle:
                     if not line.strip():
                         continue

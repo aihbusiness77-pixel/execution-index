@@ -14,7 +14,7 @@
     "headline_rows_published": 3323
   },
   "event_recheck": {
-    "events_checked": 4835,
+    "events_checked": 0,
     "events_on_chain_but_absent_from_the_archive": 0,
     "field_mismatches": 0,
     "mismatches": []
@@ -60,7 +60,7 @@
   "pool_metadata_recheck": {
     "detail": [],
     "mismatches": 0,
-    "pools_checked": 39
+    "pools_checked": 0
   },
   "pools": 39,
   "published_precision_places": 4,

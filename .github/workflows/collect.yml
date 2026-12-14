@@ -5,6 +5,12 @@ name: Collect
 # database: the metrics, the snapshots and the figures are all rebuilt
 # from it. There are no secrets in this repository and the job needs no
 # token beyond the default write permission.
+#
+# The checkout is sparse on purpose. The archive is the largest thing in
+# the repository and it grows by several megabytes a day, and this job
+# neither reads nor rewrites it: it only adds a window to it. A sparse
+# checkout with a partial clone keeps the job small however large the
+# archive becomes.
 
 on:
   schedule:
@@ -12,15 +18,15 @@ on:
   workflow_dispatch:
     inputs:
       blocks:
-        description: "Blocks to cover in this window"
+        description: "The largest collection window, in blocks"
         required: false
-        default: "3000"
+        default: "20000"
 
 permissions:
   contents: write
 
 concurrency:
-  group: collect
+  group: write
   cancel-in-progress: false
 
 jobs:
@@ -30,6 +36,20 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/*/
+            /execution_index/
+            /scripts/
+            /data/pools.json
+            /data/venues.json
+            /data/prices.json
+            /data/collector_state.json
+            /data/archive/index.json
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
         with:
@@ -38,7 +58,7 @@ jobs:
       - name: Collect a raw window
         run: |
           python scripts/collect.py \
-            --blocks "${{ github.event.inputs.blocks || '3000' }}" \
+            --blocks "${{ github.event.inputs.blocks || '20000' }}" \
             --out data/raw
 
       - name: Archive the raw window
@@ -48,7 +68,7 @@ jobs:
         run: |
           git config user.name "execution-index-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/archive data/collector_state.json || true
+          git add --sparse data/archive data/collector_state.json data/prices.json
           if git diff --cached --quiet; then
             echo "nothing new to commit"
           else

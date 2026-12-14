@@ -6,13 +6,17 @@ The order matters.
    sampled on chain, the transaction calldata is fetched and the prices are
    refreshed.
 2. Build the calldata profiles. The position of the trader's output bound is
-   located empirically on the first half of the collected window and checked
-   on the second, disjoint half.
-3. Re-decode. The bound is decoded for every record using the profiles that
-   were just validated.
-4. Compute. The metrics are computed and a dated snapshot is written.
-5. Draw. The paper's figures are regenerated from the published row table
+   located empirically on the first half of the dataset and checked on the
+   second, disjoint half.
+3. Compute. The metrics are computed over the whole dataset and a dated
+   snapshot is written.
+4. Draw. The paper's figures are regenerated from the published row table
    and the published summary.
+
+The trader's output bound is not written into the raw record. It is decoded
+when the dataset is read, so the archive is never rewritten when the decoder
+improves, and the improvement shows up as a diff of the derived rows on the
+same block range.
 
 The same command reproduces the published numbers from the chain, with no
 paid service and no private data.
@@ -39,8 +43,14 @@ def run(command: list[str]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--blocks", type=int, default=20_000)
+    parser.add_argument(
+        "--blocks",
+        type=int,
+        default=20_000,
+        help="the largest collection window, in blocks",
+    )
     parser.add_argument("--raw", default="data/raw")
+    parser.add_argument("--archive", default="data/archive")
     parser.add_argument("--date", default=None)
     parser.add_argument(
         "--skip-collect",
@@ -67,12 +77,20 @@ def main() -> int:
             "scripts/build_calldata_profiles.py",
             "--raw",
             args.raw,
+            "--archive",
+            args.archive,
             "--split",
         ]
     )
-    run([sys.executable, "scripts/redecode.py", "--raw", args.raw])
 
-    compute = [sys.executable, "scripts/compute.py", "--raw", args.raw]
+    compute = [
+        sys.executable,
+        "scripts/compute.py",
+        "--raw",
+        args.raw,
+        "--archive",
+        args.archive,
+    ]
     if args.date:
         compute.extend(["--date", args.date])
     run(compute)

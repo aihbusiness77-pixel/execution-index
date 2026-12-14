@@ -564,9 +564,9 @@
         "archived": true,
         "from_block": 533063429,
         "records": 4835,
-        "requested": false,
+        "requested": true,
         "to_block": 533083420,
-        "window": "swaps_20261214T001115Z.ndjson.gz"
+        "window": "swaps_20261214T001115Z.ndjson.xz"
       }
     ],
     "span_blocks": 19992,
@@ -631,5 +631,5 @@
     },
     "pools_with_a_moving_fee": 5
   },
-  "generated_at": "2026-12-14T21:58:29.544184+00:00"
+  "generated_at": "2026-12-14T23:15:15.725325+00:00"
 }

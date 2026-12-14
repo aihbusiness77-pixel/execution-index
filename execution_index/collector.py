@@ -85,6 +85,7 @@ def collect(
     registry: VenueRegistry | None = None,
     tx_rpc: JsonRpc | None = None,
     fee_schedule_path: str | None = None,
+    state_rpc: JsonRpc | None = None,
     fee_probe_step: int = 500,
 ) -> dict[str, Any]:
     """Collect swaps for the universe over a block range into an NDJSON file."""
@@ -101,6 +102,7 @@ def collect(
         from_block=from_block,
         to_block=to_block,
         probe_step=fee_probe_step,
+        state_rpc=state_rpc,
     )
     changed = [address for address, schedule in schedules.items() if not schedule.constant]
     if fee_schedule_path:
@@ -126,8 +128,10 @@ def collect(
         fetched = list(executor.map(fetch_logs, universe))
 
     records: list[dict[str, Any]] = []
+    pools_failed: list[str] = []
     for pool, (address, logs) in zip(universe, fetched):
         if logs is None:
+            pools_failed.append(address)
             continue
         schedule = schedules.get(address.lower())
         for log in logs:
@@ -248,23 +252,37 @@ def collect(
             record["order_type"] = limit.order_type
             record["limit_validated"] = limit.validated
 
-    with open(out_path, "w", encoding="utf-8") as handle:
-        for record in records:
-            handle.write(json.dumps(record, sort_keys=True) + "\n")
-
     summary = {
         "file": os.path.basename(out_path),
         "from_block": from_block,
         "to_block": to_block,
         "blocks": to_block - from_block + 1,
         "pools": len(universe),
+        "pools_failed": pools_failed,
         "records": len(records),
         "transactions_requested": len(selected),
         "transactions_decoded": decoded,
         "pools_with_fee_change": len(changed),
         "collected_at": datetime.now(timezone.utc).isoformat(),
         "endpoint": rpc.url,
+        "state_endpoint": state_rpc.url if state_rpc else rpc.url,
     }
+
+    # A window with a hole in it is not written. The missing pool would
+    # leave a gap that no later window can fill, because the series only
+    # moves forward. The cycle fails instead, the collector state is not
+    # advanced, and the next cycle collects the same range again.
+    if pools_failed:
+        print(
+            f"the window is incomplete, {len(pools_failed)} pools could not be "
+            "read, so it is not written"
+        )
+        print(json.dumps(summary, indent=2))
+        return summary
+
+    with open(out_path, "w", encoding="utf-8") as handle:
+        for record in records:
+            handle.write(json.dumps(record, sort_keys=True) + "\n")
 
     # The window metadata is written next to the window itself. The archive
     # carries it along, so the block range that was asked for is part of the

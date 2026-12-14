@@ -1,9 +1,15 @@
 """Re-decode the slippage bound fields of an existing raw dataset.
 
-The raw records keep the transaction calldata, so the decoding can be redone
-without asking the chain again. That matters when the decoder improves: the
-measurement stays on the same block range, and the change is auditable as a
-diff of the derived rows rather than as a different sample.
+This is an audit tool, not a step of the pipeline. The measurement decodes
+the trader's output bound when the dataset is read, so the raw record is
+never rewritten and the archive stays exactly as it was collected. An
+improvement to the decoder therefore shows up as a diff of the derived
+rows on the same block range, which is what the audit trail is for.
+
+The script is kept because it is useful for checking a single window by
+hand: it rewrites the bound fields of one raw file and reports what it
+found. It must not be run over the archive, because the archive is the
+evidence.
 
 Only the calldata derived fields are rewritten. The swap events, the pool
 metadata, the fees and the prices are left exactly as they were collected.
