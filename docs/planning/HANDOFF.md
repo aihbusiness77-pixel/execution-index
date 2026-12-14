@@ -168,9 +168,10 @@ available.
 | The five metrics | `execution_index/metrics.py` |
 | The pre-registration, tagged | `METHODOLOGY.md`, tag `pre-registration` |
 | The first published snapshot | `snapshots/2026-12-14.md` |
-| The paper | `paper/index.md` |
+| The paper | `paper/index.md`, with three generated figures in `paper/figures/` |
 | The `Check` page | `app/` |
-| The offline test suite, 84 tests | `tests/` |
+| The submission deck | `DECK.md` |
+| The offline test suite, 95 tests | `tests/` |
 | A second implementation of M1, used as a cross check | `validation/independent_m1.py` |
 | The scheduled collection workflow | `.github/workflows/collect.yml` |
 | The daily snapshot workflow | `.github/workflows/snapshot.yml` |

@@ -19,11 +19,12 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 |---|---|---|---|---|
 | Dec 14 | Pool universe fixed | 47 pools with documented inclusion criteria | GeckoTerminal public pool list | Done |
 | Dec 14 | Collector writes raw NDJSON | Same window, identical bytes on re-run | P0.1 | Done |
-| Dec 14 | Metrics M1 to M5 implemented | Matches hand-checked examples, 76 offline tests | P0.2 | Done |
+| Dec 14 | Metrics M1 to M5 implemented | Matches hand-checked examples, covered by the offline test suite | P0.2 | Done |
 | Dec 14 | **Pre-registration commit** | Methodology and thresholds committed before final numbers | P0.3 | Done, commit `3f2c4ec`, tag `pre-registration` |
 | Dec 14 | First published snapshot | Snapshot, machine readable form, derived rows, archived window | P0.4 | Done |
 | Dec 14 | README, paper, `Check` and the test suite | Every number in the prose matches the summary | P2.3, P2.5 | Done |
 | Dec 14 | Second implementation of M1, used as a cross check | Zero differences against the published summary and the published rows | P1.2 | Done, it found a truncation defect in the shortfall arithmetic |
+| Dec 14 | Submission deck and paper figures | Every number on every slide and every figure matches the published summary | P2.3, P2.5 | Done, `DECK.md` and `paper/figures/`, both tested |
 | Dec 15 | GitHub repository created and pushed | The collector can run on a schedule | Founder action | **Blocked on the founder** |
 | Dec 17 | Scheduled collector live | Ten minute cron, first week uninterrupted | P0.2, GitHub Actions quota | Blocked on the previous row |
 | Dec 20 | Official rules questions answered | O1 to O4 closed in `DECISIONS.md` | Founder action | Open |

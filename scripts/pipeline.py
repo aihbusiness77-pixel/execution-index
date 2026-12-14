@@ -11,6 +11,8 @@ The order matters.
 3. Re-decode. The bound is decoded for every record using the profiles that
    were just validated.
 4. Compute. The metrics are computed and a dated snapshot is written.
+5. Draw. The paper's figures are regenerated from the published row table
+   and the published summary.
 
 The same command reproduces the published numbers from the chain, with no
 paid service and no private data.
@@ -74,6 +76,7 @@ def main() -> int:
     if args.date:
         compute.extend(["--date", args.date])
     run(compute)
+    run([sys.executable, "scripts/figures.py"])
     return 0
 
 

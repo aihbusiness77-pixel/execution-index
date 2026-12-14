@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="960" height="540" fill="#ffffff"/>
+<line x1="96.00" y1="462.00" x2="924.00" y2="462.00" stroke="#1a1a1a" stroke-width="1.40"/>
+<line x1="96.00" y1="82.00" x2="96.00" y2="462.00" stroke="#1a1a1a" stroke-width="1.40"/>
+<line x1="96.00" y1="462.00" x2="924.00" y2="462.00" stroke="#d9d9d9" stroke-width="1.00"/>
+<text x="86.00" y="466.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="end" font-weight="normal">0.0</text>
+<line x1="96.00" y1="367.00" x2="924.00" y2="367.00" stroke="#d9d9d9" stroke-width="1.00"/>
+<text x="86.00" y="371.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="end" font-weight="normal">1.5</text>
+<line x1="96.00" y1="272.00" x2="924.00" y2="272.00" stroke="#d9d9d9" stroke-width="1.00"/>
+<text x="86.00" y="276.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="end" font-weight="normal">3.0</text>
+<line x1="96.00" y1="177.00" x2="924.00" y2="177.00" stroke="#d9d9d9" stroke-width="1.00"/>
+<text x="86.00" y="181.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="end" font-weight="normal">4.5</text>
+<line x1="96.00" y1="82.00" x2="924.00" y2="82.00" stroke="#d9d9d9" stroke-width="1.00"/>
+<text x="86.00" y="86.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="end" font-weight="normal">6.0</text>
+<text x="286.44" y="484.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="normal">100 to 1,000 USD</text>
+<text x="286.44" y="502.00" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="normal">2,440 swaps</text>
+<text x="501.72" y="484.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="normal">1,000 to 10,000 USD</text>
+<text x="501.72" y="502.00" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="normal">870 swaps</text>
+<text x="717.00" y="484.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="normal">10,000 to 100,000 USD</text>
+<text x="717.00" y="502.00" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="normal">13 swaps</text>
+<line x1="286.44" y1="438.52" x2="501.72" y2="436.87" stroke="#1f4e79" stroke-width="2.00"/>
+<line x1="501.72" y1="436.87" x2="717.00" y2="460.41" stroke="#1f4e79" stroke-width="2.00"/>
+<circle cx="286.44" cy="438.52" r="4.50" fill="#1f4e79"/>
+<text x="296.44" y="430.52" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e79" text-anchor="start" font-weight="normal">0.3707</text>
+<circle cx="501.72" cy="436.87" r="4.50" fill="#1f4e79"/>
+<text x="511.72" y="428.87" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e79" text-anchor="start" font-weight="normal">0.3968</text>
+<circle cx="717.00" cy="460.41" r="4.50" fill="#1f4e79"/>
+<text x="727.00" y="452.41" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e79" text-anchor="start" font-weight="normal">0.0251</text>
+<line x1="286.44" y1="364.97" x2="501.72" y2="402.85" stroke="#a33b20" stroke-width="2.00"/>
+<line x1="501.72" y1="402.85" x2="717.00" y2="396.92" stroke="#a33b20" stroke-width="2.00"/>
+<rect x="281.94" y="360.47" width="9.00" height="9.00" fill="#a33b20"/>
+<text x="296.44" y="356.97" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#a33b20" text-anchor="start" font-weight="normal">1.532</text>
+<rect x="497.22" y="398.35" width="9.00" height="9.00" fill="#a33b20"/>
+<text x="511.72" y="394.85" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#a33b20" text-anchor="start" font-weight="normal">0.9339</text>
+<rect x="712.50" y="392.42" width="9.00" height="9.00" fill="#a33b20"/>
+<text x="727.00" y="388.92" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#a33b20" text-anchor="start" font-weight="normal">1.0276</text>
+<line x1="286.44" y1="99.55" x2="501.72" y2="291.13" stroke="#6b6b6b" stroke-width="2.00"/>
+<line x1="501.72" y1="291.13" x2="717.00" y2="117.53" stroke="#6b6b6b" stroke-width="2.00"/>
+<polygon points="286.44,94.05 281.44,104.05 291.44,104.05" fill="#6b6b6b"/>
+<text x="296.44" y="91.55" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">5.7229</text>
+<polygon points="501.72,285.63 496.72,295.63 506.72,295.63" fill="#6b6b6b"/>
+<text x="511.72" y="283.13" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">2.698</text>
+<polygon points="717.00,112.03 712.00,122.03 722.00,122.03" fill="#6b6b6b"/>
+<text x="727.00" y="109.53" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">5.439</text>
+<circle cx="184.80" cy="66.00" r="4.50" fill="#1f4e79"/>
+<text x="196.80" y="70.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1f4e79" text-anchor="start" font-weight="normal">median</text>
+<rect x="290.30" y="61.50" width="9.00" height="9.00" fill="#a33b20"/>
+<text x="306.80" y="70.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#a33b20" text-anchor="start" font-weight="normal">p90</text>
+<polygon points="404.80,60.50 399.80,69.50 409.80,69.50" fill="#6b6b6b"/>
+<text x="416.80" y="70.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">p99</text>
+<text x="510.00" y="520.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="normal">Notional size bucket, US dollars</text>
+<text x="28.00" y="272.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" transform="rotate(-90 28.00 272.00)">Excess bps</text>
+<text x="96.00" y="34.00" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1a1a1a" text-anchor="start" font-weight="bold">The cost does not grow with the size of the trade</text>
+<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Excess shortfall beyond the disclosed fee, basis points, by notional size bucket, window 2026-12-14.</text>
+</svg>
