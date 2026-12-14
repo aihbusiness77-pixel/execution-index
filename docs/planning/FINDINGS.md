@@ -76,7 +76,45 @@ Consequence: D06 excludes the in person phase from scope.
 
 Testnet chain ID 46630, mainnet chain ID 4663 per third party documentation, official developer docs at `https://docs.robinhood.com/chain/`, faucet and RPC both live. Deployment target confirmed, cost zero.
 
-## F06: Pending
+## F07: First full collection with the final pipeline, December 14, 2026
+
+### Setup
+
+- 47 pool universe frozen in `data/pools.json` (40 head, 7 tail), selected by the rule in the file's own `criteria` block, including the candidate counts and the counts that were kept.
+- Collection window: blocks 533061511 to 533081511, then extended to 533083420 by the pipeline run.
+- Fee schedules built per pool from on-chain `fee()` reads at several points inside the window.
+- Transaction calldata fetched for every distinct transaction and stored in the raw records.
+
+### What this changed
+
+| Finding | Consequence |
+|---|---|
+| Five pools changed their fee inside a single collection window | A static fee table would have misstated them. The per-block fee schedule is now mandatory, and the residual uncertainty is bounded and published in the fee sensitivity table. The median excess moves by at most 0.099 basis points under the extremes. |
+| The dominant private executors carry most of the flow and publish no interface | The trader's own output bound is recoverable for 1.144 percent of swaps. This became the paper's central finding. |
+| A successful Uniswap V3 trade can never violate its own bound, because the transaction reverts | The original M3, a count of limit hits, would always have been zero. M3 was redefined to measure the downside the order accepted and how much of that allowance was used. Recorded in D10 and in the change log of `METHODOLOGY.md`. |
+| Five deadlines were classified as slippage bounds by the first version of the empirical profile search | A deadline is smaller than any token amount, so it satisfies the consistency test in every sample. A magnitude band was added to the search, and the positions are now discovered on one half of the window and validated on the disjoint other half. |
+| The Universal Router decoder read `amountIn` as the minimum output | `ExactInputParams` carries the minimum at word three, after the path offset, the recipient and the input amount. Found by the test suite. Fixed, and the multi hop case is now refused rather than guessed. |
+| The unlabelled venue share was computed over addresses rather than over swaps | It reported 1.535 percent where the correct figure is 10.924 percent. Fixed; the number of distinct unlabelled destinations is now reported separately. |
+| The pool universe's `criteria` block named the candidate counts but not the counts that were kept | The file claimed 50 head pools and held 40. Both counts are now recorded in the file and in the script that writes it. |
+
+### The superseded snapshot
+
+A snapshot dated 2026-12-13 was produced by the earlier pipeline, before the per-block fee schedules, the venue registry and the M3 rewrite existed. Its p90 gross shortfall of 31.149 basis points against the current 6.049 is a change of method, not a change of market, and publishing the two side by side would invite the wrong reading. It was removed rather than presented. The first published snapshot is therefore the one produced by the final pipeline.
+
+## F08: Pre-registration
+
+The method, the reporting thresholds of 1, 5, 10, 50 and 100 basis points, the 100 US dollar notional floor, the fee treatment and the analysis procedures were committed before the first window was published.
+
+| Item | Value |
+|---|---|
+| Pre-registration commit | `3f2c4ece89d6715291d175bf33bad16ede0cb2fc` |
+| Tag | `pre-registration` |
+| First published snapshot commit | `74638cd` |
+| Method document | `METHODOLOGY.md` |
+
+The commit that carries this hash is the commit that adds the hash, so the tag is the authoritative reference. A reader can verify the ordering with `git log --oneline` and `git show pre-registration`.
+
+## F09: Pending
 
 | Item | Expected date |
 |---|---|
@@ -84,3 +122,5 @@ Testnet chain ID 46630, mainnet chain ID 4663 per third party documentation, off
 | First seven day continuous collection window | January 10, 2027 |
 | First weekly snapshot | January 15, 2027 |
 | Validation results against external labels | January 20, 2027 |
+| Independent reimplementation of M1 on one pool over one day | Open, the highest value contribution the project asks for |
+

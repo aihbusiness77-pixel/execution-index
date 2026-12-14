@@ -35,7 +35,6 @@ data/collector_state.json
 # Working caches. They are regenerated on every collection run and would
 # only add churn to the history. The durable form is the archive.
 data/fee_schedule.json
-data/prices.json
 data/raw/selector_lookup.json
 
 # Secrets. The project needs none, and a file that asks for one is a

@@ -1,0 +1,106 @@
+# Check
+
+Check is the product view of Execution Index: a pre-trade estimator for
+what a swap on Arbitrum One is likely to cost, in basis points, between the
+quoted price and the realized price.
+
+It is a single static page. There is no build step, no dependency, no
+framework, no CDN link and no network request at runtime. It holds no
+keys, signs no transactions and asks for no funds.
+
+## Running it locally
+
+From the repository root:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/app/`.
+
+The page also works when opened directly as a file, with `file://`. The only
+difference is that the relative links to the methodology and the data will
+open from the local file system.
+
+## What each file does
+
+| File | Purpose |
+|---|---|
+| `index.html` | The page. Semantic HTML, labelled form fields, the reference distribution, the method, and the reproduction commands. Everything except the live estimate is readable with JavaScript disabled. |
+| `styles.css` | The visual system. A dark, neutral instrument palette with a visible focus state, a skip link, and reduced-motion support. No web fonts: the type stack is the system one, so the page makes no external request. |
+| `app.js` | The estimate model and the form behaviour. Plain JavaScript, no framework, wrapped in an IIFE. |
+
+## The estimate model
+
+The model is deliberately small and is stated on the page itself.
+
+```
+gross shortfall estimate
+    = fee tier
+    + constant-product size impact
+    + selected published excess percentile
+
+expected headroom
+    = slippage tolerance in basis points
+    - gross shortfall estimate
+```
+
+- **The quoted price** is the selected pool's mid from the published raw
+  window, at the block of the last observed Swap event in that pool. It is
+  a static snapshot reference, not a live quote.
+- **The fee tier** comes from the pool's on-chain `fee()` value, converted
+  from parts per million to basis points by dividing by one hundred.
+- **The price impact** is a constant-product planning allowance. Half of
+  the pool's published total USD reserve is assigned to each side, giving
+  an input-side reserve `R`, and the price move is
+  `10000 * trade / (R + trade)` basis points. It rises with size and
+  approaches 10,000 basis points.
+- **The published excess percentile** is the median, p90 or p99 of the
+  excess shortfall beyond the disclosed fee, from
+  `data/derived/summary.json`.
+
+The published excess profile already embeds impact observed in the
+snapshot, so adding an explicit size term can double-count some of the
+size effect. That is stated on the page. The model is a planning
+allowance, not a causal decomposition, and it is labelled as an estimate
+everywhere it appears.
+
+## Where the numbers come from
+
+The page makes no runtime request, so the reference values are baked into
+`app.js`. Each one is checked against the repository's published
+artifacts:
+
+| Value | Source |
+|---|---|
+| Excess percentiles (median, p90, p99) | `data/derived/summary.json`, M1 `excess_beyond_disclosed_fee` |
+| Threshold shares | `data/derived/summary.json`, M1 `excess_threshold_shares_pct` |
+| Pool addresses, fee tiers, reserves, token pairs | `data/pools.json` |
+| Pool mids | The last observed `sqrtPriceX96` per pool in the published raw window |
+| Token prices | `data/prices.json` |
+
+## Validation
+
+- Trade size below 100 USD is rejected, because that is the published
+  notional floor.
+- Empty and non-numeric inputs are rejected with an inline message and
+  the field is marked `aria-invalid`.
+- Token in and token out must differ, and the pair must have a built-in
+  pool.
+- The slippage tolerance cannot be negative.
+- Every error message names the field and is announced through a
+  `role="alert"` summary.
+
+## Accessibility
+
+- A skip link is the first focusable element.
+- Every control has a real `<label>`.
+- The visible focus ring is defined on `:focus-visible` and is not
+  removed.
+- The estimate result lives in an `aria-live="polite"` region.
+- The distribution bar carries a text `aria-label` that states the four
+  segment shares, so the shape is available without seeing the graphic.
+- The output panel carries `aria-busy` while it updates.
+- `prefers-reduced-motion` is respected.
+- The colour palette keeps body text and the muted text above the
+  contrast threshold on the page background.

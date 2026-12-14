@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Execution Index Check: estimate quoted versus realized swap execution on Arbitrum One from a public, reproducible measurement.">
+  <title>Execution Index — Check</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Check</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">EI</span>
+        <div>
+          <h1>Execution Index</h1>
+          <p class="tagline">Quoted price vs realized price, measured.</p>
+        </div>
+      </div>
+      <dl class="header-facts" aria-label="Index metadata">
+        <div>
+          <dt>Network</dt>
+          <dd>Arbitrum One</dd>
+        </div>
+        <div>
+          <dt>Published snapshot</dt>
+          <dd><time datetime="2026-12-14">2026-12-14</time></dd>
+        </div>
+        <div>
+          <dt>Dataset</dt>
+          <dd>3,323 headline swaps</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="shell header-statement">
+      <p>A public, reproducible measurement of swap execution quality on Arbitrum One: read the chain, publish the distribution, and estimate the cost between a quote and a realized fill.</p>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <section class="check-section" aria-labelledby="check-title">
+      <div class="section-heading check-heading">
+        <div>
+          <p class="eyebrow">Product view</p>
+          <h2 id="check-title">Check</h2>
+        </div>
+        <p>Enter a hypothetical swap. The local model combines the published shortfall distribution with the selected pool’s fee tier and a size-dependent impact curve.</p>
+      </div>
+
+      <div class="workbench">
+        <article class="panel input-panel" aria-labelledby="input-title">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-index">01 / Inputs</p>
+              <h3 id="input-title">Trade definition</h3>
+            </div>
+            <span class="chain-chip">Chain data</span>
+          </div>
+
+          <form id="check-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="token-in">Token in</label>
+                <select id="token-in" name="token-in" aria-describedby="token-in-error">
+                  <option value="USDC">USDC</option>
+                  <option value="WETH">WETH</option>
+                  <option value="WBTC">WBTC</option>
+                  <option value="USDT">USDT</option>
+                  <option value="ARB">ARB</option>
+                </select>
+                <p class="field-error" id="token-in-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="token-out">Token out</label>
+                <select id="token-out" name="token-out" aria-describedby="token-out-error">
+                  <option value="WETH">WETH</option>
+                  <option value="USDT">USDT</option>
+                  <option value="WBTC">WBTC</option>
+                </select>
+                <p class="field-error" id="token-out-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="trade-size">Trade size in USD</label>
+                <div class="input-with-unit">
+                  <input id="trade-size" name="trade-size" type="text" inputmode="decimal" value="10000" aria-describedby="trade-size-hint trade-size-error" autocomplete="off" spellcheck="false">
+                  <span aria-hidden="true">USD</span>
+                </div>
+                <p class="field-hint" id="trade-size-hint">Minimum published notional: $100.</p>
+                <p class="field-error" id="trade-size-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="slippage-tolerance">Slippage tolerance</label>
+                <div class="input-with-unit">
+                  <input id="slippage-tolerance" name="slippage-tolerance" type="text" inputmode="decimal" value="0.50" aria-describedby="slippage-tolerance-hint slippage-tolerance-error" autocomplete="off" spellcheck="false">
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="field-hint" id="slippage-tolerance-hint">The trader’s accepted gap from the quoted output.</p>
+                <p class="field-error" id="slippage-tolerance-error" hidden></p>
+              </div>
+
+              <div class="field field-wide">
+                <label for="pool-select">Pool and fee tier</label>
+                <select id="pool-select" name="pool-select" aria-describedby="pool-select-hint pool-select-error">
+                  <option value="" disabled selected>Enable JavaScript to load built-in pools</option>
+                </select>
+                <p class="field-hint" id="pool-select-hint">Fees and reserves come from the committed Arbitrum One pool universe; the quote is a fixed pool mid from the published raw window.</p>
+                <p class="field-error" id="pool-select-error" hidden></p>
+              </div>
+
+              <div class="field field-wide">
+                <label for="profile-select">Reference slippage profile</label>
+                <select id="profile-select" name="profile-select" aria-describedby="profile-select-hint profile-select-error">
+                  <option value="median">Median — 0.381 bps</option>
+                  <option value="p90">p90 — 1.374 bps</option>
+                  <option value="p99">p99 — 5.366 bps</option>
+                </select>
+                <p class="field-hint" id="profile-select-hint">Published excess beyond the disclosed fee: median 0.381 bps, p90 1.374 bps, p99 5.366 bps.</p>
+                <p class="field-error" id="profile-select-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="button button-primary" id="estimate-button" type="submit" disabled>Run estimate</button>
+              <button class="button button-secondary" id="reset-button" type="button">Reset</button>
+            </div>
+
+            <p class="form-error form-error-summary" id="form-error" role="alert" hidden></p>
+          </form>
+
+          <aside class="model-note" aria-labelledby="model-note-title">
+            <h4 id="model-note-title">Estimate model</h4>
+            <p>Gross shortfall estimate = selected fee tier + constant-product size impact + selected published excess percentile. Expected headroom = slippage tolerance minus gross shortfall. Quotes are fixed snapshot pool mids, not live prices.</p>
+            <p>The published excess profile already embeds observed impact, so this simple planning allowance may double-count some size effect; it is not a causal decomposition.</p>
+          </aside>
+
+          <aside class="measurement-note" aria-labelledby="bound-note-title">
+            <h4 id="bound-note-title">Why this view exists</h4>
+            <p>On Arbitrum One, the trader’s own minimum output is often not recoverable from the transaction. In the published snapshot, a recoverable order type was available for only 38 of 3,323 swaps (1.144%); this view estimates the cost instead of pretending the bound is observable.</p>
+          </aside>
+
+          <noscript>
+            <p class="noscript-note"><strong>JavaScript is disabled.</strong> The interactive estimate cannot run, but the published reference distribution, method, and reproduction commands remain available below.</p>
+          </noscript>
+        </article>
+
+        <article class="panel output-panel" aria-labelledby="output-title" aria-busy="false">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-index">02 / Estimate</p>
+              <h3 id="output-title">Quote versus realization</h3>
+            </div>
+            <span class="estimate-badge" id="estimate-badge">Estimate only</span>
+          </div>
+
+          <div class="estimate-state" id="estimate-state" role="status" aria-live="polite">
+            <p id="estimate-verdict">Interactive estimate unavailable.</p>
+            <p id="estimate-context">Enable JavaScript to calculate this view locally. No network request is made.</p>
+          </div>
+
+          <div class="price-comparison" aria-label="Quoted and realized price comparison">
+            <article class="price-cell">
+              <p class="price-label">Quoted price</p>
+              <p class="price-value" id="quoted-price-value">Not available</p>
+              <p class="price-unit" id="quoted-price-unit">Static snapshot quote</p>
+            </article>
+            <div class="comparison-mark" aria-hidden="true">
+              <span></span>
+              <span>→</span>
+            </div>
+            <article class="price-cell price-cell-realized">
+              <p class="price-label">Realized price estimate</p>
+              <p class="price-value" id="realized-price-value">Not available</p>
+              <p class="price-unit" id="realized-price-unit">Output token per input token</p>
+            </article>
+          </div>
+
+          <p class="output-quantities" id="output-quantities">Estimated input and output quantities are unavailable without JavaScript.</p>
+
+          <dl class="metric-list" aria-label="Execution cost estimate components">
+            <div class="metric-row metric-primary">
+              <dt>
+                Execution shortfall estimate
+                <span>estimated gross cost, including fee</span>
+              </dt>
+              <dd><span id="shortfall-value">Not available</span><span class="metric-unit">bps</span></dd>
+            </div>
+            <div class="metric-row">
+              <dt>
+                Fee tier component estimate
+                <span>selected pool fee tier</span>
+              </dt>
+              <dd><span id="fee-value">Not available</span><span class="metric-unit">bps</span></dd>
+            </div>
+            <div class="metric-row">
+              <dt>
+                Price impact component estimate
+                <span>size-dependent planning allowance</span>
+              </dt>
+              <dd><span id="impact-value">Not available</span><span class="metric-unit">bps</span></dd>
+            </div>
+            <div class="metric-row">
+              <dt>
+                Reference profile component estimate
+                <span>published excess beyond fee</span>
+              </dt>
+              <dd><span id="profile-value">Not available</span><span class="metric-unit">bps</span></dd>
+            </div>
+            <div class="metric-row">
+              <dt>
+                Expected slippage headroom estimate
+                <span>tolerance less estimated shortfall</span>
+              </dt>
+              <dd><span id="headroom-value">Not available</span><span class="metric-unit">bps</span></dd>
+            </div>
+          </dl>
+
+          <div class="method-line">
+            <p><strong>Method:</strong> Check Estimate v1 — snapshot pool mid × (fee tier + constant-product size impact + published excess percentile); headroom = tolerance − total.</p>
+            <p id="estimated-cost">Estimated cost in USD is unavailable without JavaScript.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel distribution-panel" aria-labelledby="distribution-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Published snapshot</p>
+          <h2 id="distribution-title">Reference distribution</h2>
+        </div>
+        <p>Excess shortfall beyond the disclosed pool fee, measured on 3,323 swaps with a USD notional of at least $100.</p>
+      </div>
+
+      <div class="distribution-layout">
+        <div class="distribution-shape">
+          <div class="distribution-meta">
+            <span>Excess shortfall shape</span>
+            <span>2026-12-14 · Arbitrum One</span>
+          </div>
+          <div class="distribution-bar" id="distribution-bar" role="img" aria-label="Published excess shortfall distribution: 83.479 percent at or better than 1 basis point, 15.317 percent worse than 1 but not worse than 5 basis points, 0.993 percent worse than 5 but not worse than 10 basis points, and 0.211 percent worse than 10 basis points.">
+            <span class="dist-segment dist-segment-a" style="width: 83.479%"></span>
+            <span class="dist-segment dist-segment-b" style="width: 15.317%"></span>
+            <span class="dist-segment dist-segment-c" style="width: 0.993%"></span>
+            <span class="dist-segment dist-segment-d" style="width: 0.211%"></span>
+          </div>
+          <div class="distribution-legend" aria-hidden="true">
+            <span><i class="legend-swatch dist-segment-a"></i>≤ 1 bps <strong>83.479%</strong></span>
+            <span><i class="legend-swatch dist-segment-b"></i>1–5 bps <strong>15.317%</strong></span>
+            <span><i class="legend-swatch dist-segment-c"></i>5–10 bps <strong>0.993%</strong></span>
+            <span><i class="legend-swatch dist-segment-d"></i>> 10 bps <strong>0.211%</strong></span>
+          </div>
+          <p class="distribution-note">Segment boundaries are the published threshold shares, not a fitted density curve. These are sourced published values, not illustrative placeholders.</p>
+        </div>
+
+        <div class="distribution-stats" aria-label="Published excess shortfall percentiles">
+          <div>
+            <p>Median</p>
+            <strong>0.381</strong>
+            <span>bps</span>
+          </div>
+          <div>
+            <p>p90</p>
+            <strong>1.374</strong>
+            <span>bps</span>
+          </div>
+          <div>
+            <p>p99</p>
+            <strong>5.366</strong>
+            <span>bps</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Published share of swaps with excess shortfall worse than each threshold</caption>
+          <thead>
+            <tr>
+              <th scope="col">Threshold</th>
+              <th scope="col">Share worse than threshold</th>
+              <th scope="col">Interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">1 bps</th>
+              <td>16.521%</td>
+              <td>More than one basis point beyond the disclosed fee</td>
+            </tr>
+            <tr>
+              <th scope="row">5 bps</th>
+              <td>1.204%</td>
+              <td>More than five basis points beyond the disclosed fee</td>
+            </tr>
+            <tr>
+              <th scope="row">10 bps</th>
+              <td>0.211%</td>
+              <td>More than ten basis points beyond the disclosed fee</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="source-note">Source: <code>data/derived/summary.json</code>, M1 <code>excess_beyond_disclosed_fee</code> and <code>excess_threshold_shares_pct</code>; generated 2026-12-14T00:14:16Z. The corresponding narrative snapshot is <code>snapshots/2026-12-14.md</code>.</p>
+    </section>
+
+    <section class="method-panel" aria-labelledby="method-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Pre-registered method</p>
+          <h2 id="method-title">How it is measured</h2>
+        </div>
+        <p>The index measures the gap between the price a swap could have received and the effective price its events show it received.</p>
+      </div>
+
+      <ol class="method-steps">
+        <li>
+          <span class="step-number" aria-hidden="true">01</span>
+          <div>
+            <h3>Reference price</h3>
+            <p>The pool mid immediately before the swap is reconstructed from the previous Swap event in the same pool. Uniswap V3 pool state changes on swaps, so the prior event is the pre-swap reference.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">02</span>
+          <div>
+            <h3>Gross versus excess shortfall</h3>
+            <p>The realized effective price comes from the event amounts, adjusted for token decimals. Gross shortfall includes the pool fee; excess shortfall subtracts that disclosed fee and isolates the execution-quality signal.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">03</span>
+          <div>
+            <h3>Fee read on chain</h3>
+            <p>The pool’s fee tier is read from its on-chain <code>fee()</code> value. If a dynamic fee cannot be read at a historical block, the nearest sampled on-chain reading is used and its effect is reported as a sensitivity bound.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">04</span>
+          <div>
+            <h3>Intra-block ordering</h3>
+            <p>The price at the last swap before the block is compared with the immediate pre-swap reference. Their difference estimates adverse ordering from earlier swaps in the same block; without traces it is not attributed to a specific attacker.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">05</span>
+          <div>
+            <h3>Distribution, not one number</h3>
+            <p>Median, p90, p99, and the full set of pre-registered threshold shares are published. Check uses that distribution as a selectable reference profile rather than collapsing execution quality to an average.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="panel reproduce-panel" aria-labelledby="reproduce-title">
+      <div class="reproduce-layout">
+        <div>
+          <p class="eyebrow">Public inputs</p>
+          <h2 id="reproduce-title">Reproduce</h2>
+          <p>From the repository root, with Python 3.11, run the full public-chain pipeline:</p>
+        </div>
+        <div class="command-block" aria-label="Full reproduction command">
+          <span class="command-label">One command</span>
+          <code>python scripts/pipeline.py --blocks 20000 --date 2026-12-14</code>
+        </div>
+      </div>
+
+      <div class="reproduce-grid">
+        <div class="command-block" aria-label="Metric reproduction commands">
+          <span class="command-label">Recompute metrics from the committed raw window</span>
+          <code>python scripts/build_calldata_profiles.py --raw data/raw --split</code>
+          <code>python scripts/redecode.py --raw data/raw</code>
+          <code>python scripts/compute.py --raw data/raw --date 2026-12-14</code>
+        </div>
+        <div class="reproduce-notes">
+          <h3>What the commands use</h3>
+          <ul>
+            <li>Arbitrum One public JSON-RPC for Swap logs, pool metadata, and transactions.</li>
+            <li>GeckoTerminal’s public token-price endpoint for USD notional and reference quotes.</li>
+            <li>Only the Python standard library; no paid service, account, or private data.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <p class="footer-brand">Execution Index</p>
+        <p>Execution quality measurement for Arbitrum swaps. This is a public, non-custodial measurement artifact; it does not execute trades or custody funds.</p>
+      </div>
+      <nav aria-label="Project resources">
+        <a href="../METHODOLOGY.md">Methodology</a>
+        <a href="../data/derived/summary.json">Data</a>
+        <a href="../snapshots/">Snapshots</a>
+        <a href="../">Repository</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
