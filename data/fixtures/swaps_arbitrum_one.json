@@ -1,0 +1,2044 @@
+{
+  "captured_at": null,
+  "chain_id": 42161,
+  "description": "Golden fixtures captured from Arbitrum One",
+  "entries": [
+    {
+      "expected": {
+        "amount0": 1879866956685658368,
+        "amount1": -2773423290,
+        "amount_in_raw": 1879866956685658368,
+        "amount_out_raw": 2773423290,
+        "block_number": 533059006,
+        "direction": "token0_in",
+        "liquidity": 787226271632280877,
+        "log_index": 8,
+        "sqrt_price_x96": 3043776743725135248246110,
+        "tick": -203350,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xb00060a724c727e5c2bdbaa2c41cca1e60ebe0a73ae475bfb0c8a9fb872c7a3d"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xd18d2abf7db8e6adeaede0c225e897c92e1120c0c707469ee350d59869b6b59c",
+        "blockNumber": "0x1fc5d5be",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000001a16a109823e4900ffffffffffffffffffffffffffffffffffffffffffffffffffffffff5ab0eb4600000000000000000000000000000000000000000002848b77c8a5aaa000455e0000000000000000000000000000000000000000000000000aecca1f867f4d2dfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5aa",
+        "logIndex": "0x8",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xb00060a724c727e5c2bdbaa2c41cca1e60ebe0a73ae475bfb0c8a9fb872c7a3d",
+        "transactionIndex": "0x3"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 571129372403388901,
+        "amount1": -842503307,
+        "amount_in_raw": 571129372403388901,
+        "amount_out_raw": 842503307,
+        "block_number": 533059075,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 3,
+        "sqrt_price_x96": 3043691935162038634888330,
+        "tick": -203351,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x7011020946d6e2d64272aa3965df73ead0ec9b5c36b4d91dff9be04db98f5166"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x9101600bdb2964381c645b27dd846394fc1e34a436b6358e5193cca9ca1ab584",
+        "blockNumber": "0x1fc5d603",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000007ed0f2362e551e5ffffffffffffffffffffffffffffffffffffffffffffffffffffffffcdc86b75000000000000000000000000000000000000000000028486ded41add7b0f3c8a0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a9",
+        "logIndex": "0x3",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000639b79c815565b40cce50c970613e23b0e0d6e7c",
+          "0x000000000000000000000000d55273357eb916e62e7b23114312989dfee4a3db"
+        ],
+        "transactionHash": "0x7011020946d6e2d64272aa3965df73ead0ec9b5c36b4d91dff9be04db98f5166",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 1630118338572466631,
+        "amount1": -2404416024,
+        "amount_in_raw": 1630118338572466631,
+        "amount_out_raw": 2404416024,
+        "block_number": 533059075,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 10,
+        "sqrt_price_x96": 3043449893019423877365760,
+        "tick": -203353,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xdad1253a0ffef683c06bd182449508189a86ba4fd8bcd1239e2681509e723eac"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x9101600bdb2964381c645b27dd846394fc1e34a436b6358e5193cca9ca1ab584",
+        "blockNumber": "0x1fc5d603",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000169f57fe007639c7ffffffffffffffffffffffffffffffffffffffffffffffffffffffff70af85e8000000000000000000000000000000000000000000028479bfd1ac8d200000000000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a7",
+        "logIndex": "0xa",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xdad1253a0ffef683c06bd182449508189a86ba4fd8bcd1239e2681509e723eac",
+        "transactionIndex": "0x2"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 569514241589027392,
+        "amount1": -839940390,
+        "amount_in_raw": 569514241589027392,
+        "amount_out_raw": 839940390,
+        "block_number": 533059075,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 110,
+        "sqrt_price_x96": 3043365339859831442375105,
+        "tick": -203353,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x7f86f1e06952478c54d8ed003ede387dca7c67fa1af9d26e29b6c3aac1b94c10"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x9101600bdb2964381c645b27dd846394fc1e34a436b6358e5193cca9ca1ab584",
+        "blockNumber": "0x1fc5d603",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000007e7522f7070a240ffffffffffffffffffffffffffffffffffffffffffffffffffffffffcdef86da0000000000000000000000000000000000000000000284752a6881e2400001c10000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a7",
+        "logIndex": "0x6e",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x7f86f1e06952478c54d8ed003ede387dca7c67fa1af9d26e29b6c3aac1b94c10",
+        "transactionIndex": "0x1c"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 26496135882726288,
+        "amount1": -39076332,
+        "amount_in_raw": 26496135882726288,
+        "amount_out_raw": 39076332,
+        "block_number": 533059076,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 3,
+        "sqrt_price_x96": 3043361406214795497046016,
+        "tick": -203353,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x798c36181a5b9a250385b97d1e80900ebb286db581b7066e1d481c52592fe7a9"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x3e372857d26c062f6c17c17333f5759124dbbec208403fe6387bef734f85f9e1",
+        "blockNumber": "0x1fc5d604",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000005e22185f35db90fffffffffffffffffffffffffffffffffffffffffffffffffffffffffdabbe14000000000000000000000000000000000000000000028474f3d16490a00000000000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a7",
+        "logIndex": "0x3",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000096daa0b8a5499ea9323421ed0cda06b345caab73",
+          "0x00000000000000000000000096daa0b8a5499ea9323421ed0cda06b345caab73"
+        ],
+        "transactionHash": "0x798c36181a5b9a250385b97d1e80900ebb286db581b7066e1d481c52592fe7a9",
+        "transactionIndex": "0x3"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 442137539360919168,
+        "amount1": -652046715,
+        "amount_in_raw": 442137539360919168,
+        "amount_out_raw": 652046715,
+        "block_number": 533059077,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 28,
+        "sqrt_price_x96": 3043295767497299810323753,
+        "tick": -203354,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x7b3fffeead4663d7f06538e54c9d5f8d41b175216616895d91cd3ffcaf470335"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x7fe5fd599a019e274df5e9a382e48a45567f121e54c090660b76c09d10d452f8",
+        "blockNumber": "0x1fc5d605",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000622c9bfdf790e80ffffffffffffffffffffffffffffffffffffffffffffffffffffffffd9228e8500000000000000000000000000000000000000000002847164e5d2c57d600d290000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a6",
+        "logIndex": "0x1c",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x7b3fffeead4663d7f06538e54c9d5f8d41b175216616895d91cd3ffcaf470335",
+        "transactionIndex": "0x9"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 136128070576821371,
+        "amount1": -200750557,
+        "amount_in_raw": 136128070576821371,
+        "amount_out_raw": 200750557,
+        "block_number": 533059271,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 7,
+        "sqrt_price_x96": 3043275558808542456184739,
+        "tick": -203354,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x4093aed380424da6f6dfc0932c99aa0daf0d4a80de253d97054094f64b71a2a1"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x1572fedbc0ca61caab6a1a37438c7bbde5b56cdd8e1617bbc26055a881a88e7b",
+        "blockNumber": "0x1fc5d6c7",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000001e39fc24ab0d47bfffffffffffffffffffffffffffffffffffffffffffffffffffffffff408ca230000000000000000000000000000000000000000000284704c72236ab6d9ffa30000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a6",
+        "logIndex": "0x7",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000f1ff2f2c78c6752f1313a02de71f89204f10966e",
+          "0x000000000000000000000000f1ff2f2c78c6752f1313a02de71f89204f10966e"
+        ],
+        "transactionHash": "0x4093aed380424da6f6dfc0932c99aa0daf0d4a80de253d97054094f64b71a2a1",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 655787774957216768,
+        "amount1": -967064878,
+        "amount_in_raw": 655787774957216768,
+        "amount_out_raw": 967064878,
+        "block_number": 533059356,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 29,
+        "sqrt_price_x96": 3043178208577644971167943,
+        "tick": -203354,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x94e7451b2cbc675ca9e783654e2f87f3474ada59b3e5c5f440fd0e13d700d655"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xd720ed85fed9705c63598a993ac02398f24d07e9a46e1558b894f266f8625f74",
+        "blockNumber": "0x1fc5d71c",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000919d381be5e6400ffffffffffffffffffffffffffffffffffffffffffffffffffffffffc65bc2d200000000000000000000000000000000000000000002846b0570a433000010c70000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a6",
+        "logIndex": "0x1d",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x94e7451b2cbc675ca9e783654e2f87f3474ada59b3e5c5f440fd0e13d700d655",
+        "transactionIndex": "0x9"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 626396470902547787,
+        "amount1": -923664887,
+        "amount_in_raw": 626396470902547787,
+        "amount_out_raw": 923664887,
+        "block_number": 533059377,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 32,
+        "sqrt_price_x96": 3043085227235780415455232,
+        "tick": -203355,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xd28f483b12d3c6477b37bdb038020aad8f3b8490d812b3b11fa5cd539786d995"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x937a44e27c9e12ebb87edb1fff69c66226d82137a4599156c8e6756fc67f6ddd",
+        "blockNumber": "0x1fc5d731",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000008b1684580b4654bffffffffffffffffffffffffffffffffffffffffffffffffffffffffc8f1fe09000000000000000000000000000000000000000000028465fb108e68e00000000000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a5",
+        "logIndex": "0x20",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xd28f483b12d3c6477b37bdb038020aad8f3b8490d812b3b11fa5cd539786d995",
+        "transactionIndex": "0xb"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 421349662459015360,
+        "amount1": -621277444,
+        "amount_in_raw": 421349662459015360,
+        "amount_out_raw": 621277444,
+        "block_number": 533059399,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 3,
+        "sqrt_price_x96": 3043022685927452518125923,
+        "tick": -203355,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xf77bc654a22ba4ed5a7b9dd7aaf885b21744d9ac51058363ec7cca218f819bb1"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xa7063fd97c672e48c0561b5e38c44dc35ce384cf9852f3b191496b7eb80c4283",
+        "blockNumber": "0x1fc5d747",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000005d8ef491d19b0c0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffdaf80efc000000000000000000000000000000000000000000028462972131d7ef8011630000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a5",
+        "logIndex": "0x3",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xf77bc654a22ba4ed5a7b9dd7aaf885b21744d9ac51058363ec7cca218f819bb1",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 1018937637089594112,
+        "amount1": -1502311637,
+        "amount_in_raw": 1018937637089594112,
+        "amount_out_raw": 1502311637,
+        "block_number": 533059448,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 10,
+        "sqrt_price_x96": 3042871454724572684761770,
+        "tick": -203356,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x7e138b4ba4a41a36db9e4f0b6ef800b2de830f233b7ec05adec6171178b5213b"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xa91a2d4d9aa6b725158b199996407c8aec8f4a33c9251d30d23649253c7410a3",
+        "blockNumber": "0x1fc5d778",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000e23fe61e3004b00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffa6748b2b00000000000000000000000000000000000000000002845a64600814e0003aaa0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a4",
+        "logIndex": "0xa",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x7e138b4ba4a41a36db9e4f0b6ef800b2de830f233b7ec05adec6171178b5213b",
+        "transactionIndex": "0x3"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 431161552108853248,
+        "amount1": -635655394,
+        "amount_in_raw": 431161552108853248,
+        "amount_out_raw": 635655394,
+        "block_number": 533059449,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 9,
+        "sqrt_price_x96": 3042807466050375754187412,
+        "tick": -203357,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x020b1c0380e7526c6289ebe180c43d9319710d7969e98ce5398f2ac3b92ac7bf"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x7dc691e53b617e194975fc2ee905d2b937c07a3d9637dacac938017740c1d5da",
+        "blockNumber": "0x1fc5d779",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000005fbcb25b2411800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffda1cab1e000000000000000000000000000000000000000000028456ec5a97ed0bc002940000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a3",
+        "logIndex": "0x9",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x020b1c0380e7526c6289ebe180c43d9319710d7969e98ce5398f2ac3b92ac7bf",
+        "transactionIndex": "0x3"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 72061309956400673,
+        "amount1": -106236365,
+        "amount_in_raw": 72061309956400673,
+        "amount_out_raw": 106236365,
+        "block_number": 533059544,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 5,
+        "sqrt_price_x96": 3042796771695813629553563,
+        "tick": -203357,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xfee0f2a6476d078fee4ac9bcc38619a528d69bfda97c4fb2c7cf765b4cc91640"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x6137b42de04d8ecf7afd41adf6de38155bab15ae5606395d5a075f8f62b676b3",
+        "blockNumber": "0x1fc5d7d8",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000010003612e002621fffffffffffffffffffffffffffffffffffffffffffffffffffffffff9aaf63300000000000000000000000000000000000000000002845657f09d1ce23bab9b0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a3",
+        "logIndex": "0x5",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000ef620a2b5cc8a1d0e573ff5209f79c8b14090908",
+          "0x000000000000000000000000ef620a2b5cc8a1d0e573ff5209f79c8b14090908"
+        ],
+        "transactionHash": "0xfee0f2a6476d078fee4ac9bcc38619a528d69bfda97c4fb2c7cf765b4cc91640",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 1874194001145150976,
+        "amount1": -2762767707,
+        "amount_in_raw": 1874194001145150976,
+        "amount_out_raw": 2762767707,
+        "block_number": 533059575,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 14,
+        "sqrt_price_x96": 3042518655842033883677243,
+        "tick": -203359,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x3c5ae4aaaa2ae93afb801572dfbc01ce29e0926558f1dfce30f8f2068fe15d80"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x067a93200fe7a2f8d3109ac2d9e9b94c1d2a33a535af0782c1751582023689f0",
+        "blockNumber": "0x1fc5d7f7",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000001a0279839e6cbe00ffffffffffffffffffffffffffffffffffffffffffffffffffffffff5b5382a5000000000000000000000000000000000000000000028447444e9d9f0000023b0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a1",
+        "logIndex": "0xe",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x3c5ae4aaaa2ae93afb801572dfbc01ce29e0926558f1dfce30f8f2068fe15d80",
+        "transactionIndex": "0x3"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 80739694251356,
+        "amount1": -119008,
+        "amount_in_raw": 80739694251356,
+        "amount_out_raw": 119008,
+        "block_number": 533059577,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 40,
+        "sqrt_price_x96": 3042518643861984603132816,
+        "tick": -203359,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x7feb5fd2b51002a1cfdf38c54d2043dc5f5f35ca0b0de0cda8cbfa4c43a84016"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x3c90dd16b6ec1d22b305e286c49523d3eb99c1405c7ba72fbb46ad445adf2146",
+        "blockNumber": "0x1fc5d7f9",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000000496eaccb8d5cfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe2f2000000000000000000000000000000000000000000002844744240dd46a3dd3900000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a1",
+        "logIndex": "0x28",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+          "0x000000000000000000000000c7136bb28edf6e562207f20341b4bd3926f2274e"
+        ],
+        "transactionHash": "0x7feb5fd2b51002a1cfdf38c54d2043dc5f5f35ca0b0de0cda8cbfa4c43a84016",
+        "transactionIndex": "0x4"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 123891024138406,
+        "amount1": -182612,
+        "amount_in_raw": 123891024138406,
+        "amount_out_raw": 182612,
+        "block_number": 533059577,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 81,
+        "sqrt_price_x96": 3042518625479198124368029,
+        "tick": -203359,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x7feb5fd2b51002a1cfdf38c54d2043dc5f5f35ca0b0de0cda8cbfa4c43a84016"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x3c90dd16b6ec1d22b305e286c49523d3eb99c1405c7ba72fbb46ad445adf2146",
+        "blockNumber": "0x1fc5d7f9",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000000070ada07c10a6fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd36ac00000000000000000000000000000000000000000002844743e2bec86831609d0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a1",
+        "logIndex": "0x51",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+          "0x000000000000000000000000d1ca432b477d08c82f27b7a25bbd2d46c26ad3ba"
+        ],
+        "transactionHash": "0x7feb5fd2b51002a1cfdf38c54d2043dc5f5f35ca0b0de0cda8cbfa4c43a84016",
+        "transactionIndex": "0x4"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": -67477898259924026,
+        "amount1": 99560600,
+        "amount_in_raw": 99560600,
+        "amount_out_raw": 67477898259924026,
+        "block_number": 533059613,
+        "direction": "token1_in",
+        "liquidity": 787042543400963400,
+        "log_index": 2,
+        "sqrt_price_x96": 3042528642802157047267758,
+        "tick": -203359,
+        "token_in": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "token_out": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "tx_hash": "0xf6b54bf40c5cce1a7f64df5d8640a98201adb2102963ccf25b7f8484d31ba7af"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x3a5fb0ad7037f69950ed8344fee2b5879e1ca3a550bb7a6e205b8eb1191baf0d",
+        "blockNumber": "0x1fc5d81d",
+        "blockTimestamp": "0x0",
+        "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffff1045358406fbc60000000000000000000000000000000000000000000000000000000005ef2c98000000000000000000000000000000000000000000028447cee76cf09f2841ae0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a1",
+        "logIndex": "0x2",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x0000000000000000000000002d01411773c8c24805306e89a41f7855c3c4fe65",
+          "0x0000000000000000000000002d01411773c8c24805306e89a41f7855c3c4fe65"
+        ],
+        "transactionHash": "0xf6b54bf40c5cce1a7f64df5d8640a98201adb2102963ccf25b7f8484d31ba7af",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 514408446860283072,
+        "amount1": -758211169,
+        "amount_in_raw": 514408446860283072,
+        "amount_out_raw": 758211169,
+        "block_number": 533059704,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 8,
+        "sqrt_price_x96": 3042452316969076241999949,
+        "tick": -203359,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x2f74dcbc0ecd32e51ababf312cd7570c8983e57f572180b8d813bce0ac60ea4e"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xd393b458efe155a98730eb5051d8a5b12d88b2d747ca9b0eb455481288e2c05b",
+        "blockNumber": "0x1fc5d878",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000007238bc1c8914cc0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffd2ce9d9f000000000000000000000000000000000000000000028443abab98250000284d0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a1",
+        "logIndex": "0x8",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x2f74dcbc0ecd32e51ababf312cd7570c8983e57f572180b8d813bce0ac60ea4e",
+        "transactionIndex": "0x2"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 189599525515523062,
+        "amount1": -279450198,
+        "amount_in_raw": 189599525515523062,
+        "amount_out_raw": 279450198,
+        "block_number": 533059728,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 17,
+        "sqrt_price_x96": 3042424185928477656887215,
+        "tick": -203359,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x718c812362ada9c7eb8a6d6f6b76ea93ad53fb8de02066200d0762a51cae1bfb"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xdc41c3ac17ea0db2bd848a26664edb8c5c964efd0757cbc7b5cf57b8d2816b8a",
+        "blockNumber": "0x1fc5d890",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000002a197c38fef73f6ffffffffffffffffffffffffffffffffffffffffffffffffffffffffef57edaa00000000000000000000000000000000000000000002844225460fc3c73e2faf0000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a1",
+        "logIndex": "0x11",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000e592427a0aece92de3edee1f18e0157c05861564",
+          "0x0000000000000000000000006a000f20005980200259b80c5102003040001068"
+        ],
+        "transactionHash": "0x718c812362ada9c7eb8a6d6f6b76ea93ad53fb8de02066200d0762a51cae1bfb",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 471671558461542489,
+        "amount1": -695172943,
+        "amount_in_raw": 471671558461542489,
+        "amount_out_raw": 695172943,
+        "block_number": 533059736,
+        "direction": "token0_in",
+        "liquidity": 787042543400963400,
+        "log_index": 5,
+        "sqrt_price_x96": 3042354205880551073008931,
+        "tick": -203360,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x8919561830d0b5c94c78ca5ccf42c9ee49c6b4a17dff5ee9936a2c192daba7f2"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xf7e424e415ddcb5ecb6c9b5e1392d78e7af3a108859904362facfe326c0ffc74",
+        "blockNumber": "0x1fc5d898",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000068bb6c88cc15059ffffffffffffffffffffffffffffffffffffffffffffffffffffffffd69080b100000000000000000000000000000000000000000002843e5a1afcf21a664d230000000000000000000000000000000000000000000000000aec2305f688cd48fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce5a0",
+        "logIndex": "0x5",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000278d858f05b94576c1e6f73285886876ff6ef8d2",
+          "0x000000000000000000000000278d858f05b94576c1e6f73285886876ff6ef8d2"
+        ],
+        "transactionHash": "0x8919561830d0b5c94c78ca5ccf42c9ee49c6b4a17dff5ee9936a2c192daba7f2",
+        "transactionIndex": "0x2"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 2550885433863888790,
+        "amount1": -3759067419,
+        "amount_in_raw": 2550885433863888790,
+        "amount_out_raw": 3759067419,
+        "block_number": 533059738,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 4,
+        "sqrt_price_x96": 3041975801514100579631104,
+        "tick": -203362,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xbb933ee936ec9a2b8d78aa6946f058437f4e29182bab8550c795e3423fafd8ac"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xe964ff6a2951f7eec095deaa30ea615f6de4931b2fff461a44eb417f6cd689e2",
+        "blockNumber": "0x1fc5d89a",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000236690c9742cdf96ffffffffffffffffffffffffffffffffffffffffffffffffffffffff1ff12ee5000000000000000000000000000000000000000000028429d6b09e88000000000000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59e",
+        "logIndex": "0x4",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xbb933ee936ec9a2b8d78aa6946f058437f4e29182bab8550c795e3423fafd8ac",
+        "transactionIndex": "0x2"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 124225880191800084,
+        "amount1": -183039403,
+        "amount_in_raw": 124225880191800084,
+        "amount_out_raw": 183039403,
+        "block_number": 533059739,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 49,
+        "sqrt_price_x96": 3041957376050492457615360,
+        "tick": -203362,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xfad4b2c24c549519e7bc0b2af4f14da9b1a19d6f93f0c71f664eead060597af1"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xf93d5f4ebcfae4adc126aee03e67d75b7868400237b8bae229240c81d2e9e885",
+        "blockNumber": "0x1fc5d89b",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000001b956c7a4be1314fffffffffffffffffffffffffffffffffffffffffffffffffffffffff5170a55000000000000000000000000000000000000000000028428d6fc3900800000000000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59e",
+        "logIndex": "0x31",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000096daa0b8a5499ea9323421ed0cda06b345caab73",
+          "0x00000000000000000000000096daa0b8a5499ea9323421ed0cda06b345caab73"
+        ],
+        "transactionHash": "0xfad4b2c24c549519e7bc0b2af4f14da9b1a19d6f93f0c71f664eead060597af1",
+        "transactionIndex": "0x1c"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 495440900868914944,
+        "amount1": -729980477,
+        "amount_in_raw": 495440900868914944,
+        "amount_out_raw": 729980477,
+        "block_number": 533059751,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 3,
+        "sqrt_price_x96": 3041883893355374973026352,
+        "tick": -203363,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xceb42d219d0574d5ea95e04398de3736aa109c6a87f535d778e21d21158cdeb9"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x7dee1290906c549bd60f1a581ee756a9fade1ec1f1460d68149ad9f469ce300e",
+        "blockNumber": "0x1fc5d8a7",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000006e028dfd77dbf00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffd47d61c3000000000000000000000000000000000000000000028424db353f1ee00000300000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59d",
+        "logIndex": "0x3",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xceb42d219d0574d5ea95e04398de3736aa109c6a87f535d778e21d21158cdeb9",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 454031022483754496,
+        "amount1": -668936373,
+        "amount_in_raw": 454031022483754496,
+        "amount_out_raw": 668936373,
+        "block_number": 533059752,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 7,
+        "sqrt_price_x96": 3041816555598929637412314,
+        "tick": -203363,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x2546235be76aa54785d9311ae55d7edf9b300ce93053737c7669618a32741b80"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x36d23bcbd5a73bb8ca75802cb248debb3743900e69a064fbb86a2780cfec562e",
+        "blockNumber": "0x1fc5d8a8",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000064d0acf3426ce00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffd820d74b00000000000000000000000000000000000000000002842134b57a6780000dda0000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59d",
+        "logIndex": "0x7",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x2546235be76aa54785d9311ae55d7edf9b300ce93053737c7669618a32741b80",
+        "transactionIndex": "0x2"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 631019766763353435,
+        "amount1": -929649568,
+        "amount_in_raw": 631019766763353435,
+        "amount_out_raw": 929649568,
+        "block_number": 533059753,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 16,
+        "sqrt_price_x96": 3041722973430741043511296,
+        "tick": -203364,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xc3235e93e60fe51cee9bf3a7efd766265a1bb8dee71e3a72568cb13361498ee2"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x075daf37850a04209525b6be5b2e9557ca14f5ffcb4c718832590eafc00b36b1",
+        "blockNumber": "0x1fc5d8a9",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000008c1d522742df55bffffffffffffffffffffffffffffffffffffffffffffffffffffffffc896ac6000000000000000000000000000000000000000000002841c21fed441a00000000000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59c",
+        "logIndex": "0x10",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xc3235e93e60fe51cee9bf3a7efd766265a1bb8dee71e3a72568cb13361498ee2",
+        "transactionIndex": "0x4"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 423391790824146531,
+        "amount1": -623729687,
+        "amount_in_raw": 423391790824146531,
+        "amount_out_raw": 623729687,
+        "block_number": 533059756,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 65,
+        "sqrt_price_x96": 3041660186356484757520384,
+        "tick": -203364,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xc00d7bb9233fe6fceb00784ddaf5e7ff486fbce043746bff20cbcb103d4b5bfa"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xc6c033a424d07c67006014dcfee563ba310bb1ffe2e56a7c11a94e0015ada64d",
+        "blockNumber": "0x1fc5d8ac",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000005e030972ce3c663ffffffffffffffffffffffffffffffffffffffffffffffffffffffffdad2a3e9000000000000000000000000000000000000000000028418baa654e1640000000000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59c",
+        "logIndex": "0x41",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0xc00d7bb9233fe6fceb00784ddaf5e7ff486fbce043746bff20cbcb103d4b5bfa",
+        "transactionIndex": "0x5"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 328834656703554600,
+        "amount1": -484412830,
+        "amount_in_raw": 328834656703554600,
+        "amount_out_raw": 484412830,
+        "block_number": 533059759,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 27,
+        "sqrt_price_x96": 3041611423462922419764376,
+        "tick": -203365,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xf46cae0b07b5731bee2b546fa6c1aea06db449c8fce2c0fb880dba170226e98d"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x6df43bf3057307b4dcc9fcee2a91b4dbb58ea18eb1abf46b85f1c0cfcae7d0de",
+        "blockNumber": "0x1fc5d8af",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000004904160c6a72428ffffffffffffffffffffffffffffffffffffffffffffffffffffffffe320726200000000000000000000000000000000000000000002841615edbb8ad8acfc980000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59b",
+        "logIndex": "0x1b",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000278d858f05b94576c1e6f73285886876ff6ef8d2",
+          "0x000000000000000000000000278d858f05b94576c1e6f73285886876ff6ef8d2"
+        ],
+        "transactionHash": "0xf46cae0b07b5731bee2b546fa6c1aea06db449c8fce2c0fb880dba170226e98d",
+        "transactionIndex": "0xb"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 1023445627982625569,
+        "amount1": -1507558585,
+        "amount_in_raw": 1023445627982625569,
+        "amount_out_raw": 1507558585,
+        "block_number": 533059759,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 34,
+        "sqrt_price_x96": 3041459666708662769942528,
+        "tick": -203366,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x4cb229caa50f11b8a3f09321ce9d3ca23412ceb2ba66179e8c3bfdc8cd504027"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x6df43bf3057307b4dcc9fcee2a91b4dbb58ea18eb1abf46b85f1c0cfcae7d0de",
+        "blockNumber": "0x1fc5d8af",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000e3402604ed4bb21ffffffffffffffffffffffffffffffffffffffffffffffffffffffffa6247b4700000000000000000000000000000000000000000002840ddbe16f95c00000000000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59a",
+        "logIndex": "0x22",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x4cb229caa50f11b8a3f09321ce9d3ca23412ceb2ba66179e8c3bfdc8cd504027",
+        "transactionIndex": "0xe"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 48832679173518953,
+        "amount1": -71927882,
+        "amount_in_raw": 48832679173518953,
+        "amount_out_raw": 71927882,
+        "block_number": 533059807,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 5,
+        "sqrt_price_x96": 3041452426166220681182679,
+        "tick": -203366,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x0576f0f5ed5514d3cd366a3a32155607280e7f20bdc603c309d8cf001e4a2d50"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x1143de42a424bbe3961c0ccb23736111726536a30295b524bf80dbeb950115eb",
+        "blockNumber": "0x1fc5d8df",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000000ad7d101f917669fffffffffffffffffffffffffffffffffffffffffffffffffffffffffbb677b600000000000000000000000000000000000000000002840d7765dc988e28fdd70000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59a",
+        "logIndex": "0x5",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000ef620a2b5cc8a1d0e573ff5209f79c8b14090908",
+          "0x000000000000000000000000ef620a2b5cc8a1d0e573ff5209f79c8b14090908"
+        ],
+        "transactionHash": "0x0576f0f5ed5514d3cd366a3a32155607280e7f20bdc603c309d8cf001e4a2d50",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 81835469591796602,
+        "amount1": -120538430,
+        "amount_in_raw": 81835469591796602,
+        "amount_out_raw": 120538430,
+        "block_number": 533059815,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 7,
+        "sqrt_price_x96": 3041440292295493572409664,
+        "tick": -203366,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0xd59644189595e05cb61784c4f40358ef6994a234bb73d825f9d49c8192199825"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x8cd74d0278f7e4dfcc7f1862ba5778cb8bb0cf819005a6a390875424ca2ddb35",
+        "blockNumber": "0x1fc5d8e7",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000122bced0f0bdb7afffffffffffffffffffffffffffffffffffffffffffffffffffffffff8d0bac200000000000000000000000000000000000000000002840ccf01b1752654b9400000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59a",
+        "logIndex": "0x7",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000f1ff2f2c78c6752f1313a02de71f89204f10966e",
+          "0x000000000000000000000000f1ff2f2c78c6752f1313a02de71f89204f10966e"
+        ],
+        "transactionHash": "0xd59644189595e05cb61784c4f40358ef6994a234bb73d825f9d49c8192199825",
+        "transactionIndex": "0x2"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": -27129562636864420,
+        "amount1": 40000000,
+        "amount_in_raw": 40000000,
+        "amount_out_raw": 27129562636864420,
+        "block_number": 533059835,
+        "direction": "token1_in",
+        "liquidity": 787056214900675683,
+        "log_index": 2,
+        "sqrt_price_x96": 3041444316838947206179961,
+        "tick": -203366,
+        "token_in": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "token_out": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "tx_hash": "0xccb4277fe0e49c70623d09fa5585516ce16b03f41bbd585b23de90290418c164"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x35d6c4d006b1f02e80920d8ec1e5be92350e9e966a3801d1bf422a76898a78b5",
+        "blockNumber": "0x1fc5d8fb",
+        "blockTimestamp": "0x0",
+        "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffff9f9dce781e345c0000000000000000000000000000000000000000000000000000000002625a0000000000000000000000000000000000000000000002840d06dbbe67df4bac790000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59a",
+        "logIndex": "0x2",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+          "0x00000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc45"
+        ],
+        "transactionHash": "0xccb4277fe0e49c70623d09fa5585516ce16b03f41bbd585b23de90290418c164",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 585783816891291201,
+        "amount1": -862796427,
+        "amount_in_raw": 585783816891291201,
+        "amount_out_raw": 862796427,
+        "block_number": 533059868,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 28,
+        "sqrt_price_x96": 3041357464369907802046464,
+        "tick": -203366,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x4bafb1ee7b1405ba36710c2d8580eba07f08873bc02b541033ecf81ad26c3fcc"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xfda3bea89b2db904a417d0e84b3707eb786dafbd07e32c17b3ea9b50870797f1",
+        "blockNumber": "0x1fc5d91c",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000008211f4720fa5641ffffffffffffffffffffffffffffffffffffffffffffffffffffffffcc92c5750000000000000000000000000000000000000000000284085189c9fa800000000000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce59a",
+        "logIndex": "0x1c",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x4bafb1ee7b1405ba36710c2d8580eba07f08873bc02b541033ecf81ad26c3fcc",
+        "transactionIndex": "0x9"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 624649707598895104,
+        "amount1": -919987407,
+        "amount_in_raw": 624649707598895104,
+        "amount_out_raw": 919987407,
+        "block_number": 533059874,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 12,
+        "sqrt_price_x96": 3041264854832675645564110,
+        "tick": -203367,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x2ae7204cbb266d6cc5b8fe98b45ad7f924f2af8dd37e230dbc7157ced7ae2c25"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x8b5366cc3baf4d5cc64d9a28f4f8cf7189394c67abaa41efae9fdf4fbab42a88",
+        "blockNumber": "0x1fc5d922",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000008ab33997a7bd800ffffffffffffffffffffffffffffffffffffffffffffffffffffffffc92a1b310000000000000000000000000000000000000000000284034c529e88400024ce0000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce599",
+        "logIndex": "0xc",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x2ae7204cbb266d6cc5b8fe98b45ad7f924f2af8dd37e230dbc7157ced7ae2c25",
+        "transactionIndex": "0x4"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 376709430101898412,
+        "amount1": -554792567,
+        "amount_in_raw": 376709430101898412,
+        "amount_out_raw": 554792567,
+        "block_number": 533059892,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 2,
+        "sqrt_price_x96": 3041209007238988739724562,
+        "tick": -203367,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x53fe3e1ab9e503ebd8441c7ad7fec1e38dc60bab599e2c3d6c3e273fab214467"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x7dd21a64268760f44ae3a9b26a8984120af24086937a226d42391a3939f7f287",
+        "blockNumber": "0x1fc5d934",
+        "blockTimestamp": "0x0",
+        "data": "0x000000000000000000000000000000000000000000000000053a573b14c374acffffffffffffffffffffffffffffffffffffffffffffffffffffffffdeee898900000000000000000000000000000000000000000002840045481bf79ba145120000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce599",
+        "logIndex": "0x2",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000278d858f05b94576c1e6f73285886876ff6ef8d2",
+          "0x000000000000000000000000278d858f05b94576c1e6f73285886876ff6ef8d2"
+        ],
+        "transactionHash": "0x53fe3e1ab9e503ebd8441c7ad7fec1e38dc60bab599e2c3d6c3e273fab214467",
+        "transactionIndex": "0x1"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 825243451775446528,
+        "amount1": -1215292404,
+        "amount_in_raw": 825243451775446528,
+        "amount_out_raw": 1215292404,
+        "block_number": 533059892,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 30,
+        "sqrt_price_x96": 3041086671143637488772077,
+        "tick": -203368,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x147e636637da1fa8b05e10a8a871497e352800c92bfd81403ad01ea900665224"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x7dd21a64268760f44ae3a9b26a8984120af24086937a226d42391a3939f7f287",
+        "blockNumber": "0x1fc5d934",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000b73da8c0c4aee00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffb7901c0c0000000000000000000000000000000000000000000283f9a386fd68e00023ed0000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce598",
+        "logIndex": "0x1e",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x147e636637da1fa8b05e10a8a871497e352800c92bfd81403ad01ea900665224",
+        "transactionIndex": "0xa"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 559053275711763904,
+        "amount1": -823232653,
+        "amount_in_raw": 559053275711763904,
+        "amount_out_raw": 823232653,
+        "block_number": 533059956,
+        "direction": "token0_in",
+        "liquidity": 787056214900675683,
+        "log_index": 9,
+        "sqrt_price_x96": 3041003801319087852751175,
+        "tick": -203369,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x16968b8bd1527d42e994b058c44873aeee5cfd636def694682b6a941611b5062"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0x16c37cdf021337d9649f267e47df14200fdee6e339c175711c754704854744e4",
+        "blockNumber": "0x1fc5d974",
+        "blockTimestamp": "0x0",
+        "data": "0x00000000000000000000000000000000000000000000000007c227fe055175c0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffceee77730000000000000000000000000000000000000000000283f5257a3b0b800009470000000000000000000000000000000000000000000000000aec2f751b6b1463fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce597",
+        "logIndex": "0x9",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x16968b8bd1527d42e994b058c44873aeee5cfd636def694682b6a941611b5062",
+        "transactionIndex": "0x3"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 2050708366720006912,
+        "amount1": -3019381926,
+        "amount_in_raw": 2050708366720006912,
+        "amount_out_raw": 3019381926,
+        "block_number": 533059962,
+        "direction": "token0_in",
+        "liquidity": 787065838667909864,
+        "log_index": 23,
+        "sqrt_price_x96": 3040699858792989553877971,
+        "tick": -203371,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x0d25f00fe2865e34c4e2643fd555d625f8dda0cc4d0ff23f29e99b8815e261e8"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xc49d849068f1221a5b52a402155e5df4505f3d6f105c150ce2dd1fcebfdd5100",
+        "blockNumber": "0x1fc5d97a",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000001c759464f8447b00ffffffffffffffffffffffffffffffffffffffffffffffffffffffff4c07e35a0000000000000000000000000000000000000000000283e4ab6d75ea400063d30000000000000000000000000000000000000000000000000aec3835d0a54ae8fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce595",
+        "logIndex": "0x17",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x0d25f00fe2865e34c4e2643fd555d625f8dda0cc4d0ff23f29e99b8815e261e8",
+        "transactionIndex": "0x7"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 903979828588761697,
+        "amount1": -1330792500,
+        "amount_in_raw": 903979828588761697,
+        "amount_out_raw": 1330792500,
+        "block_number": 533059962,
+        "direction": "token0_in",
+        "liquidity": 787065838667909864,
+        "log_index": 83,
+        "sqrt_price_x96": 3040565897643432658246291,
+        "tick": -203372,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x80d8baa2a75cd08438319b7b41843579a5fd107c13ac0b5abb5026376fdc2271"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xc49d849068f1221a5b52a402155e5df4505f3d6f105c150ce2dd1fcebfdd5100",
+        "blockNumber": "0x1fc5d97a",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000c8b94dd5726d261ffffffffffffffffffffffffffffffffffffffffffffffffffffffffb0adb7cc0000000000000000000000000000000000000000000283dd6857da264e429a930000000000000000000000000000000000000000000000000aec3835d0a54ae8fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce594",
+        "logIndex": "0x53",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x000000000000000000000000639b79c815565b40cce50c970613e23b0e0d6e7c",
+          "0x000000000000000000000000d55273357eb916e62e7b23114312989dfee4a3db"
+        ],
+        "transactionHash": "0x80d8baa2a75cd08438319b7b41843579a5fd107c13ac0b5abb5026376fdc2271",
+        "transactionIndex": "0x1d"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 1243600884371740350,
+        "amount1": -1830573507,
+        "amount_in_raw": 1243600884371740350,
+        "amount_out_raw": 1830573507,
+        "block_number": 533059962,
+        "direction": "token0_in",
+        "liquidity": 787065838667909864,
+        "log_index": 104,
+        "sqrt_price_x96": 3040381627194597485576192,
+        "tick": -203373,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x204e785dfb2386d1cdb313bdada4ef4583ecbdb02cc32f5053a9b40c8de7f85b"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xc49d849068f1221a5b52a402155e5df4505f3d6f105c150ce2dd1fcebfdd5100",
+        "blockNumber": "0x1fc5d97a",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000001142286a5b56d6beffffffffffffffffffffffffffffffffffffffffffffffffffffffff92e3aa3d0000000000000000000000000000000000000000000283d36b13b53da00000000000000000000000000000000000000000000000000000000aec3835d0a54ae8fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce593",
+        "logIndex": "0x68",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000093c30e6e09f698cfea99b09b5166ed90cfaedd17",
+          "0x00000000000000000000000051c72848c68a965f66fa7a88855f9f7784502a7f"
+        ],
+        "transactionHash": "0x204e785dfb2386d1cdb313bdada4ef4583ecbdb02cc32f5053a9b40c8de7f85b",
+        "transactionIndex": "0x23"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    },
+    {
+      "expected": {
+        "amount0": 291017809516271323,
+        "amount1": -428344542,
+        "amount_in_raw": 291017809516271323,
+        "amount_out_raw": 428344542,
+        "block_number": 533059962,
+        "direction": "token0_in",
+        "liquidity": 787065838667909864,
+        "log_index": 175,
+        "sqrt_price_x96": 3040338508881774906441728,
+        "tick": -203373,
+        "token_in": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token_out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "tx_hash": "0x02bfa8310d2fb760e01ae18ec18b9d7dac2b301535042db7a5fc5144cea406d5"
+      },
+      "log": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "blockHash": "0xc49d849068f1221a5b52a402155e5df4505f3d6f105c150ce2dd1fcebfdd5100",
+        "blockNumber": "0x1fc5d97a",
+        "blockTimestamp": "0x0",
+        "data": "0x0000000000000000000000000000000000000000000000000409e727e78796dbffffffffffffffffffffffffffffffffffffffffffffffffffffffffe677fb220000000000000000000000000000000000000000000283d114b0b02de00000000000000000000000000000000000000000000000000000000aec3835d0a54ae8fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffce593",
+        "logIndex": "0xaf",
+        "removed": false,
+        "topics": [
+          "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+          "0x00000000000000000000000096daa0b8a5499ea9323421ed0cda06b345caab73",
+          "0x00000000000000000000000096daa0b8a5499ea9323421ed0cda06b345caab73"
+        ],
+        "transactionHash": "0x02bfa8310d2fb760e01ae18ec18b9d7dac2b301535042db7a5fc5144cea406d5",
+        "transactionIndex": "0x49"
+      },
+      "pool": {
+        "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+        "decimals0": 18,
+        "decimals1": 6,
+        "fee_ppm": 500,
+        "name": "USDC / WETH 0.05%",
+        "protocol": "uniswap_v3",
+        "token0": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+        "token1": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    }
+  ],
+  "from_block": 533059000,
+  "swap_topic0": "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+  "to_block": 533062000,
+  "transactions": {
+    "0x020b1c0380e7526c6289ebe180c43d9319710d7969e98ce5398f2ac3b92ac7bf": {
+      "blockNumber": "0x1fc5d779",
+      "from": "0x0587a02effe763c8b8e686cac7ac0dab20a36d35",
+      "input": "0xb2460c4800080005fbcb25b2411800000000000000000000028456ec5a97ed0bc0015f01",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x3",
+      "value": "0x0"
+    },
+    "0x02bfa8310d2fb760e01ae18ec18b9d7dac2b301535042db7a5fc5144cea406d5": {
+      "blockNumber": "0x1fc5d97a",
+      "from": "0x6d1b9e61c1914a0ea2b36c6904453f8d4e9d19db",
+      "input": "0x000000e7000000000000000000000000c6962004f452be9203591991d15f6b388e09e8d000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000003e4d38d49249baf90000000000000000000000000000000000000000000283d114b0b02de000000000000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "to": "0x96daa0b8a5499ea9323421ed0cda06b345caab73",
+      "transactionIndex": "0x49",
+      "value": "0x0"
+    },
+    "0x0576f0f5ed5514d3cd366a3a32155607280e7f20bdc603c309d8cf001e4a2d50": {
+      "blockNumber": "0x1fc5d8df",
+      "from": "0xef620a2b5cc8a1d0e573ff5209f79c8b14090908",
+      "input": "0x77ab6938b87c70b63812cd657c8ea43deead908e36540b3f43cfba653cba2233ed3c5628000000000000000000000000000000000000000000000197966e456390df5528000000000000000000000000000000000000000000000000000000000446e5f70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b1f171c00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000007d024d1337420ded5adb9980cfc35f8f2b054ea86f8ab182af49447d8a07e3bd95bd0d56f35241523fbab1c24b560c7f8a1a50c2336cd8917af61b5e14984f014d82af49447d8a07e3bd95bd0d56f35241523fbab1af88d065e77c8cc2239327c5edb3a432268e5831c6962004f452be9203591991d15f6b388e09e8d001000000",
+      "to": "0xef620a2b5cc8a1d0e573ff5209f79c8b14090908",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0x0d25f00fe2865e34c4e2643fd555d625f8dda0cc4d0ff23f29e99b8815e261e8": {
+      "blockNumber": "0x1fc5d97a",
+      "from": "0x2515051846249d74238d2e5b2d2d33f888d0790e",
+      "input": "0xb2460c480008001c759464f8447b000000000000000000000283e4ab6d75ea4000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x7",
+      "value": "0x0"
+    },
+    "0x147e636637da1fa8b05e10a8a871497e352800c92bfd81403ad01ea900665224": {
+      "blockNumber": "0x1fc5d934",
+      "from": "0x1d85eafb591c7c0438f740a66fd8868cba7fa8dc",
+      "input": "0xb2460c480008000b73da8c0c4aee000000000000000000000283f9a386fd68e000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0xa",
+      "value": "0x0"
+    },
+    "0x16968b8bd1527d42e994b058c44873aeee5cfd636def694682b6a941611b5062": {
+      "blockNumber": "0x1fc5d974",
+      "from": "0x55224f1823ee5d97d34ccec66c455981377d5842",
+      "input": "0xb2460c4800080007c227fe055175c00000000000000000000283f5257a3b0b8000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x3",
+      "value": "0x0"
+    },
+    "0x204e785dfb2386d1cdb313bdada4ef4583ecbdb02cc32f5053a9b40c8de7f85b": {
+      "blockNumber": "0x1fc5d97a",
+      "from": "0x05b7a0d2d5aacfaacbc3f71fd1834d28e7d9bdb0",
+      "input": "0xb2460c480008001dcdbd47b27daa000000000000000000000283d36b13b53da000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x23",
+      "value": "0x0"
+    },
+    "0x2546235be76aa54785d9311ae55d7edf9b300ce93053737c7669618a32741b80": {
+      "blockNumber": "0x1fc5d8a8",
+      "from": "0x15b102f61d7681e1f6a2a55f2437a86b10f9a729",
+      "input": "0xb2460c48000800064d0acf3426ce0000000000000000000002842134b57a678000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x2",
+      "value": "0x0"
+    },
+    "0x2ae7204cbb266d6cc5b8fe98b45ad7f924f2af8dd37e230dbc7157ced7ae2c25": {
+      "blockNumber": "0x1fc5d922",
+      "from": "0x7b3dd65a37d2cb6bb5e7a3ae1cd88ce5b114f166",
+      "input": "0xb2460c4800080008ab33997a7bd8000000000000000000000284034c529e884000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x4",
+      "value": "0x0"
+    },
+    "0x2f74dcbc0ecd32e51ababf312cd7570c8983e57f572180b8d813bce0ac60ea4e": {
+      "blockNumber": "0x1fc5d878",
+      "from": "0x7bb4b1804b5d9083b321c85a3dba67dbd8f37266",
+      "input": "0xb2460c4800080007238bc1c8914cc0000000000000000000028443abab98250000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x2",
+      "value": "0x0"
+    },
+    "0x3c5ae4aaaa2ae93afb801572dfbc01ce29e0926558f1dfce30f8f2068fe15d80": {
+      "blockNumber": "0x1fc5d7f7",
+      "from": "0xcc50f79e1cb0b1c95ded9e7b71843db92cb6b0e1",
+      "input": "0xb2460c480008001a0279839e6cbe00000000000000000000028447444e9d9f0000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x3",
+      "value": "0x0"
+    },
+    "0x4093aed380424da6f6dfc0932c99aa0daf0d4a80de253d97054094f64b71a2a1": {
+      "blockNumber": "0x1fc5d6c7",
+      "from": "0x65304b6c05a7db1645411361af5ae6edef4d034b",
+      "input": "0x01020000000000000042f1f52d1d096400000000000000000000000000000bf4017d0000000000000000000006c608fa15f8469c311b000000006b1f166f9b6ff025aee245d314c09f57b72f0de6e231c3a601c6962004f452be9203591991d15f6b388e09e8d001",
+      "to": "0xf1ff2f2c78c6752f1313a02de71f89204f10966e",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0x4bafb1ee7b1405ba36710c2d8580eba07f08873bc02b541033ecf81ad26c3fcc": {
+      "blockNumber": "0x1fc5d91c",
+      "from": "0x0e6e8a004c836489585075f52dd952263d335dcf",
+      "input": "0xb2460c4800080008211f4720fa56800000000000000000000284085189c9fa8000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x9",
+      "value": "0x0"
+    },
+    "0x4cb229caa50f11b8a3f09321ce9d3ca23412ceb2ba66179e8c3bfdc8cd504027": {
+      "blockNumber": "0x1fc5d8af",
+      "from": "0xe71bc05b7a23b2792ad9056967e27bb389f25643",
+      "input": "0xb2460c4800080012c443c1157bdf0000000000000000000002840ddbe16f95c000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0xe",
+      "value": "0x0"
+    },
+    "0x53fe3e1ab9e503ebd8441c7ad7fec1e38dc60bab599e2c3d6c3e273fab214467": {
+      "blockNumber": "0x1fc5d934",
+      "from": "0xd37591e84a42534bb4035b8e0791fa6ded9ec7cc",
+      "input": "0xa00597a0000000000000000000000000000000000000000000000000053a573b16212b0100000000000000000000000000000000000000000002840045481bf79ba1451200000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab10000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c6962004f452be9203591991d15f6b388e09e8d0000000000000000000000000000000000000000000000000000000006b1f17af00000f",
+      "to": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0x7011020946d6e2d64272aa3965df73ead0ec9b5c36b4d91dff9be04db98f5166": {
+      "blockNumber": "0x1fc5d603",
+      "from": "0x3d9379775cb25d83cd6b395812d27974f4665d6c",
+      "input": "0x4f6b7df00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000006d030100c6962004f452be9203591991d15f6b388e09e8d00100000000000000000000000000000000000000000000000007ed0f2362e551e50000000000000000000000000000000000000000000000000000000025a9af69000000000000000000028486ded41add7b0f3c490100000000000000000000000000000000000000",
+      "to": "0x639b79c815565b40cce50c970613e23b0e0d6e7c",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0x718c812362ada9c7eb8a6d6f6b76ea93ad53fb8de02066200d0762a51cae1bfb": {
+      "blockNumber": "0x1fc5d890",
+      "from": "0xb01caea8c6c47bbf4f4b4c5080ca642043359c2e",
+      "input": "0xcef6d2090000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000114000000000000000000000000000000000000000000000000000000000000011800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000010800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000a11000000000000000000000000ea97305fcf4a90de6a66953b4f94c21d5265a85bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000005adb0ebe0000000000000000000000000000000000000000000000000000000000000fa0000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002e000000000000000000000000004658b29f6b82ed55274221a06fc97d318e25416000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000001046bb45c8d673d4ea75321280db34899413c069000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000006b1f1dcb0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e144b0b2618071b4e56f746313528a669c7e65c5000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000028b01caea8c6c47bbf4f4b4c5080ca642043359c2eb42f812a44c22cc6b861478900401ee759ebead600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e141e455d08721dd5bcda1baa6ea5633afd501700000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000bc00000000000000000000000000000000000000000000000000000000000000b400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000a20000000000000000000000000d6c1b15716742689c5b33c19c78d9d2a1494bf330000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000009445f974be9000000000000000000000000000000000000000000000000000000000000002060ca7266958dc924be24fe1c0ef1c3684807a500ff3622bb17e6f2ac3391d8e100000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000a2a15d09519be0000000000000000000000000000000000000000000000000000000000000115dcbec00000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000900000000000000000000000000000000000000000000000000000000006b1f1b6a000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bd29e4f253f7e91c2a560fc0fffb97498c0c4b41000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000006a0e3ead59e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000640000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000912ce59144191c1204e64559fe8253a0e49e6548000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e58310000000000000000000000000000000000000000000000a2a15d09519be0000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000011b886f1db61d271d72e4773813c35b2de529fe60000000000000000000000001fc5d874000000000000000000000000bd29e4f253f7e91c2a560fc0fffb97498c0c4b41a75c21c5be284122a87a37a76cc6c4dd3e55a1d490000000000000000000000000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004a0000000000000000000000000000002c0000000000000012000000000000024b89ee35bf1bd69a03c6f0393582030fce8bb93d41800000140008400ef0000000b00000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000000000000000000000000000000000006b28513c000000000000000000000000000000000000000000000098df5c92ffe99000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002b912ce59144191c1204e64559fe8253a0e49e654800006482af49447d8a07e3bd95bd0d56f35241523fbab1000000000000000000000000000000000000000000e592427a0aece92de3edee1f18e0157c0586156400000140008400000000000300000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000006a000f20005980200259b80c5102003040001068000000000000000000000000000000000000000000000000000000006b28513c00000000000000000000000000000000000000000000000002a197c38fef73f60000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002b82af49447d8a07e3bd95bd0d56f35241523fbab10001f4af88d065e77c8cc2239327c5edb3a432268e583100000000000000000000000000000000000000000000000000000000000000000000000160000000000000012000000000000002581b81d678ffb9c0263b24a97847620c99d213eb1400000140008400000000000300000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000006a000f20005980200259b80c5102003040001068000000000000000000000000000000000000000000000000000000006b28513c000000000000000000000000000000000000000000000009c2007651b25000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002b912ce59144191c1204e64559fe8253a0e49e65480001f4af88d065e77c8cc2239327c5edb3a432268e5831000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000e3478b0bb1a5084567c319096437924948be19640000000000000000000000000000000000000000000000000000000000028ae40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041317b4d6a6f1fdb7e9bbec57fea56b9d31a16cb277ece4fc72dfa2705fc585b362652d45988f04bbd01f63c8ea125f40f998d38f490d304a109ae043bc72dd97f1c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000b400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000a20000000000000000000000000d6c1b15716742689c5b33c19c78d9d2a1494bf330000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000009445f974be9000000000000000000000000000000000000000000000000000000000000002060ca7266958dc924be24fe1c0ef1c3684807a500ff3622bb17e6f2ac3391d8e100000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000a2a15d09519be0000000000000000000000000000000000000000000000000000000000000115dcbec00000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000900000000000000000000000000000000000000000000000000000000006b1f1b6a000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bd29e4f253f7e91c2a560fc0fffb97498c0c4b41000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000006a0e3ead59e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000640000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000912ce59144191c1204e64559fe8253a0e49e6548000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e58310000000000000000000000000000000000000000000000a2a15d09519be0000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000011b886f1db61d271d72e4773813c35b2de529fe60000000000000000000000001fc5d874000000000000000000000000bd29e4f253f7e91c2a560fc0fffb97498c0c4b41a75c21c5be284122a87a37a76cc6c4dd3e55a1d490000000000000000000000000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004a0000000000000000000000000000002c0000000000000012000000000000024b89ee35bf1bd69a03c6f0393582030fce8bb93d41800000140008400ef0000000b00000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000082738d007001080a00099a000004f3006152085000000000000000000000000000000000000000000000000000000006b28513c000000000000000000000000000000000000000000000098df5c92ffe99000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002b912ce59144191c1204e64559fe8253a0e49e654800006482af49447d8a07e3bd95bd0d56f35241523fbab1000000000000000000000000000000000000000000e592427a0aece92de3edee1f18e0157c0586156400000140008400000000000300000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000006a000f20005980200259b80c5102003040001068000000000000000000000000000000000000000000000000000000006b28513c00000000000000000000000000000000000000000000000002a197c38fef73f60000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002b82af49447d8a07e3bd95bd0d56f35241523fbab10001f4af88d065e77c8cc2239327c5edb3a432268e583100000000000000000000000000000000000000000000000000000000000000000000000160000000000000012000000000000002581b81d678ffb9c0263b24a97847620c99d213eb1400000140008400000000000300000000000000000000000000000000000000000000000000000000c04b8d59000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000006a000f20005980200259b80c5102003040001068000000000000000000000000000000000000000000000000000000006b28513c000000000000000000000000000000000000000000000009c2007651b25000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002b912ce59144191c1204e64559fe8253a0e49e65480001f4af88d065e77c8cc2239327c5edb3a432268e5831000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000e3478b0bb1a5084567c319096437924948be19640000000000000000000000000000000000000000000000000000000000028ae400000000000000000000000000000000000000000000000000000000",
+      "to": "0xdb9b1e94b5b69df7e401ddbede43491141047db3",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0x798c36181a5b9a250385b97d1e80900ebb286db581b7066e1d481c52592fe7a9": {
+      "blockNumber": "0x1fc5d604",
+      "from": "0x1d1fa2104d4cb82a7e05ac81e062ea0112b5b3d8",
+      "input": "0x000000e7000000000000000000000000c6962004f452be9203591991d15f6b388e09e8d0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000026d1db6933020979000000000000000000000000000000000000000000028474f3d16490a000000000000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "to": "0x96daa0b8a5499ea9323421ed0cda06b345caab73",
+      "transactionIndex": "0x3",
+      "value": "0x0"
+    },
+    "0x7b3fffeead4663d7f06538e54c9d5f8d41b175216616895d91cd3ffcaf470335": {
+      "blockNumber": "0x1fc5d605",
+      "from": "0xb2bef54bd73d604c6efeb9b3fcb4c4d8c47da3de",
+      "input": "0xb2460c480008000622c9bfdf790e8000000000000000000002847164e5d2c57d60000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x9",
+      "value": "0x0"
+    },
+    "0x7e138b4ba4a41a36db9e4f0b6ef800b2de830f233b7ec05adec6171178b5213b": {
+      "blockNumber": "0x1fc5d778",
+      "from": "0x0583bdf7483ad0685b768de7c6a929961af61de5",
+      "input": "0xb2460c480008000e23fe61e3004b0000000000000000000002845a64600814e000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x3",
+      "value": "0x0"
+    },
+    "0x7f86f1e06952478c54d8ed003ede387dca7c67fa1af9d26e29b6c3aac1b94c10": {
+      "blockNumber": "0x1fc5d603",
+      "from": "0x7a668338c5afff75b71388788b9bb10ea842caa2",
+      "input": "0xb2460c4800080007e7522f7070a2400000000000000000000284752a6881e24000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x1c",
+      "value": "0x0"
+    },
+    "0x7feb5fd2b51002a1cfdf38c54d2043dc5f5f35ca0b0de0cda8cbfa4c43a84016": {
+      "blockNumber": "0x1fc5d7f9",
+      "from": "0x99999bc829ac80fe1753e683a33d012867f1c03d",
+      "input": "0x760f2a0b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000007feceacf7f620232300eb9df44fd9ee64e6a38be00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010445f263e400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000b9554811e4a97d20d92af30273379ecae8226fd0000000000000000000000000000000000000000000000000000018753155af000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000beda549fae076e959a285e93d572b4c0c7781ba900000000000000000000000000000000000000000000000000001ccc370c3760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "to": "0xfc9cac67e02db61b6d5a36f2e00941a2f40970d4",
+      "transactionIndex": "0x4",
+      "value": "0x0"
+    },
+    "0x80d8baa2a75cd08438319b7b41843579a5fd107c13ac0b5abb5026376fdc2271": {
+      "blockNumber": "0x1fc5d97a",
+      "from": "0x21c47776c163f78d63de473a128c6bbc2909341d",
+      "input": "0x4f6b7df00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000006d030100c6962004f452be9203591991d15f6b388e09e8d0010000000000000000000000000000000000000000000000000c8b94dd5726d261000000000000000000000000000000000000000000000000000000003b7db6270000000000000000000283dd6857da264e429a830100000000000000000000000000000000000000",
+      "to": "0x639b79c815565b40cce50c970613e23b0e0d6e7c",
+      "transactionIndex": "0x1d",
+      "value": "0x0"
+    },
+    "0x8919561830d0b5c94c78ca5ccf42c9ee49c6b4a17dff5ee9936a2c192daba7f2": {
+      "blockNumber": "0x1fc5d898",
+      "from": "0xd37591e84a42534bb4035b8e0791fa6ded9ec7cc",
+      "input": "0xa00597a0000000000000000000000000000000000000000000000000068bb6c88cc1505900000000000000000000000000000000000000000002843e5a1afcf1b749841a00000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab10000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c6962004f452be9203591991d15f6b388e09e8d0000000000000000000000000000000000000000000000000000000006b1f177c00000f",
+      "to": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+      "transactionIndex": "0x2",
+      "value": "0x0"
+    },
+    "0x94e7451b2cbc675ca9e783654e2f87f3474ada59b3e5c5f440fd0e13d700d655": {
+      "blockNumber": "0x1fc5d71c",
+      "from": "0x6c8a60974aa58dc47f37c8046d69fe97598ecea5",
+      "input": "0xb2460c480008000919d381be5e640000000000000000000002846b0570a4330000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x9",
+      "value": "0x0"
+    },
+    "0xb00060a724c727e5c2bdbaa2c41cca1e60ebe0a73ae475bfb0c8a9fb872c7a3d": {
+      "blockNumber": "0x1fc5d5be",
+      "from": "0x8b5c3b47badc3133fb8c08ad4cdc3b9de3818cac",
+      "input": "0xb2460c480008001a16a109823e490000000000000000000002848b77c8a5aaa000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x3",
+      "value": "0x0"
+    },
+    "0xbb933ee936ec9a2b8d78aa6946f058437f4e29182bab8550c795e3423fafd8ac": {
+      "blockNumber": "0x1fc5d89a",
+      "from": "0xb4de4a4084cb1a130fcbc7d7d12dd2866928511c",
+      "input": "0xb2460c48000800236690c9742ce000000000000000000000028429d6b09e880000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x2",
+      "value": "0x0"
+    },
+    "0xc00d7bb9233fe6fceb00784ddaf5e7ff486fbce043746bff20cbcb103d4b5bfa": {
+      "blockNumber": "0x1fc5d8ac",
+      "from": "0x1cfaab4e0129dc1098aa5f5c4523fdbff57c08a0",
+      "input": "0xb2460c4800080005e030972ce3c680000000000000000000028418baa654e16400000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x5",
+      "value": "0x0"
+    },
+    "0xc3235e93e60fe51cee9bf3a7efd766265a1bb8dee71e3a72568cb13361498ee2": {
+      "blockNumber": "0x1fc5d8a9",
+      "from": "0x6edd4e997132b466ebfe7ddc58373148e36f020e",
+      "input": "0xb2460c4800080008c1d522742df58000000000000000000002841c21fed441a000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x4",
+      "value": "0x0"
+    },
+    "0xccb4277fe0e49c70623d09fa5585516ce16b03f41bbd585b23de90290418c164": {
+      "blockNumber": "0x1fc5d8fb",
+      "from": "0x92075713c61de401955007ecfd33d0e0708574f9",
+      "input": "0xb858183f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008000000000000000000000000092075713c61de401955007ecfd33d0e0708574f90000000000000000000000000000000000000000000000000000000002625a0000000000000000000000000000000000000000000000000d43f76d4f2dd1bc520000000000000000000000000000000000000000000000000000000000000042af88d065e77c8cc2239327c5edb3a432268e58310001f482af49447d8a07e3bd95bd0d56f35241523fbab1000bb818c11fd286c5ec11c3b683caa813b77f5163a122000000000000000000000000000000000000000000000000000000000000",
+      "to": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0xceb42d219d0574d5ea95e04398de3736aa109c6a87f535d778e21d21158cdeb9": {
+      "blockNumber": "0x1fc5d8a7",
+      "from": "0x13bc345dbfa3e0d165cff8741d55f285daf81698",
+      "input": "0xb2460c4800080006e028dfd77dbf00000000000000000000028424db353f1ee000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0xd28f483b12d3c6477b37bdb038020aad8f3b8490d812b3b11fa5cd539786d995": {
+      "blockNumber": "0x1fc5d731",
+      "from": "0x09d2571af5035154f1666e110877179ec407a17f",
+      "input": "0xb2460c4800080008b1684580b46580000000000000000000028465fb108e68e000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0xb",
+      "value": "0x0"
+    },
+    "0xd59644189595e05cb61784c4f40358ef6994a234bb73d825f9d49c8192199825": {
+      "blockNumber": "0x1fc5d8e7",
+      "from": "0x65304b6c05a7db1645411361af5ae6edef4d034b",
+      "input": "0x0102000000000000002843ba15bde9630000000000000000000000000000072bae8b0000000000000000000006c3aba08fa6d9599549000000006b1f171e9b6ff025aee245d314c09f57b72f0de6e231c3a601c6962004f452be9203591991d15f6b388e09e8d001",
+      "to": "0xf1ff2f2c78c6752f1313a02de71f89204f10966e",
+      "transactionIndex": "0x2",
+      "value": "0x0"
+    },
+    "0xdad1253a0ffef683c06bd182449508189a86ba4fd8bcd1239e2681509e723eac": {
+      "blockNumber": "0x1fc5d603",
+      "from": "0x1d85eafb591c7c0438f740a66fd8868cba7fa8dc",
+      "input": "0xb2460c480008001e8c6721635b8b00000000000000000000028479bfd1ac8d2000000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x2",
+      "value": "0x0"
+    },
+    "0xf46cae0b07b5731bee2b546fa6c1aea06db449c8fce2c0fb880dba170226e98d": {
+      "blockNumber": "0x1fc5d8af",
+      "from": "0xd37591e84a42534bb4035b8e0791fa6ded9ec7cc",
+      "input": "0xa00597a000000000000000000000000000000000000000000000000004904160c6a7242800000000000000000000000000000000000000000002841615edbb8ab0cef48000000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab10000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c6962004f452be9203591991d15f6b388e09e8d0000000000000000000000000000000000000000000000000000000006b1f178300000f",
+      "to": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+      "transactionIndex": "0xb",
+      "value": "0x0"
+    },
+    "0xf6b54bf40c5cce1a7f64df5d8640a98201adb2102963ccf25b7f8484d31ba7af": {
+      "blockNumber": "0x1fc5d81d",
+      "from": "0xc35d800ad559c481dda73d0b89dbc12774945512",
+      "input": "0x3593564c000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000006b1f16da0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000005ef2c980000000000000000000000000000000000000000000000000ecebed8c757800000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000042af88d065e77c8cc2239327c5edb3a432268e58310001f482af49447d8a07e3bd95bd0d56f35241523fbab10001f4ba5ddd1f9d7f570dc94a51479a000e3bce9671960000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "to": "0x2d01411773c8c24805306e89a41f7855c3c4fe65",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0xf77bc654a22ba4ed5a7b9dd7aaf885b21744d9ac51058363ec7cca218f819bb1": {
+      "blockNumber": "0x1fc5d747",
+      "from": "0x256831b99d2a13148f2d145a44589232a277ee4b",
+      "input": "0xb2460c4800080005d8ef491d19b0c0000000000000000000028462972131d7ef80000001",
+      "to": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    },
+    "0xfad4b2c24c549519e7bc0b2af4f14da9b1a19d6f93f0c71f664eead060597af1": {
+      "blockNumber": "0x1fc5d89b",
+      "from": "0x9e6441c6d930f2e98bfb6cae6dc46729c862055f",
+      "input": "0x000000e7000000000000000000000000c6962004f452be9203591991d15f6b388e09e8d00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000251fe79118eaf2a8000000000000000000000000000000000000000000028428d6fc39008000000000000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "to": "0x96daa0b8a5499ea9323421ed0cda06b345caab73",
+      "transactionIndex": "0x1c",
+      "value": "0x0"
+    },
+    "0xfee0f2a6476d078fee4ac9bcc38619a528d69bfda97c4fb2c7cf765b4cc91640": {
+      "blockNumber": "0x1fc5d7d8",
+      "from": "0xef620a2b5cc8a1d0e573ff5209f79c8b14090908",
+      "input": "0x77ab6938b3f6588af1694b72a66524ccbd361f0b5b3eceeb4d9b843c34a926933e4f349c0000000000000000000000000000000000000000000002583dff194a0033a7f50000000000000000000000000000000000000000000000000000000006536ad00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b1f16c500000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000007d024d1337420ded5adb9980cfc35f8f2b054ea86f8ab182af49447d8a07e3bd95bd0d56f35241523fbab1c24b560c7f8a1a50c2336cd8917af61b5e14984f014d82af49447d8a07e3bd95bd0d56f35241523fbab1af88d065e77c8cc2239327c5edb3a432268e5831c6962004f452be9203591991d15f6b388e09e8d001000000",
+      "to": "0xef620a2b5cc8a1d0e573ff5209f79c8b14090908",
+      "transactionIndex": "0x1",
+      "value": "0x0"
+    }
+  }
+}

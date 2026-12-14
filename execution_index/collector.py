@@ -1,0 +1,257 @@
+"""Collection of raw swap records from public chain data.
+
+The collector is deliberately simple and append only. It never deletes data,
+it never rewrites history, and it records the block range it covered so that
+any third party can rebuild the raw set from the public chain.
+
+Each raw record is self contained. It carries the decoded swap event, the
+pool metadata, the fee that was in force at the swap's own block, the USD
+price used for sizing, the transaction destination, and the transaction
+calldata. The calldata is kept because the trader's minimum output is only
+recoverable from it, and keeping it makes the slippage metric verifiable
+without a second collector run.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+from .calldata import decode_limit
+from .decode import SWAP_TOPIC0, decode_swap_log
+from .fees import FeeSchedule, build_schedules, save_schedules
+from .rpc import DEFAULT_ENDPOINTS, JsonRpc
+from .venue import VenueRegistry, default_registry
+
+
+def load_json(path: str, default: Any = None) -> Any:
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def save_json(path: str, payload: Any) -> None:
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+
+
+def refresh_prices(
+    rpc: JsonRpc,
+    universe: list[dict[str, Any]],
+    path: str,
+    max_age_hours: int = 24,
+) -> dict[str, float]:
+    """Refresh the USD price cache for the tokens in the universe."""
+    from .pools import fetch_token_prices
+
+    cache = load_json(path, {}) or {}
+    fetched_at = cache.get("fetched_at")
+    fresh = False
+    if fetched_at:
+        age = (
+            datetime.now(timezone.utc) - datetime.fromisoformat(fetched_at)
+        ).total_seconds() / 3600.0
+        fresh = age < max_age_hours
+    if not fresh:
+        prices = fetch_token_prices(rpc, universe)
+        if prices:
+            cache = {
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
+                "prices": prices,
+            }
+            save_json(path, cache)
+    return {token.lower(): float(value) for token, value in (cache.get("prices") or {}).items()}
+
+
+def collect(
+    rpc: JsonRpc,
+    universe: list[dict[str, Any]],
+    from_block: int,
+    to_block: int,
+    out_directory: str,
+    sample_transactions: int = 0,
+    prices: dict[str, float] | None = None,
+    registry: VenueRegistry | None = None,
+    tx_rpc: JsonRpc | None = None,
+    fee_schedule_path: str | None = None,
+    fee_probe_step: int = 500,
+) -> dict[str, Any]:
+    """Collect swaps for the universe over a block range into an NDJSON file."""
+    os.makedirs(out_directory, exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out_path = os.path.join(out_directory, f"swaps_{stamp}.ndjson")
+    prices = prices or {}
+    registry = registry or default_registry()
+
+    print("sampling pool fees on chain")
+    schedules = build_schedules(
+        rpc=rpc,
+        universe=universe,
+        from_block=from_block,
+        to_block=to_block,
+        probe_step=fee_probe_step,
+    )
+    changed = [address for address, schedule in schedules.items() if not schedule.constant]
+    if fee_schedule_path:
+        save_schedules(fee_schedule_path, schedules)
+    print(
+        f"fee schedules built for {len(schedules)} pools, "
+        f"{len(changed)} pools changed fee inside the window"
+    )
+
+    records: list[dict[str, Any]] = []
+    for pool in universe:
+        address = pool["address"]
+        try:
+            logs = rpc.get_logs(address, SWAP_TOPIC0, from_block, to_block)
+        except Exception as exc:
+            print(f"logs failed for {pool.get('name', address)}: {exc}")
+            continue
+        schedule = schedules.get(address.lower())
+        for log in logs:
+            try:
+                swap = decode_swap_log(
+                    log,
+                    pool["token0"],
+                    pool["token1"],
+                    int(pool["decimals0"]),
+                    int(pool["decimals1"]),
+                )
+            except Exception as exc:
+                print(f"decode failed in {address}: {exc}")
+                continue
+            fee_ppm, fee_source = (
+                schedule.fee_at(swap.block_number)
+                if schedule
+                else (int(pool.get("fee_ppm", 0)), "frozen")
+            )
+            records.append(
+                {
+                    "block_number": swap.block_number,
+                    "log_index": swap.log_index,
+                    "tx_hash": swap.tx_hash,
+                    "pool_address": swap.pool_address,
+                    "pool_name": pool.get("name", ""),
+                    "pool_protocol": pool.get("protocol", ""),
+                    "token0": swap.token0,
+                    "token1": swap.token1,
+                    "decimals0": swap.decimals0,
+                    "decimals1": swap.decimals1,
+                    "amount0": swap.amount0,
+                    "amount1": swap.amount1,
+                    "fee_ppm": fee_ppm,
+                    "fee_source": fee_source,
+                    "variable_fee": bool(pool.get("variable_fee", False)),
+                    "sqrt_price_x96": swap.sqrt_price_x96,
+                    "liquidity": swap.liquidity,
+                    "tick": swap.tick,
+                    "tx_to": None,
+                    "tx_selector": None,
+                    "tx_input": None,
+                    "venue_class": "unknown",
+                    "venue_address": None,
+                    "amount_out_min_raw": None,
+                    "amount_out_exact_raw": None,
+                    "min_output_source": None,
+                    "order_type": None,
+                    "limit_validated": None,
+                    "price_token_in_usd": prices.get(swap.token_in),
+                    "price_fetched_at": None,
+                }
+            )
+
+    records.sort(key=lambda item: (item["block_number"], item["log_index"]))
+
+    # Fetch the transactions that carried the swaps. This is what makes the
+    # venue classification and the slippage limit coverage meaningful, so it
+    # is done for every distinct transaction by default.
+    unique_hashes: list[str] = []
+    seen_hashes: set[str] = set()
+    for record in records:
+        if record["tx_hash"] not in seen_hashes:
+            seen_hashes.add(record["tx_hash"])
+            unique_hashes.append(record["tx_hash"])
+
+    selected = unique_hashes
+    if sample_transactions > 0 and len(unique_hashes) > sample_transactions:
+        stride = max(1, len(unique_hashes) // sample_transactions)
+        selected = unique_hashes[::stride][:sample_transactions]
+
+    transactions: dict[str, dict] = {}
+    if selected:
+        fetcher = tx_rpc or rpc
+        try:
+            transactions = fetcher.get_transactions(selected)
+        except Exception as exc:
+            print(f"transaction fetch failed: {exc}")
+
+    decoded = 0
+    # How many measured swaps each transaction produced. A transaction that
+    # moved several pools cannot be attributed a single slippage bound.
+    swaps_per_transaction: dict[str, int] = {}
+    for record in records:
+        swaps_per_transaction[record["tx_hash"]] = (
+            swaps_per_transaction.get(record["tx_hash"], 0) + 1
+        )
+
+    for record in records:
+        transaction = transactions.get(record["tx_hash"])
+        if not transaction:
+            continue
+        decoded += 1
+        target = transaction.get("to")
+        target = target.lower() if target else None
+        calldata = transaction.get("input") or ""
+        record["tx_to"] = target
+        record["tx_selector"] = calldata[:10].lower() if calldata else None
+        record["tx_input"] = calldata
+        venue_class, venue_address = registry.classify(target, record["pool_address"])
+        record["venue_class"] = venue_class
+        record["venue_address"] = venue_address
+        realised_out = (
+            abs(record["amount1"]) if record["amount0"] > 0 else abs(record["amount0"])
+        )
+        limit = decode_limit(
+            calldata,
+            record["token0"],
+            record["token1"],
+            record["fee_ppm"],
+            realised_out=realised_out,
+            swaps_in_transaction=swaps_per_transaction.get(record["tx_hash"], 1),
+        )
+        if limit is not None:
+            record["amount_out_min_raw"] = limit.amount_out_min_raw
+            record["amount_out_exact_raw"] = limit.amount_out_exact_raw
+            record["min_output_source"] = limit.source
+            record["order_type"] = limit.order_type
+            record["limit_validated"] = limit.validated
+
+    with open(out_path, "w", encoding="utf-8") as handle:
+        for record in records:
+            handle.write(json.dumps(record, sort_keys=True) + "\n")
+
+    summary = {
+        "file": os.path.basename(out_path),
+        "from_block": from_block,
+        "to_block": to_block,
+        "blocks": to_block - from_block + 1,
+        "pools": len(universe),
+        "records": len(records),
+        "transactions_requested": len(selected),
+        "transactions_decoded": decoded,
+        "pools_with_fee_change": len(changed),
+        "collected_at": datetime.now(timezone.utc).isoformat(),
+        "endpoint": rpc.url,
+    }
+    print(json.dumps(summary, indent=2))
+    return summary
+
+
+def rotate_endpoints(urls: list[str] | None = None) -> list[str]:
+    return list(urls or DEFAULT_ENDPOINTS)

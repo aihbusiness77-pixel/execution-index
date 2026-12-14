@@ -1,0 +1,198 @@
+import unittest
+
+from execution_index.decode import Q96
+from execution_index.metrics import (
+    MIN_NOTIONAL_USD,
+    Swap,
+    bucket_for,
+    compute,
+    describe,
+    fee_sensitivity,
+    percentile,
+    threshold_shares,
+)
+
+
+POOL_A = "0x1111111111111111111111111111111111111111"
+POOL_B = "0x2222222222222222222222222222222222222222"
+TOKEN0 = "0x3333333333333333333333333333333333333333"
+TOKEN1 = "0x4444444444444444444444444444444444444444"
+
+
+def make_swap(
+    pool_address: str,
+    block_number: int,
+    log_index: int,
+    amount_in_raw: int,
+    fee_ppm: int,
+    **overrides: object,
+) -> Swap:
+    values: dict[str, object] = {
+        "block_number": block_number,
+        "log_index": log_index,
+        "tx_hash": f"0x{pool_address[2:]}{block_number:016x}{log_index:04x}",
+        "pool_address": pool_address,
+        "token0": TOKEN0,
+        "token1": TOKEN1,
+        "decimals0": 6,
+        "decimals1": 18,
+        "amount0": amount_in_raw,
+        "amount1": -(amount_in_raw * 1_000_000),
+        "sqrt_price_x96": Q96,
+        "liquidity": 1_000_000,
+        "tick": 0,
+        "fee_ppm": fee_ppm,
+        "fee_source": "on_chain",
+        "pool_protocol": "uniswap_v3",
+        "venue_class": "pool_direct",
+        "venue_address": pool_address,
+        "price_token_in_usd": 1.0,
+    }
+    values.update(overrides)
+    return Swap(**values)
+
+
+class TestDescriptiveMetrics(unittest.TestCase):
+    def test_percentile_uses_nearest_rank(self) -> None:
+        self.assertEqual(percentile([1, 2, 3, 4], 0.5), 2)
+        self.assertEqual(percentile([1, 2, 3, 4], 1.0), 4)
+
+    def test_describe_reports_the_documented_keys_and_sample_count(self) -> None:
+        result = describe([3.0, 1.0, 2.0])
+        self.assertEqual(
+            set(result),
+            {"n", "median", "p10", "p90", "p99", "mean", "min", "max"},
+        )
+        self.assertEqual(result["n"], 3)
+        self.assertEqual(result["median"], 2.0)
+
+    def test_bucket_for_uses_the_documented_boundaries(self) -> None:
+        cases = {
+            0.0: "under_100",
+            99.999: "under_100",
+            100.0: "100_1k",
+            999.999: "100_1k",
+            1_000.0: "1k_10k",
+            9_999.999: "1k_10k",
+            10_000.0: "10k_100k",
+            99_999.999: "10k_100k",
+            100_000.0: "over_100k",
+            1_000_000.0: "over_100k",
+        }
+        for notional, expected in cases.items():
+            with self.subTest(notional=notional):
+                self.assertEqual(bucket_for(notional), expected)
+        self.assertIsNone(bucket_for(None))
+
+    def test_threshold_shares_are_strictly_greater_than_each_threshold(self) -> None:
+        values = [0.0, 1.0, 5.0, 10.0, 50.0, 100.0]
+        self.assertEqual(
+            threshold_shares(values),
+            {
+                "worse_than_1bps": 66.667,
+                "worse_than_5bps": 50.0,
+                "worse_than_10bps": 33.333,
+                "worse_than_50bps": 16.667,
+                "worse_than_100bps": 0.0,
+            },
+        )
+
+
+class TestCompute(unittest.TestCase):
+    def setUp(self) -> None:
+        # The first swap in each pool establishes the reference price, so each
+        # pool has a small and a large swap to exercise the notional floor.
+        pool_a_baseline = make_swap(POOL_A, 9, 0, 40_000_000, 500)
+        pool_b_baseline = make_swap(POOL_B, 9, 0, 40_000_000, 3_000)
+        pool_a_small = make_swap(POOL_A, 10, 1, 50_000_000, 500)
+        pool_b_small = make_swap(POOL_B, 11, 1, 60_000_000, 3_000)
+        pool_a_large = make_swap(
+            POOL_A,
+            20,
+            2,
+            200_000_000,
+            500,
+            amount_out_min_raw=0,
+            order_type="exact_input",
+            limit_validated=True,
+        )
+        pool_b_large = make_swap(POOL_B, 21, 2, 300_000_000, 3_000)
+        self.result = compute(
+            [
+                pool_a_baseline,
+                pool_b_baseline,
+                pool_a_small,
+                pool_b_small,
+                pool_a_large,
+                pool_b_large,
+            ]
+        )
+
+    def test_rows_follow_pool_then_block_order(self) -> None:
+        rows = self.result["_rows"]
+        self.assertEqual(
+            [(row["pool_address"], row["log_index"]) for row in rows],
+            [(POOL_A, 1), (POOL_A, 2), (POOL_B, 1), (POOL_B, 2)],
+        )
+
+    def test_excess_shortfall_is_gross_shortfall_minus_the_pool_fee(self) -> None:
+        for row in self.result["_rows"]:
+            with self.subTest(pool=row["pool_address"], log_index=row["log_index"]):
+                self.assertAlmostEqual(
+                    row["excess_bps"],
+                    row["shortfall_bps"] - row["fee_bps"],
+                    places=4,
+                )
+
+    def test_notional_floor_applies_to_headline_but_not_unfiltered_metrics(self) -> None:
+        self.assertEqual(MIN_NOTIONAL_USD, 100.0)
+        self.assertEqual(self.result["M1"]["gross"]["n"], 2)
+        self.assertEqual(self.result["M1"]["unfiltered_gross"]["n"], 4)
+        self.assertEqual(self.result["M1"]["below_floor_excess"]["n"], 2)
+        self.assertEqual(self.result["coverage"]["swaps_measured"], 4)
+        self.assertEqual(self.result["coverage"]["swaps_in_headline"], 2)
+        self.assertEqual(self.result["coverage"]["swaps_below_floor"], 2)
+
+    def test_m3_reports_the_unprotected_share_for_a_zero_bound(self) -> None:
+        m3 = self.result["M3"]
+        self.assertEqual(m3["coverage"]["swaps_with_recovered_order"], 1)
+        self.assertEqual(m3["coverage"]["swaps_total"], 2)
+        self.assertEqual(m3["unprotected_share_pct"], 100.0)
+
+
+class TestFeeSensitivity(unittest.TestCase):
+    def test_moving_fee_pool_changes_the_scenario_medians(self) -> None:
+        rows = [
+            {
+                "pool_address": POOL_A,
+                "fee_ppm": 500,
+                "shortfall_bps": 100.0,
+                "excess_bps": 95.0,
+            },
+            {
+                "pool_address": POOL_A,
+                "fee_ppm": 5_000,
+                "shortfall_bps": 100.0,
+                "excess_bps": 50.0,
+            },
+            {
+                "pool_address": POOL_B,
+                "fee_ppm": 3_000,
+                "shortfall_bps": 50.0,
+                "excess_bps": 20.0,
+            },
+        ]
+        result = fee_sensitivity(rows)
+        self.assertEqual(result["pools_with_a_moving_fee"], 1)
+        self.assertEqual(result["fee_range_ppm"], {POOL_A: [500, 5_000]})
+        low_median = result["if_every_moving_pool_charged_its_lowest_fee"]["median"]
+        high_median = result["if_every_moving_pool_charged_its_highest_fee"]["median"]
+        self.assertNotEqual(low_median, high_median)
+        self.assertNotEqual(
+            result["median_shift_bps"]["lowest"],
+            result["median_shift_bps"]["highest"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

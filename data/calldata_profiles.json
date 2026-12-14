@@ -1,0 +1,51 @@
+{
+  "chain_id": 42161,
+  "description": "Empirical location of the slippage bound argument in router calldata, derived from Arbitrum One swap data.",
+  "discovery": {
+    "from_block": 533063429,
+    "to_block": 533073410,
+    "transactions": 2756
+  },
+  "method": {
+    "consistency_rule": "a successful trade cannot deliver less than the trader's own minimum",
+    "exact_output_rule": "a position equal to the realised output in every sample is an exact amount",
+    "magnitude_band": "0.5 <= realised / candidate <= 20.0",
+    "minimum_support": 5,
+    "minimum_transactions": 10,
+    "tight_band": "realised <= 2 * candidate"
+  },
+  "profiles": [
+    {
+      "evidence": {
+        "best_word_index": 5,
+        "consistent_pct": 100.0,
+        "exact_ratio_pct": 0.0,
+        "median_realised_over_min": 1.0,
+        "non_zero_count": 31,
+        "runner_up_pct": 0.0,
+        "runner_up_word_index": null,
+        "tight_pct": 100.0,
+        "transactions": 31,
+        "zero_pct": 0.0
+      },
+      "kind": "minimum_output",
+      "selector": "0x755f317c",
+      "word_index": 5
+    }
+  ],
+  "source_dataset": "swaps_20261214T001115Z.ndjson",
+  "validation_window": {
+    "from_block": 533073428,
+    "results": {
+      "0x755f317c": {
+        "consistent_pct": 100.0,
+        "median_realised_over_min": 1.0,
+        "tight_pct": 100.0,
+        "transactions": 24,
+        "zero_pct": 0.0
+      }
+    },
+    "to_block": 533083420,
+    "transactions": 1948
+  }
+}

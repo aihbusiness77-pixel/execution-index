@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Live collection output.
+#
+# The raw windows are large because every record carries the transaction
+# calldata, and a scheduled collector rewrites them every ten minutes.
+# Committing them on every cycle would grow the repository without adding
+# evidence, so the live directory is ignored. The durable form is the
+# compressed archive under data/archive, which is append only and is
+# published alongside the derived tables.
+data/raw/*.ndjson
+data/raw/calldata_cache.json
+data/raw/tx_shape.json
+data/raw/selector_matches.json
+data/raw/minout_candidates.json
+data/raw/router_identification.json
+data/cache/
+data/_probe_*.json
+data/pools_test.json
+
+# Local collector state. The last block is a local scheduling detail.
+data/collector_state.json
+
+# Working caches. They are regenerated on every collection run and would
+# only add churn to the history. The durable form is the archive.
+data/fee_schedule.json
+data/prices.json
+data/raw/selector_lookup.json
+
+# Secrets. The project needs none, and a file that asks for one is a
+# mistake by definition.
+.env
+*.key
+*.pem
+
+# Build and packaging
+build/
+dist/
+*.whl

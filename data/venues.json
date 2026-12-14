@@ -1,0 +1,191 @@
+{
+  "chain_id": 42161,
+  "description": "Transaction destinations observed as swap routers on Arbitrum One. Every label carries the evidence that supports it: the contract code size read on chain and how the address was identified. Addresses that could not be attributed to a public protocol are kept under an explicit label rather than dropped.",
+  "network": "arbitrum-one",
+  "venues": [
+    {
+      "address": "0x00000000d4cee3e89907a84df07aea423a6dcade",
+      "code_bytes": 7981,
+      "kind": "executor",
+      "label": "Unidentified Pool Manager Executor",
+      "protocol": "unknown",
+      "verification": "code present, routes through V3 pools and the V4 pool manager"
+    },
+    {
+      "address": "0x07964f135f276412b3182a3b2407b8dd45000000",
+      "code_bytes": 24122,
+      "kind": "router",
+      "label": "Transit Swap Router V5",
+      "protocol": "transit_finance",
+      "verification": "verified contract source: TransitSwapRouterV5.sol"
+    },
+    {
+      "address": "0x0f23ed5abfdd5c9dd73e9441ac6d78c9cb46fcb8",
+      "code_bytes": 20468,
+      "kind": "router",
+      "label": "Uniswap Universal Router deployment",
+      "protocol": "uniswap",
+      "verification": "candidate: code present, marker not confirmed"
+    },
+    {
+      "address": "0x111111125421ca6dc452d289314280a0f8842a65",
+      "code_bytes": 24294,
+      "kind": "aggregator",
+      "label": "1inch Aggregation Router V6",
+      "protocol": "1inch",
+      "verification": "verified contract source: AggregationRouterV6.sol"
+    },
+    {
+      "address": "0x1111111254eeb25477b68fb85ed929f73a960582",
+      "code_bytes": 22484,
+      "kind": "aggregator",
+      "label": "1inch Aggregation Router V5",
+      "protocol": "1inch",
+      "verification": "verified contract source: AggregationRouterV5.sol"
+    },
+    {
+      "address": "0x1b02da8cb0d097eb8d57a175b88c7d8b47997506",
+      "code_bytes": 17762,
+      "kind": "router",
+      "label": "SushiSwap V2 Router",
+      "protocol": "sushiswap",
+      "verification": "verified contract source: UniswapV2Router02.sol"
+    },
+    {
+      "address": "0x1c04808ee9d755f7b3b2d7fe7933f4aec8d8ee0e",
+      "code_bytes": 11409,
+      "kind": "executor",
+      "label": "Unidentified Arbitrage Executor",
+      "protocol": "unknown",
+      "verification": "code present, emits Arb and routes through three venues"
+    },
+    {
+      "address": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
+      "code_bytes": 687,
+      "kind": "proxy",
+      "label": "Unidentified Swap Proxy",
+      "protocol": "unknown",
+      "verification": "verified contract source: OwnedProxy.sol, implementation not verified"
+    },
+    {
+      "address": "0x2d01411773c8c24805306e89a41f7855c3c4fe65",
+      "code_bytes": 24380,
+      "kind": "router",
+      "label": "Uniswap Universal Router deployment",
+      "protocol": "uniswap",
+      "verification": "bytecode contains the UniversalRouter marker"
+    },
+    {
+      "address": "0x30443bdce585ac349f84dc089a46599b5bf21d36",
+      "code_bytes": 12455,
+      "kind": "utility",
+      "label": "Turbo Wallet",
+      "protocol": "unknown",
+      "verification": "verified contract source: TurboWallet.sol, operator unknown"
+    },
+    {
+      "address": "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24",
+      "code_bytes": 17891,
+      "kind": "router",
+      "label": "Uniswap V2 Router02",
+      "protocol": "uniswap",
+      "verification": "verified contract source: UniswapV2Router02.sol"
+    },
+    {
+      "address": "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+      "code_bytes": 8628,
+      "kind": "settlement",
+      "label": "Relay Depository",
+      "protocol": "relay",
+      "verification": "verified contract source: RelayDepository.sol"
+    },
+    {
+      "address": "0x4ede629216256eace56b32c620261da2360313d9",
+      "code_bytes": 4197,
+      "kind": "router",
+      "label": "Unidentified Uniswap V3 Adapter",
+      "protocol": "unknown",
+      "verification": "code present, calls a Uniswap V3 router, operator unknown"
+    },
+    {
+      "address": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+      "code_bytes": 24497,
+      "kind": "router",
+      "label": "Uniswap V3 SwapRouter02",
+      "protocol": "uniswap",
+      "verification": "verified contract source: SwapRouter02.sol"
+    },
+    {
+      "address": "0x9008d19f58aabd9ed0d60971565aa8510560ab41",
+      "code_bytes": 16165,
+      "kind": "settlement",
+      "label": "CoW Protocol Settlement",
+      "protocol": "cow_protocol",
+      "verification": "verified contract source: GPv2Settlement.sol"
+    },
+    {
+      "address": "0x93c30e6e09f698cfea99b09b5166ed90cfaedd17",
+      "code_bytes": 23506,
+      "kind": "executor",
+      "label": "Unidentified Direct Execution Contract",
+      "protocol": "unknown",
+      "verification": "code present, direct swap execution confirmed, operator unknown"
+    },
+    {
+      "address": "0x96daa0b8a5499ea9323421ed0cda06b345caab73",
+      "code_bytes": 7792,
+      "kind": "router",
+      "label": "Unidentified Uniswap V3 Adapter",
+      "protocol": "unknown",
+      "verification": "bytecode contains a UniswapV3 marker, operator unknown"
+    },
+    {
+      "address": "0xa51afafe0263b40edaef0df8781ea9aa03e381a3",
+      "code_bytes": 19499,
+      "kind": "router",
+      "label": "Uniswap Universal Router",
+      "protocol": "uniswap",
+      "verification": "verified contract source: UniversalRouter.sol"
+    },
+    {
+      "address": "0xb3b30fc8caea8147a4e843646e50d93b01740485",
+      "code_bytes": 16570,
+      "kind": "router",
+      "label": "Unidentified Private Swap Router",
+      "protocol": "unknown",
+      "verification": "code present, trader whitelist confirmed, operator unknown"
+    },
+    {
+      "address": "0xc873fecbd354f5a56e00e710b90ef4201db2448d",
+      "code_bytes": 14739,
+      "kind": "router",
+      "label": "Camelot Router",
+      "protocol": "camelot",
+      "verification": "verified contract source: CamelotRouter.sol"
+    },
+    {
+      "address": "0xdef171fe48cf0115b1d80b88dc8eab59176fee57",
+      "code_bytes": 9942,
+      "kind": "aggregator",
+      "label": "ParaSwap Augustus Swapper",
+      "protocol": "paraswap",
+      "verification": "verified contract source: AugustusSwapper.sol"
+    },
+    {
+      "address": "0xe511c986d053f519e555643d791bc150f1f88ad4",
+      "code_bytes": 20067,
+      "kind": "utility",
+      "label": "Revert Finance V3 Utils",
+      "protocol": "revert_finance",
+      "verification": "verified contract source: V3Utils.sol"
+    },
+    {
+      "address": "0xe592427a0aece92de3edee1f18e0157c05861564",
+      "code_bytes": 12070,
+      "kind": "router",
+      "label": "Uniswap V3 SwapRouter",
+      "protocol": "uniswap",
+      "verification": "verified contract source: SwapRouter.sol"
+    }
+  ]
+}

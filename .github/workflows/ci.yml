@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check the Python version
+        run: python --version
+
+      - name: Run the test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Replay the golden fixtures
+        run: bash scripts/verify_fixtures.sh
+
+      - name: Check that the published venue registry matches the code
+        run: python scripts/build_venues.py --check
+
+      - name: Check that the package has no third party imports
+        run: |
+          python - <<'PY'
+          import ast
+          import pathlib
+          import sys
+
+          allowed = set(sys.stdlib_module_names)
+          offenders = []
+          for path in sorted(pathlib.Path("execution_index").glob("*.py")):
+              tree = ast.parse(path.read_text(encoding="utf-8"))
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      names = [alias.name.split(".")[0] for alias in node.names]
+                  elif isinstance(node, ast.ImportFrom):
+                      if node.level:
+                          continue
+                      names = [(node.module or "").split(".")[0]]
+                  else:
+                      continue
+                  for name in names:
+                      if name and name not in allowed:
+                          offenders.append(f"{path}:{node.lineno}: {name}")
+          if offenders:
+              print("third party imports found:")
+              print("\n".join(offenders))
+              raise SystemExit(1)
+          print("no third party imports")
+          PY
+
+      - name: Compile every module
+        run: python -m compileall -q execution_index scripts tests

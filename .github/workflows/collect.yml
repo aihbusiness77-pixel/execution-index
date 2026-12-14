@@ -1,0 +1,65 @@
+name: Collect
+
+# The collector runs every ten minutes. It reads the public Arbitrum One
+# endpoint, writes one raw window, and commits the compressed window and
+# the derived tables. There are no secrets in this repository and the job
+# needs no token beyond the default write permission.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      blocks:
+        description: "Blocks to cover in this window"
+        required: false
+        default: "3000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Collect a raw window
+        run: |
+          python scripts/collect.py \
+            --blocks "${{ github.event.inputs.blocks || '3000' }}" \
+            --out data/raw
+
+      - name: Locate the trader's output bound arguments
+        run: python scripts/build_calldata_profiles.py --raw data/raw --split
+
+      - name: Re-decode the bound fields
+        run: python scripts/redecode.py --raw data/raw
+
+      - name: Compute the metrics
+        run: python scripts/compute.py --raw data/raw
+
+      - name: Archive the raw window
+        run: python scripts/archive_raw.py --raw data/raw --archive data/archive --remove
+
+      - name: Commit the window
+        run: |
+          git config user.name "execution-index-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/archive data/derived snapshots data/raw/calldata_profiles.json || true
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "data: collect window $(date -u +%Y%m%dT%H%M%SZ)"
+            git push
+          fi

@@ -1,0 +1,18 @@
+# The repository is text. Line endings are normalised so that the shell
+# scripts and the workflows behave identically on a Windows workstation and
+# on a Linux runner.
+* text=auto
+
+*.py text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.cff text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+# The compressed raw windows are binary.
+*.gz binary

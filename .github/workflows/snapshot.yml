@@ -1,0 +1,44 @@
+name: Snapshot
+
+# A dated snapshot is published once a day. The snapshot is the citable
+# artifact: a human readable table and a machine readable file, both with
+# the block range, the coverage and the limitations attached.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Publish the daily snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compute the metrics
+        run: python scripts/compute.py --raw data/raw --date "$(date -u +%Y-%m-%d)"
+
+      - name: Commit the snapshot
+        run: |
+          git config user.name "execution-index-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add snapshots data/derived || true
+          if git diff --cached --quiet; then
+            echo "the snapshot did not change"
+          else
+            git commit -m "snapshot: publish $(date -u +%Y-%m-%d)"
+            git push
+          fi
