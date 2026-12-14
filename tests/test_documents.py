@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 README = os.path.join(ROOT, "README.md")
 PAPER = os.path.join(ROOT, "paper", "index.md")
+DECK = os.path.join(ROOT, "DECK.md")
 
 
 def read_text(path: str) -> str:
@@ -242,6 +243,81 @@ class TestPublishedDocuments(unittest.TestCase):
         )
         for name, document in (("README", self.readme), ("paper", self.paper)):
             self.assertIsNone(emoji.search(document), f"{name} contains an emoji")
+
+
+class TestDeck(unittest.TestCase):
+    """The deck is a judge facing artifact, so it gets the same checks."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.deck = read_text(DECK)
+        cls.summary = read_json("data/derived/summary.json")
+        cls.m1 = cls.summary["M1"]
+        cls.m2 = cls.summary["M2"]["buckets"]
+        cls.m3 = cls.summary["M3"]
+        cls.m5 = cls.summary["M5"]
+        cls.coverage = cls.summary["coverage"]
+
+    def slides(self) -> list[str]:
+        parts = re.split(r"^## Slide \d+\.", self.deck, flags=re.MULTILINE)[1:]
+        return parts
+
+    def test_the_deck_has_six_slides(self) -> None:
+        self.assertEqual(len(self.slides()), 6)
+
+    def test_every_bullet_is_at_most_six_words(self) -> None:
+        for number, slide in enumerate(self.slides(), start=1):
+            for line in slide.splitlines():
+                if line.startswith("- "):
+                    words = line[2:].split()
+                    self.assertLessEqual(
+                        len(words),
+                        6,
+                        f"slide {number} has a bullet of {len(words)} words: {line}",
+                    )
+
+    def test_the_deck_numbers_match_the_published_summary(self) -> None:
+        def quoted(value: object) -> None:
+            if isinstance(value, float):
+                text = f"{value:.4f}".rstrip("0").rstrip(".")
+            elif isinstance(value, int):
+                text = f"{value:,}"
+            else:
+                text = str(value)
+            self.assertIn(text, self.deck, f"{text} is not in the deck")
+
+        quoted(self.coverage["swaps_measured"])
+        quoted(self.coverage["swaps_in_headline"])
+        quoted(self.coverage["pools"])
+        # The block numbers are quoted without separators in the deck.
+        self.assertIn(str(self.coverage["first_block"]), self.deck)
+        self.assertIn(str(self.coverage["last_block"]), self.deck)
+        for key in ("median", "p90", "p99"):
+            quoted(self.m1["excess_beyond_disclosed_fee"][key])
+        quoted(self.m1["excess_beyond_disclosed_fee"]["max"])
+        quoted(self.m1["excess_threshold_shares_pct"]["worse_than_1bps"])
+        quoted(self.m3["coverage"]["coverage_pct"])
+        quoted(self.m3["headroom_exhausted_pct"])
+        quoted(self.m2["100_1k"]["median_excess_bps"])
+        quoted(self.m2["1k_10k"]["median_excess_bps"])
+        quoted(self.m5["coverage"]["classified_pct"])
+
+    def test_the_deck_points_at_the_pre_registration(self) -> None:
+        self.assertIn("pre-registration", self.deck)
+        self.assertIn("3f2c4ec", self.deck)
+
+    def test_the_deck_has_no_emoji_and_no_hype(self) -> None:
+        emoji = re.compile(
+            "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF]"
+        )
+        self.assertIsNone(emoji.search(self.deck))
+        banned = re.compile(
+            r"\b(revolutionary|game[- ]changer|world[- ]class|best[- ]in[- ]class|"
+            r"seamless|unbeatable|guaranteed|insanely|absolutely incredible)\b",
+            re.IGNORECASE,
+        )
+        match = banned.search(self.deck)
+        self.assertIsNone(match, f"the deck uses the phrase {match.group(0) if match else ''}")
 
 
 if __name__ == "__main__":

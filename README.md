@@ -454,6 +454,7 @@ that matter most:
 | Numbers, with windows and units | Section 7 and `snapshots/` |
 | One command reproduction | Section 8 |
 | Live tool | `app/` |
+| Presentation deck, six slides | `DECK.md` |
 | Demo script | Section 11 |
 | Limitations | Section 13 and `METHODOLOGY.md` section 6 |
 | License | `LICENSE` |
