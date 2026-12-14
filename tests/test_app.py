@@ -244,15 +244,23 @@ class TestPublishedValues(unittest.TestCase):
             )
 
     def test_the_quoted_mids_match_the_published_window(self) -> None:
-        # The archive holds the committed raw window. The live directory is
-        # ignored by git, so the test reads the durable form.
+        # The archive holds the committed raw windows. The live directory is
+        # ignored by git, so the test reads the durable form. Only the
+        # windows the published snapshot covers are read: the archive keeps
+        # growing, and the page quotes the published window.
         archive = os.path.join(ROOT, "data", "archive")
         if not os.path.isdir(archive):
             self.fail("data/archive is missing; the published window is required")
+        with open(
+            os.path.join(ROOT, "data", "derived", "summary.json"), encoding="utf-8"
+        ) as handle:
+            published = json.load(handle)
+        wanted = set(published.get("dataset", {}).get("window_names") or [])
         windows = [
             os.path.join(archive, name)
             for name in sorted(os.listdir(archive))
-            if name.endswith(".ndjson.gz") or name.endswith(".ndjson.xz")
+            if (name.endswith(".ndjson.gz") or name.endswith(".ndjson.xz"))
+            and (not wanted or name[: name.index(".ndjson")] in wanted)
         ]
         self.assertTrue(windows, "the archive holds no window")
 

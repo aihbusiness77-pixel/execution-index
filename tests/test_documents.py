@@ -1,10 +1,15 @@
 """Tests that the published documents quote the published numbers.
 
 The README and the paper are the judge's entry point. A number in them
-that does not match `data/derived/summary.json` is a credibility problem
-that no other test would catch, because the documents are prose.
+that does not match the published snapshot is a credibility problem that
+no other test would catch, because the documents are prose.
 
-Each value below is read from the summary and then looked for in the
+The documents name the snapshot their numbers come from, and the check is
+against that snapshot. The series keeps growing, so a daily snapshot does
+not move the numbers the documents quote; publishing a new set of numbers
+is a deliberate act.
+
+Each value below is read from the snapshot and then looked for in the
 documents. The check is on the formatted value, so a document that quotes
 the right number in a different unit fails.
 """
@@ -22,6 +27,9 @@ README = os.path.join(ROOT, "README.md")
 PAPER = os.path.join(ROOT, "paper", "index.md")
 DECK = os.path.join(ROOT, "DECK.md")
 
+# The documents name the snapshot their numbers come from.
+SNIPPET = re.compile(r"The numbers in this document are from the \[(\d{4}-\d{2}-\d{2}) snapshot\]")
+
 
 def read_text(path: str) -> str:
     with open(path, "r", encoding="utf-8") as handle:
@@ -33,12 +41,20 @@ def read_json(relative: str) -> dict:
         return json.load(handle)
 
 
+def quoted_snapshot() -> dict:
+    """The snapshot that the documents quote."""
+    match = SNIPPET.search(read_text(README))
+    if match is None:
+        raise AssertionError("the README does not name the snapshot its numbers come from")
+    return read_json(os.path.join("snapshots", f"{match.group(1)}.json"))
+
+
 class TestPublishedDocuments(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.readme = read_text(README)
         cls.paper = read_text(PAPER)
-        cls.summary = read_json("data/derived/summary.json")
+        cls.summary = quoted_snapshot()
         cls.m1 = cls.summary["M1"]
         cls.m2 = cls.summary["M2"]["buckets"]
         cls.m3 = cls.summary["M3"]
@@ -220,6 +236,29 @@ class TestPublishedDocuments(unittest.TestCase):
         self.assertIn("METHODOLOGY.md", self.readme)
         self.assertIn("METHODOLOGY.md", self.paper)
 
+    def test_the_documents_name_the_same_snapshot(self) -> None:
+        # The README and the paper must quote the same snapshot, or the
+        # two documents are describing two different measurements.
+        readme_match = SNIPPET.search(self.readme)
+        paper_match = SNIPPET.search(self.paper)
+        self.assertIsNotNone(readme_match, "the README does not name its snapshot")
+        self.assertIsNotNone(paper_match, "the paper does not name its snapshot")
+        self.assertEqual(readme_match.group(1), paper_match.group(1))
+
+    def test_the_published_derivation_matches_the_quoted_snapshot(self) -> None:
+        # The artefacts under data/derived are the published derivation
+        # that the figures are drawn from. They must be the derivation of
+        # the snapshot the documents quote.
+        derived = read_json("data/derived/summary.json")
+        published = dict(self.summary)
+        derived.pop("generated_at", None)
+        published.pop("generated_at", None)
+        self.assertEqual(
+            json.dumps(derived, sort_keys=True),
+            json.dumps(published, sort_keys=True),
+            "data/derived does not match the snapshot the documents quote",
+        )
+
     def test_the_documents_state_the_limitations(self) -> None:
         for document in (self.readme, self.paper):
             self.assertIn("limitation", document.lower())
@@ -251,7 +290,7 @@ class TestDeck(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.deck = read_text(DECK)
-        cls.summary = read_json("data/derived/summary.json")
+        cls.summary = quoted_snapshot()
         cls.m1 = cls.summary["M1"]
         cls.m2 = cls.summary["M2"]["buckets"]
         cls.m3 = cls.summary["M3"]

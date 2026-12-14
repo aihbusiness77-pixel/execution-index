@@ -7,6 +7,13 @@ name: Snapshot
 # The snapshot is computed over the whole series, not over the last
 # window. The archive is the database, so the metrics are the metrics of
 # every window collected so far.
+#
+# The daily snapshot does not move the published derivation under
+# data/derived. That derivation, the figures and the numbers the README
+# quotes are pinned to the snapshot they were published with, and they
+# stay exactly as they are while the series grows around them. Publishing
+# a new set of numbers is a deliberate act, not a side effect of the
+# schedule.
 
 on:
   schedule:
@@ -43,10 +50,7 @@ jobs:
       - name: Compute the metrics
         run: python scripts/compute.py --raw data/raw --archive data/archive --date "$(date -u +%Y-%m-%d)"
 
-      - name: Draw the figures
-        run: python scripts/figures.py
-
-      - name: Check that the published numbers are reproduced from the archive
+      - name: Check that the published numbers are still reproduced from the archive
         run: python scripts/verify_published.py
 
       - name: Commit the snapshot

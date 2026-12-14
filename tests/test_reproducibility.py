@@ -2,18 +2,23 @@
 
 `METHODOLOGY.md` section 4 promises that the output is byte identical for
 identical input and that there are no timestamps inside the metric tables.
-This test checks both against the archived raw window, which is the
+This test checks both against the archived raw windows, which are the
 committed evidence.
 
 The archive is the database: the metrics are recomputed from it alone,
 with no network access and no live raw directory, because that is what a
 reader who clones the repository has.
+
+A published snapshot is pinned to the windows it was computed from. The
+series keeps growing around it, so the check is against those windows and
+not against the whole archive, which would be a different measurement.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -25,6 +30,9 @@ from execution_index.snapshot import write_snapshot
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE = os.path.join(ROOT, "data", "archive")
 
+# The documents name the snapshot their numbers come from.
+SNIPPET = re.compile(r"The numbers in this document are from the \[(\d{4}-\d{2}-\d{2}) snapshot\]")
+
 
 def fee_map() -> dict[str, int]:
     return {
@@ -33,30 +41,59 @@ def fee_map() -> dict[str, int]:
     }
 
 
-def compute_from_the_archive() -> dict:
+def compute_from_the_archive(windows: list[str] | None = None) -> dict:
     """The published result, recomputed from the committed archive."""
-    swaps = metrics.load_raw(None, fee_map=fee_map(), archive_directory=ARCHIVE)
+    swaps = metrics.load_raw(
+        None, fee_map=fee_map(), archive_directory=ARCHIVE, windows=windows
+    )
     result = metrics.compute(swaps)
-    result["dataset"] = dataset.coverage(None, ARCHIVE)
+    result["dataset"] = dataset.coverage(None, ARCHIVE, windows)
     return result
+
+
+def published_snapshot() -> dict:
+    """The snapshot that the documents quote."""
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
+        readme = handle.read()
+    match = SNIPPET.search(readme)
+    if match is None:
+        raise AssertionError(
+            "the README does not name the snapshot its numbers come from"
+        )
+    path = os.path.join(ROOT, "snapshots", f"{match.group(1)}.json")
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 class TestReproducibilityContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.records = list(dataset.iter_records(None, ARCHIVE))
+        cls.published = published_snapshot()
 
     def test_the_archive_holds_the_published_window(self) -> None:
         if not self.records:
             self.fail("data/archive holds no raw window; the contract cannot be checked")
         self.assertGreater(len(self.records), 1000)
 
+    def test_the_published_snapshot_names_its_windows(self) -> None:
+        names = self.published.get("dataset", {}).get("window_names")
+        self.assertTrue(names, "the snapshot does not name the windows it covers")
+        for name in names:
+            self.assertTrue(
+                any(
+                    dataset.window_stem(path) == name
+                    for path in dataset.window_paths(None, ARCHIVE)
+                ),
+                f"the window {name} is not in the archive",
+            )
+
     def test_the_metrics_are_reproducible_from_the_archive(self) -> None:
-        result = compute_from_the_archive()
+        windows = self.published.get("dataset", {}).get("window_names")
+        result = compute_from_the_archive(windows)
         self.assertTrue(result["M1"]["swaps_above_floor"], "the archived window did not load")
 
-        with open(os.path.join(ROOT, "data", "derived", "summary.json"), encoding="utf-8") as handle:
-            published = json.load(handle)
+        published = dict(self.published)
 
         # The envelope carries a generation time; the metrics must not.
         published.pop("generated_at", None)
@@ -82,7 +119,8 @@ class TestReproducibilityContract(unittest.TestCase):
             )
 
     def test_the_snapshot_is_stable_across_runs(self) -> None:
-        result = compute_from_the_archive()
+        windows = self.published.get("dataset", {}).get("window_names")
+        result = compute_from_the_archive(windows)
 
         first = tempfile.mkdtemp(prefix="execution-index-check-")
         second = tempfile.mkdtemp(prefix="execution-index-check-")
@@ -99,7 +137,8 @@ class TestReproducibilityContract(unittest.TestCase):
             shutil.rmtree(second, ignore_errors=True)
 
     def test_the_published_snapshot_matches_the_recomputed_one(self) -> None:
-        result = compute_from_the_archive()
+        windows = self.published.get("dataset", {}).get("window_names")
+        result = compute_from_the_archive(windows)
 
         output = tempfile.mkdtemp(prefix="execution-index-check-")
         try:

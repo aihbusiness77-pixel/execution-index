@@ -67,19 +67,28 @@ def open_window(path: str):
 
 
 def window_paths(
-    raw_directory: str | None = None, archive_directory: str | None = None
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
 ) -> list[str]:
     """Every window in the dataset, oldest collection first.
 
     A window that exists both in the live directory and in the archive is
     one window, and the archived copy is the one that is read: the archive
     is the durable form.
+
+    The ``windows`` argument restricts the result to the named windows.
+    A snapshot is pinned to the windows it was computed from, so it can
+    be reproduced exactly while the series keeps growing around it.
     """
     chosen: dict[str, str] = {}
     for path in _paths(archive_directory, ARCHIVE_SUFFIXES):
         chosen[window_stem(path)] = path
     for path in _paths(raw_directory, (RAW_SUFFIX,)):
         chosen.setdefault(window_stem(path), path)
+    if windows is not None:
+        wanted = set(windows)
+        chosen = {stem: path for stem, path in chosen.items() if stem in wanted}
     return [chosen[stem] for stem in sorted(chosen)]
 
 
@@ -128,7 +137,9 @@ def record_key(record: dict[str, Any]) -> tuple[str, str, int]:
 
 
 def latest_records(
-    raw_directory: str | None = None, archive_directory: str | None = None
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
 ) -> Iterator[dict[str, Any]]:
     """Yield every swap once, taking the most recent collection of it.
 
@@ -139,7 +150,7 @@ def latest_records(
     de-duplication needs is therefore bounded by the size of a window
     rather than by the size of the series.
     """
-    paths = window_paths(raw_directory, archive_directory)
+    paths = window_paths(raw_directory, archive_directory, windows)
     ranges: list[tuple[int, int]] = []
     for path in paths:
         metadata = window_metadata(path)
@@ -173,7 +184,9 @@ def latest_records(
 
 
 def transaction_counts(
-    raw_directory: str | None = None, archive_directory: str | None = None
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
 ) -> dict[str, int]:
     """How many swap events each transaction produced.
 
@@ -183,14 +196,16 @@ def transaction_counts(
     memory bounded: the records themselves are never held in memory.
     """
     counts: dict[str, int] = {}
-    for record in latest_records(raw_directory, archive_directory):
+    for record in latest_records(raw_directory, archive_directory, windows):
         key = str(record["tx_hash"]).lower()
         counts[key] = counts.get(key, 0) + 1
     return counts
 
 
 def window_ranges(
-    raw_directory: str | None = None, archive_directory: str | None = None
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """The block range of every window, for gap detection.
 
@@ -201,7 +216,7 @@ def window_ranges(
     happened to exist.
     """
     ranges: list[dict[str, Any]] = []
-    for path in window_paths(raw_directory, archive_directory):
+    for path in window_paths(raw_directory, archive_directory, windows):
         metadata = window_metadata(path)
         if metadata is not None:
             ranges.append(
@@ -239,7 +254,9 @@ def window_ranges(
 
 
 def coverage(
-    raw_directory: str | None = None, archive_directory: str | None = None
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
 ) -> dict[str, Any]:
     """What the dataset covers, and where it has holes.
 
@@ -248,7 +265,7 @@ def coverage(
     period of the chain that was not measured, and the reader has to be
     able to see it.
     """
-    ranges = window_ranges(raw_directory, archive_directory)
+    ranges = window_ranges(raw_directory, archive_directory, windows)
     intervals = sorted(
         (int(entry["from_block"]), int(entry["to_block"]))
         for entry in ranges
@@ -288,4 +305,7 @@ def coverage(
         "gaps": gaps,
         "gap_blocks": sum(gap["blocks"] for gap in gaps),
         "ranges": ranges,
+        # The windows the snapshot was computed from. A snapshot is pinned
+        # to them, so it stays reproducible while the series grows.
+        "window_names": [window_stem(entry["window"]) for entry in ranges],
     }

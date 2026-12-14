@@ -137,6 +137,13 @@ chosen after seeing results. All five are always reported.
 
 ## 7. Results
 
+The numbers in this document are from the [2026-12-14 snapshot](snapshots/2026-12-14.md).
+It is the first published window of the series. The collection runs on a
+schedule and a dated snapshot is published every day, so newer snapshots
+are in [`snapshots/`](snapshots); each one carries a diff against the one
+before it, and the coverage section of each one says which blocks were
+measured and which were missed.
+
 Snapshot date 2026-12-14. Blocks 533063508 to 533083420 on Arbitrum One.
 Full snapshot: [`snapshots/2026-12-14.md`](snapshots/2026-12-14.md).
 Machine readable: [`snapshots/2026-12-14.json`](snapshots/2026-12-14.json).
@@ -438,6 +445,15 @@ day.
 The snapshot is the citable artifact. Each dated snapshot carries the
 metric tables, the block range, the coverage and the limitations, and each
 one carries a diff against the previous snapshot.
+
+A published snapshot is pinned to the windows it was computed from. The
+numbers in the README, the paper, the deck and the figures are the numbers
+of one pinned snapshot, and they do not move when the next window arrives.
+The daily snapshots accumulate in [`snapshots/`](snapshots), each one
+computed over the whole series, each one with a diff against the one
+before it. Publishing a new set of numbers is a deliberate act, and the
+test suite checks that the documents, the figures and the published
+derivation all agree with the snapshot they name.
 
 ## 11. Product: Check
 

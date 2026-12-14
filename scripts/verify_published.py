@@ -44,14 +44,23 @@ def main() -> int:
         for pool in load_universe(args.pools)
     }
 
-    swaps = metrics.load_raw(None, fee_map=fee_map, archive_directory=args.archive)
+    published = load_json(args.summary)
+
+    # The published derivation is pinned to the windows it was computed
+    # from. The archive keeps growing around it, so the check is against
+    # those windows and not against the whole archive, which would be a
+    # different measurement.
+    windows = published.get("dataset", {}).get("window_names") or None
+
+    swaps = metrics.load_raw(
+        None, fee_map=fee_map, archive_directory=args.archive, windows=windows
+    )
     if not swaps:
         print(f"the archive at {args.archive} holds no records", file=sys.stderr)
         return 1
     result = metrics.compute(swaps)
-    result["dataset"] = dataset.coverage(None, args.archive)
+    result["dataset"] = dataset.coverage(None, args.archive, windows)
 
-    published = load_json(args.summary)
     for key in ENVELOPE_KEYS:
         published.pop(key, None)
         result.pop(key, None)
@@ -68,6 +77,7 @@ def main() -> int:
         json.dumps(
             {
                 "records_in_the_archive": len(swaps),
+                "windows_checked": published.get("dataset", {}).get("window_names"),
                 "sections_compared": len(published),
                 "sections_that_differ": differences,
             },

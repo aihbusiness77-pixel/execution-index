@@ -1,11 +1,18 @@
 """Compute the metrics and write the snapshot.
 
 Usage:
-    python scripts/compute.py --raw data/raw --date 2026-12-14
+    python scripts/compute.py --raw data/raw --archive data/archive --date 2026-12-14
 
-Reads every raw record, computes M1 to M5, writes `data/derived/summary.json`,
-`data/derived/swaps.csv` and `snapshots/<date>.md` with a diff against the
+Reads every raw record, computes M1 to M5, and writes
+`snapshots/<date>.md` and `snapshots/<date>.json` with a diff against the
 previous snapshot.
+
+With `--publish` the published derivation is rewritten as well:
+`data/derived/summary.json` and `data/derived/swaps.csv`. Those are the
+artefacts the figures and the documents are built from, so they move only
+when a snapshot is deliberately published. The daily snapshot workflow
+runs without it, and the series keeps growing around a published
+derivation that stays exactly as it was.
 """
 
 from __future__ import annotations
@@ -30,6 +37,16 @@ def main() -> int:
     parser.add_argument("--snapshots", default="snapshots")
     parser.add_argument("--pools", default="data/pools.json")
     parser.add_argument("--date", default=None)
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help="rewrite the published derivation under data/derived as well",
+    )
+    parser.add_argument(
+        "--windows",
+        default=None,
+        help="a comma separated list of the windows to compute over",
+    )
     args = parser.parse_args()
 
     fee_map: dict[str, int] = {}
@@ -39,13 +56,24 @@ def main() -> int:
     except Exception:
         pass
 
-    swaps = metrics.load_raw(args.raw, fee_map=fee_map, archive_directory=args.archive)
+    windows = None
+    if args.windows:
+        windows = [name.strip() for name in args.windows.split(",") if name.strip()]
+
+    swaps = metrics.load_raw(
+        args.raw,
+        fee_map=fee_map,
+        archive_directory=args.archive,
+        windows=windows,
+    )
     if not swaps:
         print("no raw records found", file=sys.stderr)
         return 1
     result = metrics.compute(swaps)
-    result["dataset"] = dataset.coverage(args.raw, args.archive)
-    paths = write_snapshot(result, args.snapshots, args.derived, args.date)
+    result["dataset"] = dataset.coverage(args.raw, args.archive, windows)
+    paths = write_snapshot(
+        result, args.snapshots, args.derived, args.date, publish=args.publish
+    )
     print(json.dumps(paths, indent=2))
     print(json.dumps(result["M1"], indent=2))
     return 0

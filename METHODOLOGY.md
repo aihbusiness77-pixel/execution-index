@@ -215,6 +215,12 @@ not from a declared field.
 9. Every swap's fee tier is read on chain at the block of the swap itself.
    The archive state endpoint serves the history, so a window that was
    collected days ago is priced exactly rather than approximately.
+10. A published snapshot is pinned to the windows it was computed from. The
+    series keeps growing around it, so the check is against those windows
+    and not against the whole archive, which would be a different
+    measurement. The daily snapshot does not move the published derivation
+    under `data/derived`, the figures, or the numbers the documents quote.
+    Publishing a new set of numbers is a deliberate act.
 
 ## 5. Validation plan and results
 

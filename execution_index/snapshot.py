@@ -340,18 +340,29 @@ def write_snapshot(
     snapshots_directory: str,
     derived_directory: str,
     snapshot_date: str | None = None,
+    publish: bool = True,
 ) -> dict[str, str]:
+    """Write a dated snapshot.
+
+    The snapshot files are always written: they are the dated record of
+    the series. The derived artefacts under ``data/derived`` are the
+    published derivation that the figures and the documents are built
+    from, and they are only rewritten when the snapshot is published, so
+    that a daily snapshot does not silently move the numbers that the
+    README quotes.
+    """
     os.makedirs(snapshots_directory, exist_ok=True)
-    os.makedirs(derived_directory, exist_ok=True)
     snapshot_date = snapshot_date or date.today().isoformat()
 
     payload = {key: value for key, value in result.items() if key != "_rows"}
     payload["generated_at"] = datetime.now(timezone.utc).isoformat()
 
     derived_path = os.path.join(derived_directory, "summary.json")
-    with open(derived_path, "w", encoding="utf-8") as handle:
-        json.dump(payload, handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    if publish:
+        os.makedirs(derived_directory, exist_ok=True)
+        with open(derived_path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=2, sort_keys=True)
+            handle.write("\n")
 
     machine_path = os.path.join(snapshots_directory, f"{snapshot_date}.json")
     with open(machine_path, "w", encoding="utf-8") as handle:
@@ -360,7 +371,7 @@ def write_snapshot(
 
     rows_path = os.path.join(derived_directory, "swaps.csv")
     rows = result.get("_rows", [])
-    if rows:
+    if rows and publish:
         columns = list(rows[0].keys())
         with open(rows_path, "w", encoding="utf-8", newline="") as handle:
             handle.write(",".join(columns) + "\n")
@@ -376,10 +387,15 @@ def write_snapshot(
     with open(snapshot_path, "w", encoding="utf-8") as handle:
         handle.write(render(result, snapshot_date))
 
-    existing = sorted(path for path in glob.glob(os.path.join(snapshots_directory, "*.json")))
+    # The diff is against the snapshot that came before this one in time.
+    existing = sorted(
+        path
+        for path in glob.glob(os.path.join(snapshots_directory, "*.json"))
+        if os.path.basename(path) < f"{snapshot_date}.json"
+    )
     diff_path = ""
-    if len(existing) > 1:
-        previous_path = existing[-2]
+    if existing:
+        previous_path = existing[-1]
         with open(previous_path, "r", encoding="utf-8") as handle:
             previous_result = json.load(handle)
         diff_path = os.path.join(snapshots_directory, f"{snapshot_date}.diff.md")

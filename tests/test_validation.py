@@ -6,6 +6,10 @@ production package. This test runs it against the committed archive and
 against the published summary, so the cross check runs on every push
 rather than only when somebody remembers to run it.
 
+The cross check is pinned to the windows that the published snapshot
+covers. The archive keeps growing, and a check over a different set of
+windows would be a check of a different measurement.
+
 An external reimplementation is still wanted; `CONTRIBUTING.md` says how
 to contribute one.
 """
@@ -28,6 +32,29 @@ import independent_m1 as validation  # noqa: E402
 SUMMARY = os.path.join(ROOT, "data", "derived", "summary.json")
 
 
+def published_windows() -> list[str]:
+    """The windows the published snapshot covers."""
+    with open(SUMMARY, "r", encoding="utf-8") as handle:
+        summary = json.load(handle)
+    return summary.get("dataset", {}).get("window_names") or []
+
+
+def run_validation(output: str) -> dict:
+    """Run the independent implementation over the published windows."""
+    windows = published_windows()
+    argv = sys.argv
+    sys.argv = ["independent_m1.py", "--skip-chain", "--out", output]
+    if windows:
+        sys.argv.extend(["--windows", ",".join(windows)])
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            validation.main()
+    finally:
+        sys.argv = argv
+    with open(output, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 class TestIndependentReimplementation(unittest.TestCase):
     def test_the_local_keccak_is_keccak(self) -> None:
         # The validation module derives the event topic with its own
@@ -43,16 +70,7 @@ class TestIndependentReimplementation(unittest.TestCase):
 
     def test_the_independent_implementation_reproduces_the_published_numbers(self) -> None:
         with tempfile.TemporaryDirectory(prefix="execution-index-validation-") as directory:
-            output = os.path.join(directory, "independent_m1.json")
-            argv = sys.argv
-            sys.argv = ["independent_m1.py", "--skip-chain", "--out", output]
-            try:
-                with contextlib.redirect_stdout(io.StringIO()):
-                    validation.main()
-            finally:
-                sys.argv = argv
-            with open(output, "r", encoding="utf-8") as handle:
-                report = json.load(handle)
+            report = run_validation(os.path.join(directory, "independent_m1.json"))
 
         with open(SUMMARY, "r", encoding="utf-8") as handle:
             published = json.load(handle)
@@ -82,16 +100,7 @@ class TestIndependentReimplementation(unittest.TestCase):
         # independent implementation by more than half of the last
         # published digit.
         with tempfile.TemporaryDirectory(prefix="execution-index-validation-") as directory:
-            output = os.path.join(directory, "independent_m1.json")
-            argv = sys.argv
-            sys.argv = ["independent_m1.py", "--skip-chain", "--out", output]
-            try:
-                with contextlib.redirect_stdout(io.StringIO()):
-                    validation.main()
-            finally:
-                sys.argv = argv
-            with open(output, "r", encoding="utf-8") as handle:
-                report = json.load(handle)
+            report = run_validation(os.path.join(directory, "independent_m1.json"))
 
         self.assertLessEqual(
             report["row_diff"]["worst_difference_bps"],

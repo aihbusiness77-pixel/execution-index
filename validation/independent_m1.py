@@ -278,7 +278,7 @@ def check_keccak() -> None:
 # --- the archive, read independently -----------------------------------------
 
 
-def load_archive() -> list[dict]:
+def load_archive(windows: list[str] | None = None) -> list[dict]:
     records: list[dict] = []
     archive = os.path.join("data", "archive")
     if not os.path.isdir(archive):
@@ -291,6 +291,10 @@ def load_archive() -> list[dict]:
             opener = lzma.open
         else:
             continue
+        if windows is not None:
+            stem = name[: name.index(".ndjson")]
+            if stem not in windows:
+                continue
         with opener(path, "rt", encoding="utf-8") as handle:
             for line in handle:
                 if line.strip():
@@ -419,11 +423,20 @@ def main() -> int:
         action="store_true",
         help="skip the chain read and check the arithmetic only",
     )
+    parser.add_argument(
+        "--windows",
+        default=None,
+        help="a comma separated list of the windows to check; the default is "
+        "every window in the archive",
+    )
     args = parser.parse_args()
 
     check_keccak()
 
-    records = load_archive()
+    windows = None
+    if args.windows:
+        windows = [name.strip() for name in args.windows.split(",") if name.strip()]
+    records = load_archive(windows)
     if not records:
         raise SystemExit("the archive holds no records")
 

@@ -149,6 +149,13 @@ create a permanent hole. The repository is the database.
 
 ## 3.3 The window reported here
 
+The numbers in this document are from the [2026-12-14 snapshot](../snapshots/2026-12-14.md).
+It is the first published window of the series. The collection runs on a
+schedule and a dated snapshot is published every day, so newer snapshots
+are in [`snapshots/`](../snapshots); each one carries a diff against the
+one before it, and the coverage section of each one says which blocks were
+measured and which were missed.
+
 | Field | Value |
 |---|---|
 | Block range | 533063508 to 533083420 on Arbitrum One |

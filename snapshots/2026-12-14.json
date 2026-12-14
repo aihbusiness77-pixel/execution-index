@@ -570,6 +570,9 @@
       }
     ],
     "span_blocks": 19992,
+    "window_names": [
+      "swaps_20261214T001115Z"
+    ],
     "windows": 1
   },
   "fee_sensitivity": {
@@ -631,5 +634,5 @@
     },
     "pools_with_a_moving_fee": 5
   },
-  "generated_at": "2026-12-14T23:15:15.725325+00:00"
+  "generated_at": "2026-12-14T23:47:01.510825+00:00"
 }

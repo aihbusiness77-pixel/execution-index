@@ -132,6 +132,7 @@ def load_raw(
     fee_map: dict[str, int] | None = None,
     archive_directory: str | None = None,
     profiles: dict[str, Any] | None = None,
+    windows: list[str] | None = None,
 ) -> list[Swap]:
     """Load every raw record from the dataset, de-duplicated.
 
@@ -139,6 +140,10 @@ def load_raw(
     durable form and the repository is the database, so a fresh checkout
     that has the archive can rebuild every published number without
     asking the chain for anything.
+
+    The ``windows`` argument restricts the load to the named windows. A
+    published snapshot is pinned to the windows it was computed from, so
+    it stays reproducible while the series keeps growing around it.
 
     The trader's output bound is decoded here rather than being stored in
     the raw record. The raw record keeps the transaction calldata, and the
@@ -153,10 +158,10 @@ def load_raw(
     if profiles is None:
         profiles = load_profiles()
 
-    counts = dataset.transaction_counts(directory, archive_directory)
+    counts = dataset.transaction_counts(directory, archive_directory, windows)
 
     swaps: list[Swap] = []
-    for record in dataset.latest_records(directory, archive_directory):
+    for record in dataset.latest_records(directory, archive_directory, windows):
         pool_address = record["pool_address"]
         fee_ppm = int(record.get("fee_ppm", fee_map.get(pool_address, 0)))
 
