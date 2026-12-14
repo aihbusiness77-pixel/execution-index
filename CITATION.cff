@@ -33,5 +33,5 @@ references:
     url: "https://github.com/OWNER/execution-index/blob/main/snapshots/2026-12-14.md"
   - type: database
     title: "Raw swap dataset"
-    url: "https://github.com/OWNER/execution-index/tree/main/data/raw"
-    notes: "NDJSON, one file per collection window, append only. Rebuildable from a public Arbitrum endpoint."
+    url: "https://github.com/OWNER/execution-index/tree/main/data/archive"
+    notes: "NDJSON, one file per collection window, append only. Rebuildable from a public Arbitrum endpoint. The live windows are not committed; the durable compressed archive is under data/archive."

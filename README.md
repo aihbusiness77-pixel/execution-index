@@ -170,10 +170,10 @@ rounded to whole token units. The floor removes them from the headline
 numbers and the unfiltered distribution is published beside it.
 
 The median gross shortfall of 5.296 bps is almost exactly the 5 bps fee of
-the dominant pool tier. Once that fee is removed, the median excess is
-0.381 bps. The distribution is the finding, not the median: one swap in
-six costs more than one basis point beyond the published fee, and one in a
-hundred costs more than five.
+the dominant pool tier, which carries 66.85% of the swaps in the window.
+Once that fee is removed, the median excess is 0.381 bps. The distribution
+is the finding, not the median: one swap in six costs more than one basis
+point beyond the published fee, and one in a hundred costs more than five.
 
 ### M2: shortfall by notional size
 
@@ -217,9 +217,15 @@ Second, and this is the finding: **the trader's own bound is not
 recoverable for 98.9% of swaps on Arbitrum One.** The flow is dominated by
 private executors, limit order contracts and adapters whose interfaces are
 not published. Of the orders whose bound can be recovered, a quarter left it
-unset, and of those that set it, 93% received essentially exactly the floor
-they asked for. The traders who protect themselves do so by naming an exact
-price, not by accepting a tolerance.
+unset, meaning they accepted any outcome. Of those that did set it, 93%
+received essentially exactly the floor they asked for: the headroom above
+the trader's own minimum had a median of 0.001 basis points. Traders who
+protect themselves on Arbitrum One do not accept a tolerance. They name a
+minimum at almost exactly the price they expect, and they get it.
+
+No recovered order named an exact output amount, so the protection on this
+network sits on the output side, in the form of a minimum, rather than on
+the input side.
 
 ### M4: intra-block ordering effect
 
@@ -242,13 +248,22 @@ another swap in its own block.
 | Share attributed to an unregistered destination | 10.924% |
 | Distinct unregistered destinations | 51 |
 
-The largest registered destinations are Uniswap V3 SwapRouter02, the Uniswap
-Universal Router, the 1inch aggregation router, the CoW settlement contract,
-and a set of private executors that carry the majority of the flow and whose
-operators are not public. Those are listed in the registry with their
-labels, their code sizes and the evidence for each label. Addresses that
-could not be attributed to a public protocol are kept in the registry under
-an explicit label rather than dropped.
+The shape of the routing layer is the finding here, not the performance of
+any single venue. The flow is dominated by contracts whose operators are
+not public: an unidentified direct execution contract carries 1,578 swaps,
+an unidentified swap proxy 586, and an unidentified Uniswap V3 adapter 230.
+The named public routers carry very little of this window's flow: Uniswap
+V3 SwapRouter02 appears 9 times and the Universal Router 6.
+
+Every entry in the registry carries its contract code size read on chain
+and the evidence for its label: a verified contract source, a protocol
+deployment registry, or, where the operator is not public, the observed
+behaviour of the contract. Addresses that could not be attributed to a
+public protocol are kept in the registry under an explicit label rather
+than dropped, because their share of the flow is part of the result.
+Addresses that are not in the registry at all are reported as
+`unlabeled_router` with the address attached, and the largest of them are
+tabulated in the snapshot.
 
 ### Fee sensitivity
 
@@ -261,7 +276,7 @@ does not materially affect the headline numbers.
 ## 8. Reproduction
 
 ```bash
-git clone https://github.com/<owner>/execution-index.git
+git clone https://github.com/OWNER/execution-index.git
 cd execution-index
 python scripts/pipeline.py --blocks 20000
 ```
@@ -319,12 +334,15 @@ Design constraints that shaped it:
 
 Check is a single static page. It takes a token pair, a trade size and a
 slippage tolerance, and returns the expected execution shortfall in basis
-points, decomposed into the fee component, the price impact component and
-the expected headroom.
+points, decomposed into the fee component, a price impact component and the
+expected headroom.
 
-It has no backend, no account, no wallet connection and no custody. It
-reads the published size curve, which is the output of M2, and applies it to
-the trade being considered.
+It has no backend, no account, no wallet connection and no custody. Its
+model is stated on the page itself: the selected pool's fee tier, a
+constant-product size impact term, and the published excess percentile from
+M1 that the user selects. Every number it shows is checked against the
+published artifacts by the test suite, so the page cannot drift away from
+the measurement.
 
 It exists because M3 showed that a trader cannot rely on their own bound
 being visible anywhere. If the market's execution quality is not published,
@@ -337,12 +355,13 @@ Ninety seconds.
 > On Arbitrum, a trader sees a quoted price and a fee. Neither is a
 > measurement of what the trade will cost. Execution Index measures it.
 >
-> Here is the same pool, one day of swaps, 4,796 of them. The median swap
-> costs 5.3 basis points gross. That is almost exactly the fee, because the
-> dominant pool tier charges 5 basis points. Remove the fee the pool
-> publishes, and the median swap costs 0.38 basis points more than the
-> quoted price. But one swap in six costs more than a basis point, and one
-> in a hundred costs more than five.
+> Here is one collection window on Arbitrum One: 19,913 blocks, about
+> eighty-three minutes, 4,796 swaps. The median swap costs 5.3 basis points
+> gross. That is almost exactly the fee, because the dominant pool tier
+> charges 5 basis points. Remove the fee the pool publishes, and the median
+> swap costs 0.38 basis points more than the quoted price. But one swap in
+> six costs more than a basis point, and one in a hundred costs more than
+> five.
 >
 > Now the part that surprised us. We tried to read the slippage bound each
 > trader set. We could recover it for 1.1% of swaps. The rest of Arbitrum
@@ -370,7 +389,7 @@ Ninety seconds.
 | Continuous scheduled collection | Awaiting a repository to run it in |
 | Long series across regimes | Requires the collection to run |
 | Independent reimplementation of M1 | Open |
-| Paper with generated figures | Draft |
+| The paper | Written, at `paper/index.md`; the figures are still to be generated |
 | Testnet deployments | Planned |
 
 ## 13. Known limitations

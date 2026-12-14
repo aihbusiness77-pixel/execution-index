@@ -358,10 +358,13 @@ dust swaps whose fee is rounded to whole token units. The excluded swaps
 alone have an excess median of 0.700, a p90 of 2.845 and a p99 of 5.339.
 
 The median gross shortfall of 5.296 basis points is almost exactly the
-5 basis point fee of the dominant pool tier. Once that fee is removed, the
-median excess is 0.381 basis points. That coincidence is the reason both
-views are published: a single number would have hidden the entire
-decomposition.
+5 basis point fee of the dominant pool tier. That tier carries 66.85
+percent of the swaps in the window; the next largest, the 30 basis point
+tier, carries 8.27 percent, and fifteen distinct fee values appear across
+the window because five of the pools price dynamically. Once the fee is
+removed, the median excess is 0.381 basis points. That coincidence is the
+reason both views are published: a single number would have hidden the
+entire decomposition.
 
 The distribution, rather than the median, carries the finding. One swap in
 six costs more than one basis point beyond the published fee. One in a
@@ -428,9 +431,11 @@ the market, not of the method.
 Among the orders that can be read, a quarter left the bound unset, meaning
 they accepted any outcome. Of the orders that did set a bound, 93 percent
 received essentially exactly the floor they asked for, with a median
-headroom of 0.001 basis points. Traders who protect themselves do so by
-naming an exact price, not by accepting a tolerance, and the market's
-median trade accepts a tolerance close to zero in practice.
+headroom of 0.001 basis points. Traders who protect themselves do not
+accept a tolerance: they name a minimum at almost exactly the price they
+expect, and they receive it. No recovered order named an exact output
+amount, so on this network the protection sits on the output side, in the
+form of a minimum, rather than on the input side.
 
 The consequence for the reader is concrete. On Arbitrum One, a trader
 cannot verify from public data that their own protection was in force,
