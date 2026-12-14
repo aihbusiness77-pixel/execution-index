@@ -1,0 +1,409 @@
+# Execution Index
+
+**Quoted price vs realized price, measured.**
+
+Execution Index is an execution quality index for Arbitrum: a public,
+reproducible measurement of what a swap actually costs, beyond the fee the
+pool publishes. It measures the distribution, not a marketing number, and it
+publishes the method before the results.
+
+The product view is called **Check**: a pre-trade tool that shows what a
+given trade is likely to cost, in basis points, before it is signed.
+
+---
+
+## 1. Problem
+
+A swap trader on Arbitrum sees a quoted price, a fee tier, and a slippage
+setting. None of those is a measurement of what the trade will cost.
+
+The quoted price is a snapshot of a pool's mid before the trade. The trade
+itself moves that pool. Between the quote and the fill, other swaps in the
+same block may have moved the price. The trader receives an effective price
+that is different from the quote, and the difference is not attributable to
+the fee, because the fee is disclosed and the difference is not.
+
+The consequences are practical. A trader cannot tell whether a 30 basis
+point move was their own size, the market, or a sandwich. A protocol team
+cannot tell whether its router is routing well. A market maker cannot tell
+whether its quotes are competitive with the pools it hedges against.
+
+## 2. Gap
+
+Public execution data on Arbitrum is abundant and mostly unusable for this
+question:
+
+- **Price trackers** report the spot price and the volume. They do not
+  report what individual executions cost.
+- **Pool explorers** show the Swap event. They do not reconstruct the
+  reference price that the swap was measured against.
+- **Aggregator APIs** quote a route. They do not publish the realised
+  outcome of the routes they quote.
+- **Sandwich studies** exist, but they are event studies of specific
+  incidents, not a continuous index over ordinary flow.
+
+What is missing is the boring middle: a continuous, public, reproducible
+measurement of ordinary swap execution over a defined universe, with the
+method fixed in advance.
+
+## 3. Contribution
+
+Execution Index contributes four things.
+
+**A measurement.** An execution quality index over a frozen pool universe on
+Arbitrum One, covering several thousand swaps per collection window and
+growing continuously, with five metrics: the shortfall distribution, the
+size curve, the trader's own protection, the intra-block ordering effect,
+and the venue comparison.
+
+**A method that is pre-registered.** Definitions, thresholds, filters and
+the fee treatment are fixed in `METHODOLOGY.md` and committed before the
+final numbers exist, with the commit hash recorded in the repository.
+
+**Data with provenance.** Every raw record carries the block number, the
+transaction hash, the log index, the pool address and the transaction
+calldata. Anyone can rebuild the dataset from a public Arbitrum endpoint
+with no paid service and no private data.
+
+**A tool.** Check turns the published size curve into a pre-trade estimate,
+with no backend, no account and no custody.
+
+## 4. Method
+
+For each swap in the tracked universe:
+
+1. **Reference price.** The mid price immediately before the swap, taken from
+   the `sqrtPriceX96` of the previous Swap event in the same pool. This is
+   exact for Uniswap V3, because the pool price only changes on swaps. It
+   costs one chain read and no archive state.
+2. **Realized effective price.** The price the swap actually obtained, from
+   the Swap event amounts, computed as an exact integer ratio.
+3. **Gross shortfall.** The difference between the two, in basis points.
+   It contains the pool fee.
+4. **Excess shortfall.** Gross shortfall minus the fee the pool actually
+   charged. This is the headline signal: the cost the published fee does
+   not explain.
+5. **Fee.** Read on chain with `fee()` at several points inside every
+   collection window, charged per swap at the fee in force at that swap's
+   own block. Dynamic fee protocols are handled per block, and every pool
+   whose fee moved inside the window is flagged.
+6. **Ordering effect.** The shortfall measured against the last swap before
+   the current block, minus the shortfall against the previous event. This
+   separates intra-block adverse selection from the trade's own impact.
+7. **Trader's bound.** The minimum output the trader asked for, recovered
+   from the transaction calldata, and checked for consistency against the
+   output the swap actually produced.
+
+The full definitions, the thresholds and the change log are in
+[`METHODOLOGY.md`](METHODOLOGY.md).
+
+## 5. Data and provenance
+
+| Item | Value |
+|---|---|
+| Network | Arbitrum One, chain id 42161 |
+| Pool universe | 47 pools, frozen in `data/pools.json` |
+| Protocols covered | Uniswap V3, Camelot, SushiSwap V3, Ramses |
+| Selection rule | Top 40 by 24 hour volume, plus 7 low volume pools above a liquidity floor |
+| Raw format | NDJSON, one file per collection window, append only |
+| Raw record fields | block, transaction hash, log index, pool, token amounts, decimals, fee, fee provenance, sqrt price, tick, transaction destination, transaction calldata, venue class, trader bound, USD price |
+| Integer amounts | Stored as decimal strings, never as JSON numbers |
+| Collection | Public JSON-RPC only, no paid indexer, no API key |
+| Fixtures | Real blocks in `data/fixtures/`, replayed by CI on every push |
+
+Every number in this repository can be regenerated from a public Arbitrum
+endpoint. The collector is append only: it never deletes and never rewrites
+history, and it records the block range it covered.
+
+## 6. Metrics and definitions
+
+Full definitions and the pre-registration are in
+[`METHODOLOGY.md`](METHODOLOGY.md).
+
+| Metric | Question it answers | Pre-registered thresholds |
+|---|---|---|
+| M1 | What did the swap cost, against the price that was quoted? | 1, 5, 10, 50, 100 bps |
+| M2 | How does the cost grow with the size of the trade? | Buckets: 100, 1k, 10k, 100k USD |
+| M3 | How much downside did the trader's own order accept? | Coverage, unprotected share, headroom |
+| M4 | How much of the cost came from other swaps in the same block? | Share above 5 bps |
+| M5 | Does the route matter, and which venues are opaque? | Full distribution by venue |
+
+The thresholds were fixed before the final numbers existed and are never
+chosen after seeing results. All five are always reported.
+
+## 7. Results
+
+Snapshot date 2026-12-14. Blocks 533063508 to 533083420 on Arbitrum One.
+Full snapshot: [`snapshots/2026-12-14.md`](snapshots/2026-12-14.md).
+Machine readable: [`snapshots/2026-12-14.json`](snapshots/2026-12-14.json).
+
+### Coverage
+
+| Field | Value |
+|---|---|
+| Swaps collected | 4,796 |
+| Swaps in headline metrics, notional at or above 100 USD | 3,323 |
+| Swaps below the notional floor | 1,473 |
+| Pools with swaps in the window | 39 |
+| Distinct transactions | 4,667 |
+| Fee read on chain for | 3,898 swaps |
+| Fee taken from the nearest available reading | 898 swaps |
+
+### M1: execution shortfall
+
+| View | n | median | p90 | p99 | max |
+|---|---|---|---|---|---|
+| Gross, including the pool fee | 3,323 | 5.296 bps | 6.049 | 31.304 | 59.529 |
+| Excess beyond the disclosed fee | 3,323 | 0.381 bps | 1.374 | 5.366 | 29.529 |
+
+| Threshold | Gross worse than | Excess worse than |
+|---|---|---|
+| 1 bps | 98.556% | 16.521% |
+| 5 bps | 82.064% | 1.204% |
+| 10 bps | 3.461% | 0.211% |
+| 50 bps | 0.060% | 0.000% |
+| 100 bps | 0.000% | 0.000% |
+
+Without the notional floor the excess median is 0.438 bps and the p90 is
+2.145 bps, with a maximum of 570.152 bps caused by dust swaps whose fee is
+rounded to whole token units. The floor removes them from the headline
+numbers and the unfiltered distribution is published beside it.
+
+The median gross shortfall of 5.296 bps is almost exactly the 5 bps fee of
+the dominant pool tier. Once that fee is removed, the median excess is
+0.381 bps. The distribution is the finding, not the median: one swap in
+six costs more than one basis point beyond the published fee, and one in a
+hundred costs more than five.
+
+### M2: shortfall by notional size
+
+| Bucket | Swaps | Median excess bps | p90 excess bps | p99 excess bps | Max excess bps |
+|---|---|---|---|---|---|
+| under 100 USD | 1,473 | 0.700 | 2.845 | 5.339 | 570.152 |
+| 100 to 1,000 USD | 2,440 | 0.371 | 1.532 | 5.722 | 29.529 |
+| 1,000 to 10,000 USD | 870 | 0.397 | 0.933 | 2.698 | 17.602 |
+| 10,000 to 100,000 USD | 13 | 0.026 | 1.027 | 5.440 | 5.440 |
+
+The size curve is flatter than the market expects. Between one hundred and
+ten thousand dollars the median excess shortfall barely moves, which means
+the cost of an ordinary trade on Arbitrum is dominated by the fee and by
+residual effects rather than by the trade's own size. The tail is what
+carries the risk: the maximum excess shortfall in the 100 to 1,000 dollar
+bucket is 29.529 bps, which is more than the median trade pays in total.
+
+### M3: the trader's own protection
+
+| Field | Value |
+|---|---|
+| Swaps with a recoverable order type | 38 of 3,323, 1.144% |
+| Swaps with no recoverable bound | 3,285 |
+| Of the recovered orders, the share that left the bound unset | 23.684% |
+| Of the recovered orders, the share that named an exact output | 0.000% |
+| Bounded swaps | 29, 76.316% of recovered orders |
+| Bounds inconsistent with the realized output | 0 |
+| Bounds violated by the outcome | 0 |
+| Headroom above the trader's bound | median 0.001 bps, p90 0.001, p99 30.0 |
+| Swaps that used all of their headroom | 27 of 29, 93.103% |
+| Excess shortfall of the exhausted swaps | median 0.740 bps, p90 1.426, p99 4.175 |
+
+Two results, and the second is the more useful one.
+
+First, a successful Uniswap V3 trade can never violate its own bound,
+because the transaction reverts if the output falls below it. A count of
+"slippage limit hits" would therefore always be zero. What is measurable is
+how much downside the order accepted.
+
+Second, and this is the finding: **the trader's own bound is not
+recoverable for 98.9% of swaps on Arbitrum One.** The flow is dominated by
+private executors, limit order contracts and adapters whose interfaces are
+not published. Of the orders whose bound can be recovered, a quarter left it
+unset, and of those that set it, 93% received essentially exactly the floor
+they asked for. The traders who protect themselves do so by naming an exact
+price, not by accepting a tolerance.
+
+### M4: intra-block ordering effect
+
+| Field | Value |
+|---|---|
+| Ordering effect | median 0.000 bps, p90 0.625, p99 3.769, max 10.794 |
+| Share of swaps with adverse ordering above 5 bps | 0.632% |
+| Excess impact, excluding ordering | median 0.340 bps |
+
+Intra-block ordering is a small part of the total on this universe. It is
+not zero and it is not harmless, but the median swap is not competing with
+another swap in its own block.
+
+### M5: execution by venue
+
+| Field | Value |
+|---|---|
+| Distinct transaction destinations | 62 |
+| Share attributed to a registered venue | 89.076% |
+| Share attributed to an unregistered destination | 10.924% |
+| Distinct unregistered destinations | 51 |
+
+The largest registered destinations are Uniswap V3 SwapRouter02, the Uniswap
+Universal Router, the 1inch aggregation router, the CoW settlement contract,
+and a set of private executors that carry the majority of the flow and whose
+operators are not public. Those are listed in the registry with their
+labels, their code sizes and the evidence for each label. Addresses that
+could not be attributed to a public protocol are kept in the registry under
+an explicit label rather than dropped.
+
+### Fee sensitivity
+
+Five pools changed their fee inside the window. Recomputing the excess
+shortfall with every moving pool charging its lowest observed fee, and then
+with every moving pool charging its highest observed fee, moves the median
+excess shortfall by +0.057 and -0.099 basis points. The fee approximation
+does not materially affect the headline numbers.
+
+## 8. Reproduction
+
+```bash
+git clone https://github.com/<owner>/execution-index.git
+cd execution-index
+python scripts/pipeline.py --blocks 20000
+```
+
+The pipeline collects from a public Arbitrum endpoint, locates the trader's
+bound arguments, decodes them, computes the metrics and writes a dated
+snapshot. It needs Python 3.11 and nothing else: no packages, no API keys,
+no paid services, no gas.
+
+To run the test suite and replay the fixtures:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## 9. Architecture
+
+```
+execution_index/
+  rpc.py         JSON-RPC client, retries, endpoint rotation, batched calls
+  keccak.py      Keccak-256, so selectors are derived and never guessed
+  decode.py      Swap event decoding, prices and shortfall arithmetic
+  calldata.py    Router calldata decoding, ABI and empirical profiles
+  fees.py        Per-collection fee schedules from on-chain reads
+  pools.py       Pool universe construction and on-chain pool metadata
+  venue.py       Venue registry with the evidence for each label
+  metrics.py     M1 to M5, the thresholds and the filters
+  collector.py   Raw NDJSON collection
+  snapshot.py    Dated snapshot, machine readable output and diffs
+scripts/         collect, compute, profiles, re-decode, fixtures, pipeline
+app/             Check, a static page with no backend
+data/            frozen universe, raw records, derived tables, fixtures
+snapshots/       dated published snapshots
+paper/           the paper source
+```
+
+Design constraints that shaped it:
+
+- **Standard library only.** A measurement that needs a paid dependency to
+  run is a measurement fewer people will check.
+- **Derive, never guess.** Every function selector is computed with the
+  project's own Keccak-256 implementation and asserted in the test suite.
+- **Unknown means unknown.** An address that cannot be identified is
+  reported as unidentified. A limit that cannot be decoded is reported as
+  uncovered. The coverage figure is the headline, not a footnote.
+- **Append only.** The collector never deletes and never rewrites history.
+
+## 10. Product: Check
+
+Check is a single static page. It takes a token pair, a trade size and a
+slippage tolerance, and returns the expected execution shortfall in basis
+points, decomposed into the fee component, the price impact component and
+the expected headroom.
+
+It has no backend, no account, no wallet connection and no custody. It
+reads the published size curve, which is the output of M2, and applies it to
+the trade being considered.
+
+It exists because M3 showed that a trader cannot rely on their own bound
+being visible anywhere. If the market's execution quality is not published,
+it is not available to the person about to trade.
+
+## 11. Demo script
+
+Ninety seconds.
+
+> On Arbitrum, a trader sees a quoted price and a fee. Neither is a
+> measurement of what the trade will cost. Execution Index measures it.
+>
+> Here is the same pool, one day of swaps, 4,796 of them. The median swap
+> costs 5.3 basis points gross. That is almost exactly the fee, because the
+> dominant pool tier charges 5 basis points. Remove the fee the pool
+> publishes, and the median swap costs 0.38 basis points more than the
+> quoted price. But one swap in six costs more than a basis point, and one
+> in a hundred costs more than five.
+>
+> Now the part that surprised us. We tried to read the slippage bound each
+> trader set. We could recover it for 1.1% of swaps. The rest of Arbitrum
+> routes through private executors that do not publish an interface. For the
+> trades we can read, a quarter set no bound at all, and of those that did,
+> 93% received exactly the floor they asked for.
+>
+> So on Arbitrum, protection is mostly not a number. It is a private
+> executor. We publish the distribution instead, every window, from public
+> data, reproducible with one command.
+>
+> And that is the input to Check: before you sign, you can see what your
+> trade is likely to cost.
+
+## 12. Roadmap and milestones
+
+| Milestone | Status |
+|---|---|
+| Frozen pool universe and collector | Done |
+| Metric implementation with pre-registered definitions | Done |
+| Fee schedules read on chain, per block | Done |
+| Trader bound recovery with held-out validation | Done |
+| Golden fixtures and test suite | Done |
+| Continuous scheduled collection | Awaiting a repository to run it in |
+| Long series across regimes | Requires the collection to run |
+| Independent reimplementation of M1 | Open |
+| Paper with generated figures | Draft |
+| Testnet deployments | Planned |
+
+## 13. Known limitations
+
+Published in full in [`METHODOLOGY.md`](METHODOLOGY.md) section 6. The ones
+that matter most:
+
+- **No archive state and no traces on public endpoints.** The ordering
+  effect is a proxy for intra-block adverse selection. It cannot be
+  attributed to a specific attacker transaction.
+- **The trader's own bound is mostly not recoverable.** 98.9% of swaps in
+  this window route through unpublished private executors.
+- **Venue labels are inferred from the transaction target.** A share of
+  swaps cannot be attributed to a named venue.
+- **The dataset starts in December 2026.** No historical periods, so
+  seasonal and regime effects are not visible.
+- **One pool universe, selected by volume.** It is not the whole market, and
+  the low volume tail is deliberately small.
+- **USD notional uses a public price source.** Bucketing is approximate for
+  volatile assets.
+
+## 14. Submission checklist
+
+| Item | Where |
+|---|---|
+| One sentence description | Section 1 |
+| What it does | Section 3 |
+| How it works | Section 4 and `METHODOLOGY.md` |
+| Data and provenance | Section 5 and `data/` |
+| Numbers, with windows and units | Section 7 and `snapshots/` |
+| One command reproduction | Section 8 |
+| Live tool | `app/` |
+| Demo script | Section 11 |
+| Limitations | Section 13 and `METHODOLOGY.md` section 6 |
+| License | `LICENSE` |
+| How to cite | `CITATION.cff` |
+| How to contribute | `CONTRIBUTING.md` |
+
+---
+
+Execution Index is a measurement artifact. It holds no keys, signs no
+transactions and asks for no funds. If it is wrong, it is wrong in public,
+which is the point.

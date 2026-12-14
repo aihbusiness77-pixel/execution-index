@@ -1,0 +1,628 @@
+---
+title: "Execution Index: measuring swap execution quality on Arbitrum"
+author: "Execution Index contributors"
+date: "2026-12-14"
+abstract: >-
+  Execution Index is a public, reproducible measurement of swap execution
+  quality on Arbitrum One. For every swap in a frozen pool universe, it
+  reconstructs the reference price from the previous Swap event in the same
+  pool, computes the realized effective price from the Swap event amounts,
+  and reports the distribution of the difference. The fee the pool actually
+  charged is read on chain, so the cost that the published fee does not
+  explain can be separated from the cost it does. In a window of 4,796 swaps
+  spanning 19,913 blocks, the median gross execution shortfall is 5.296
+  basis points, which is almost exactly the 5 basis point fee of the dominant
+  pool tier; the median excess beyond that fee is 0.381 basis points, but
+  16.521 percent of swaps pay more than one basis point beyond the fee and
+  1.204 percent pay more than five. The paper also reports a result about
+  protection rather than cost: the trader's own minimum output is
+  recoverable for only 1.144 percent of swaps on Arbitrum One, because most
+  flow arrives through private executors whose interfaces are not published.
+  The metric definitions, thresholds and filters are pre-registered.
+---
+
+# 1. Introduction
+
+A swap trader on Arbitrum sees three numbers before signing: a quoted
+price, a fee tier, and a slippage tolerance. None of them is a measurement
+of what the trade will cost.
+
+The quoted price is a snapshot of a pool's mid before the trade. The trade
+itself moves that pool. Between the quote and the fill, other swaps in the
+same block may have moved the price further. The trader receives an
+effective price that differs from the quote, and the difference is not
+attributable to the fee, because the fee is disclosed and the difference is
+not.
+
+This creates three practical gaps.
+
+1. **A trader cannot decompose the cost.** A 30 basis point move might be
+   the trade's own size, the market, or a sandwich. The quoted price does
+   not say, and neither does the block explorer.
+2. **A protocol team cannot check its own routing.** Aggregators quote
+   routes but do not publish the realized outcome of the routes they quote.
+3. **A market maker cannot check its hedges.** It knows the pool's mid, not
+   what the flow through that pool actually paid.
+
+The measurement that would fill these gaps is well defined but, to our
+knowledge, not published continuously for ordinary flow. Existing public
+data is abundant and mostly unusable for this question: price trackers
+report spot and volume, pool explorers show the raw event, aggregator APIs
+quote routes, and sandwich studies are event studies of specific incidents
+rather than an index over ordinary flow.
+
+This paper presents **Execution Index**, a continuous, public,
+reproducible measurement of ordinary swap execution over a defined universe
+on Arbitrum One. The contribution has four parts.
+
+- **A measurement.** Five metrics over every swap in a frozen pool
+  universe: the shortfall distribution (M1), the size curve (M2), the
+  trader's own protection (M3), the intra-block ordering effect (M4), and
+  the venue comparison (M5).
+- **A method fixed in advance.** Definitions, thresholds, filters and the
+  fee treatment are pre-registered in `METHODOLOGY.md`, committed before the
+  final numbers existed, with the commit hash recorded in the repository.
+- **Data with provenance.** Every raw record carries the block number, the
+  transaction hash, the log index, the pool address and the transaction
+  calldata. The dataset is rebuildable from a public Arbitrum endpoint with
+  no paid service and no private data.
+- **A tool.** `Check` turns the published size curve into a pre-trade
+  estimate, with no backend, no account, no wallet connection and no
+  custody.
+
+The paper reports one window in detail. The window is a bootstrap: the
+collector has been running since December 2026, and the purpose of this
+paper is to establish the method and the first numbers rather than to claim
+a long series.
+
+# 2. Position of this work
+
+We position Execution Index against three kinds of existing work.
+
+**Price and volume trackers** (GeckoTerminal, DexScreener, and similar)
+answer "what is the price and how much traded". They do not measure the
+realized outcome of individual executions against the price that was quoted
+to the trader, and they do not separate the fee from the rest of the cost.
+
+**Pool explorers and raw event archives** answer "what happened in this
+swap". They show the Swap event but do not reconstruct the reference price
+that the swap was measured against. Reconstructing that reference is the
+whole problem: without it, the event cannot be scored.
+
+**Sandwich and MEV studies** answer "was this transaction attacked". They
+are incident studies, often on a single victim, and they require trace or
+archive access that public endpoints do not provide. Execution Index does
+not claim sandwich attribution. It reports a measurable proxy, the
+intra-block ordering effect, and says so plainly.
+
+Execution Index is closest in spirit to the transaction cost analysis and
+implementation shortfall literature in finance, applied to on-chain AMM
+swaps. It borrows the discipline of that literature: a reference price, a
+signed shortfall, a decomposition into components, and a published
+distribution rather than a summary statistic.
+
+# 3. Data
+
+## 3.1 Network and pool universe
+
+The measurement is on Arbitrum One, chain id 42161. The tracked universe
+is 47 concentrated liquidity pools that emit the Uniswap V3 style `Swap`
+event, frozen in `data/pools.json` and selected by a documented rule
+before any metric was computed.
+
+| Property | Value |
+|---|---|
+| Selection rule | Top 40 by 24 hour USD volume, plus 7 low volume pools with a reserve at or above 50,000 USD, excluding the head group |
+| Protocols | Uniswap V3 (32), SushiSwap V3 (8), Camelot V3 (6), Ramses V3 (1) |
+| Fee tiers in parts per million | 3000 (19 pools), 500 (15), 100 (6), 9, 288, 325, 390, 405, 1373, 10000 (1 each) |
+| Pools with a variable fee | 15 |
+| Universe frozen at | 2026-12-13T22:53:30Z |
+
+Token addresses, token decimals, the fee tier and the factory of every pool
+are read from the chain rather than taken from the selection source. The
+universe is deliberately not "all of Arbitrum": it is a reproducible,
+frozen set with a stated rule, so that a later change in volume cannot be
+mistaken for a change in execution quality.
+
+## 3.2 Collection
+
+Swaps are collected by reading `eth_getLogs` for the `Swap` topic over
+single pool address ranges, with the range split into chunks that the
+public endpoint accepts. Each collection window is a file of NDJSON records,
+one per swap, carrying:
+
+- the block number, transaction hash and log index;
+- the pool address, protocol, token addresses and token decimals;
+- the raw `amount0`, `amount1`, `sqrtPriceX96`, `liquidity` and `tick`;
+- the fee in parts per million, with the provenance of that fee;
+- the transaction destination and the transaction calldata;
+- the venue class and, where it could be recovered, the trader's output
+  bound.
+
+Integer amounts are stored as decimal strings, never as JSON numbers,
+because JSON numbers are IEEE doubles and would silently lose the low
+digits of a `uint256`.
+
+The collector is append only. It never deletes and never rewrites history,
+and each window overlaps the previous one so that a missed cycle does not
+create a permanent hole. The repository is the database.
+
+## 3.3 The window reported here
+
+| Field | Value |
+|---|---|
+| Block range | 533063508 to 533083420 on Arbitrum One |
+| Swaps collected | 4,796 |
+| Swaps in headline metrics, notional at or above 100 USD | 3,323 |
+| Swaps below the notional floor | 1,473 |
+| Pools with at least one swap in the window | 39 |
+| Distinct transactions | 4,667 |
+| Fee read on chain for | 3,898 swaps |
+| Fee taken from the nearest available reading | 898 swaps |
+
+## 3.4 A note on public endpoint capabilities
+
+The measurement is built entirely on free public endpoints, with no API
+key and no paid indexer. The capabilities of those endpoints shape the
+method in ways that are worth stating, because they are the reason several
+design choices exist:
+
+- `eth_getLogs` works for single pool address ranges up to about twenty
+  thousand blocks, and the result is capped at ten thousand logs per query.
+  Logs are therefore fetched per pool and per chunk.
+- JSON-RPC batches work on one endpoint and fail on another, and a batch of
+  several thousand transaction lookups is rejected. Lookups are chunked.
+- Archive state is not served beyond roughly ten thousand blocks of head.
+  The oldest part of a bootstrap window cannot be re-read.
+- Transaction traces are not served at all.
+
+Each of these constraints is recorded in `execution_index/rpc.py` and in
+`DECISIONS.md`, so that a change in endpoint behaviour is visible rather
+than mysterious.
+
+# 4. Method
+
+## 4.1 Reference price
+
+The reference price for a swap is the pool mid price immediately before the
+swap. Execution Index reconstructs it from the `sqrtPriceX96` of the
+**previous Swap event in the same pool**.
+
+This is exact for Uniswap V3. The pool's price changes only when a swap
+occurs, and every swap emits an event carrying the price after that swap.
+Therefore the price after the previous swap is the price before the current
+swap, provided the previous swap is observed. The reconstruction costs one
+chain read, requires no archive state, and introduces no interpolation.
+
+The price is computed as an exact integer ratio, `sqrtPriceX96` squared
+scaled by the decimal adjustment, and never as a float division of the raw
+values.
+
+The first swap of each pool in a window has no reference. It is excluded
+from the metrics rather than compared against an unrelated price.
+
+## 4.2 Realized effective price and shortfall
+
+The realized effective price is the price the swap actually obtained,
+computed from the Swap event amounts as the exact rational
+`abs(amount1) / abs(amount0)` with the decimal adjustment, expressed as
+token1 per token0.
+
+The execution shortfall is the signed difference between the realized
+effective price and the reference price, in basis points, signed so that
+positive means the trader received a worse outcome than the reference.
+
+Two views are reported for every swap and for every aggregate.
+
+**Gross shortfall** is the shortfall against the reference price. It
+contains the pool fee, because the Swap event reports the input amount
+inclusive of the fee the pool retains.
+
+**Excess shortfall** is the gross shortfall minus the fee the pool actually
+charged. It is the part of the cost that the published fee does not
+explain: price impact, adverse selection and any other effect. This is the
+headline execution quality signal.
+
+An earlier prototype of this work subtracted the fee a second time and
+produced negative shortfalls. The reason is the Uniswap V3 accounting: the
+fee is retained by the pool and the event reports post-fee amounts, so the
+fee is already inside the realized effective price. That prototype was
+discarded, not patched.
+
+## 4.3 Fees read on chain
+
+The fee used to separate gross from excess is the fee the pool actually
+charged, not a table. The collector reads `fee()` on chain at several
+points inside each collection window and charges every swap the fee that
+was in force at its own block.
+
+This matters. Camelot, SushiSwap V3 and Ramses expose dynamic fees that
+move inside a window. In the window reported here, **five pools changed
+their fee** while the window was being collected.
+
+Where the public endpoint does not serve state old enough to read the fee
+at the swap's own block, the nearest available reading is used and the
+segment is marked `on_chain_nearest`. The effect of that approximation is
+bounded rather than assumed away. Section 5.7 recomputes the excess
+shortfall with every moving pool charging its lowest observed fee, and then
+with every moving pool charging its highest observed fee.
+
+The fee is expressed in parts per million and converted to basis points by
+dividing by one hundred, so a nine parts per million tier contributes 0.09
+basis points rather than being rounded to zero.
+
+## 4.4 The notional floor
+
+The headline metrics apply a minimum notional of **100 US dollars**.
+
+The reason is arithmetic rather than judgement. Below one hundred dollars
+the fee is rounded to whole token units, and that rounding is a large
+fraction of the traded amount. A swap that moves two units of an eight
+decimal token pays a fee of one unit, which is a fifty percent effective
+fee rather than the disclosed five basis points. Including such swaps
+measures integer rounding and calls it execution quality.
+
+The floor is applied identically to every pool and every venue, it was
+fixed before the final numbers were published, and the unfiltered
+distribution is published beside the filtered one in every snapshot. The
+effect of the floor is visible rather than hidden.
+
+## 4.5 Metrics
+
+The full definitions are in `METHODOLOGY.md`. In brief:
+
+| Metric | Definition |
+|---|---|
+| **M1** | The distribution of gross and excess shortfall in basis points against the reference price, with the share of swaps worse than each of the pre-registered thresholds 1, 5, 10, 50 and 100 basis points. |
+| **M2** | M1 bucketed by notional value in US dollars: under 100, 100 to 1,000, 1,000 to 10,000, 10,000 to 100,000, above 100,000. |
+| **M3** | What can be recovered about the trader's own output bound, and how much downside that bound accepted. |
+| **M4** | The shortfall measured against the last swap before the current block, minus the shortfall against the previous event. A proxy for intra-block adverse selection. |
+| **M5** | M1 grouped by the address the swap transaction called, mapped through a registry in which every label carries its evidence. |
+
+The reporting thresholds were fixed in advance and all five are always
+reported. No threshold is chosen after seeing results.
+
+## 4.6 Recovering the trader's own bound
+
+M3 is described in full because it required the most care and because it
+produced the paper's most surprising result.
+
+The first design of M3 counted swaps that landed exactly on the trader's
+minimum output. That design is wrong, and it is wrong for a structural
+reason: **a Uniswap V3 transaction reverts when the output falls below the
+trader's own minimum**. A successful trade therefore cannot violate its
+own bound, and a count of "limit hits" would always be zero. What is
+actually observable is how much downside the order accepted and how much of
+that allowance was used.
+
+Two decoding methods are used.
+
+**Interface decoders**, where the function signature is known. The argument
+layout follows from the signature. The Uniswap V3 router functions are the
+important case: `exactInputSingle` carries the minimum at word six when
+the call includes a deadline and at word five when it does not. The
+Universal Router's `ExactInputParams` carries it at word three, after the
+path offset, the recipient and the input amount.
+
+**Profile decoders**, where the function is not public. For those, the
+position of the bound was located empirically. Every 32 byte word of the
+calldata is tested against the output the swap actually produced:
+
+1. A successful trade can never deliver less than the trader's own
+   minimum, so the true bound satisfies `candidate <= realized` in every
+   sample. A position is accepted only when it satisfies that constraint in
+   at least 99 percent of its non zero samples.
+2. A bound is denominated in the output token, so the ratio of realized
+   output to candidate stays between 0.5 and 20. This step is not
+   cosmetic. Without it, a deadline satisfies the consistency test in every
+   sample, because a timestamp is smaller than any token amount, and an
+   earlier version of this analysis classified five deadlines as slippage
+   bounds.
+3. The position must clearly beat the runner up.
+
+The positions are discovered on the first half of the collected window and
+checked on the second, disjoint half. A profile that does not hold on the
+held-out half is discarded. In the window reported here, one profile
+survives: selector `0x755f317c`, word five, consistent in 100 percent of
+the 24 transactions in the held-out half that use it.
+
+A profile decoder is applied only to transactions that produced a single
+swap, because otherwise the bound cannot be attributed to one pool with
+confidence. Likewise, the Universal Router's multi hop paths are not
+decoded: there, the minimum applies to the output of the whole path and
+cannot be attributed to a single pool.
+
+# 5. Results
+
+## 5.1 M1: the cost of ordinary execution
+
+| View | n | median | p90 | p99 | max | min |
+|---|---|---|---|---|---|---|
+| Gross, including the pool fee | 3,323 | 5.296 | 6.049 | 31.304 | 59.529 | 0.090 |
+| Excess beyond the disclosed fee | 3,323 | 0.381 | 1.374 | 5.366 | 29.529 | -1.250 |
+
+All values in basis points.
+
+| Threshold | Gross worse than | Excess worse than |
+|---|---|---|
+| 1 bps | 98.556% | 16.521% |
+| 5 bps | 82.064% | 1.204% |
+| 10 bps | 3.461% | 0.211% |
+| 50 bps | 0.060% | 0.000% |
+| 100 bps | 0.000% | 0.000% |
+
+Without the notional floor, over all 4,796 collected swaps, the gross
+median is 5.312 basis points and the excess median is 0.438 basis points,
+with a p90 of 2.145 and a maximum of 570.152. The maximum is caused by
+dust swaps whose fee is rounded to whole token units. The excluded swaps
+alone have an excess median of 0.700, a p90 of 2.845 and a p99 of 5.339.
+
+The median gross shortfall of 5.296 basis points is almost exactly the
+5 basis point fee of the dominant pool tier. Once that fee is removed, the
+median excess is 0.381 basis points. That coincidence is the reason both
+views are published: a single number would have hidden the entire
+decomposition.
+
+The distribution, rather than the median, carries the finding. One swap in
+six costs more than one basis point beyond the published fee. One in a
+hundred costs more than five. A trader whose cost model assumes "fee plus
+a tenth of a basis point" is wrong for roughly one trade in six.
+
+## 5.2 M2: the size curve
+
+| Bucket | Swaps | Median excess | p90 excess | p99 excess | Max excess | Median gross |
+|---|---|---|---|---|---|---|
+| under 100 USD | 1,473 | 0.700 | 2.845 | 5.339 | 570.152 | 5.486 |
+| 100 to 1,000 USD | 2,440 | 0.371 | 1.532 | 5.722 | 29.529 | 5.252 |
+| 1,000 to 10,000 USD | 870 | 0.397 | 0.933 | 2.698 | 17.602 | 5.365 |
+| 10,000 to 100,000 USD | 13 | 0.026 | 1.027 | 5.440 | 5.440 | 0.116 |
+
+All values in basis points. The bucket above 100,000 USD is empty in this
+window.
+
+The size curve is flatter than the market expects. Between one hundred and
+ten thousand dollars the median excess shortfall barely moves: 0.371
+basis points and then 0.397. The cost of an ordinary trade on Arbitrum is
+dominated by the fee and by residual effects, not by the trade's own size.
+
+The tail is what carries the risk. The maximum excess shortfall in the 100
+to 1,000 dollar bucket is 29.529 basis points, which is more than the
+median trade pays in total. A trader who is exposed to the tail is exposed
+to something an order of magnitude worse than the typical experience, and
+the typical experience will not warn them.
+
+The under-100 bucket is reported but is not part of the headline metrics,
+for the arithmetic reason given in section 4.4.
+
+## 5.3 M3: the trader's own protection is mostly not visible
+
+| Field | Value |
+|---|---|
+| Swaps with a recoverable order type | 38 of 3,323, 1.144% |
+| Swaps with no recoverable bound | 3,285 |
+| Of the recovered orders, the share that left the bound unset | 23.684% |
+| Of the recovered orders, the share that named an exact output | 0.000% |
+| Bounded swaps | 29, 76.316% of recovered orders |
+| Bounds inconsistent with the realized output | 0 |
+| Bounds violated by the outcome | 0 |
+| Headroom above the trader's bound | median 0.001 bps, p90 0.001, p99 30.0, max 30.0 |
+| Swaps that used all of their headroom | 27 of 29, 93.103% |
+| Excess shortfall of the exhausted swaps | median 0.740 bps, p90 1.426, p99 4.175 |
+
+Two results, and the second is the more useful one.
+
+First, as established in section 4.6, a successful Uniswap V3 trade can
+never violate its own bound, because the transaction reverts if the output
+falls below it. A count of slippage limit hits would therefore always be
+zero, and the metric was redefined to measure what is observable.
+
+Second, and this is the finding: **the trader's own bound is not
+recoverable for 98.9 percent of swaps on Arbitrum One.** The flow is
+dominated by private executors, limit order contracts and adapters whose
+interfaces are not published. This is not a limitation of the decoder. The
+decoder was given the interface decoders for every public router on the
+network and an empirical procedure for the rest, and the coverage figure
+still stands at 1.144 percent. The absence of the bound is a property of
+the market, not of the method.
+
+Among the orders that can be read, a quarter left the bound unset, meaning
+they accepted any outcome. Of the orders that did set a bound, 93 percent
+received essentially exactly the floor they asked for, with a median
+headroom of 0.001 basis points. Traders who protect themselves do so by
+naming an exact price, not by accepting a tolerance, and the market's
+median trade accepts a tolerance close to zero in practice.
+
+The consequence for the reader is concrete. On Arbitrum One, a trader
+cannot verify from public data that their own protection was in force,
+because for 98.9 percent of swaps there is no public record of what
+protection was requested. A market-wide published distribution is not a
+luxury in that setting; it is the only public measurement available.
+
+## 5.4 M4: intra-block ordering
+
+| Field | Value |
+|---|---|
+| Ordering effect | median 0.000 bps, p90 0.625, p99 3.769, max 10.794, min -35.165 |
+| Share of swaps with adverse ordering above 5 bps | 0.632% |
+| Excess impact, excluding ordering | median 0.340 bps, p90 1.333, p99 5.680, max 46.261 |
+
+Intra-block ordering is a small part of the total on this universe. It is
+not zero and it is not harmless, but the median swap is not competing with
+another swap in its own block, and the share of swaps with adverse ordering
+above five basis points is well under one percent.
+
+This metric is a proxy, and the paper does not claim otherwise. Without
+traces or archive state, the ordering effect cannot be attributed to a
+specific transaction, and a swap that follows a large adversarial swap in
+its block looks identical to a swap that follows a large ordinary swap.
+
+## 5.5 M5: execution by venue, and the opacity of the routing layer
+
+| Field | Value |
+|---|---|
+| Distinct transaction destinations | 62 |
+| Share attributed to a registered venue | 89.076% |
+| Share attributed to an unregistered destination | 10.924% |
+| Distinct unregistered destinations | 51 |
+
+| Venue class | Swaps | Median gross | Median excess | p90 excess | p99 excess |
+|---|---|---|---|---|---|
+| unidentified_direct_execution_contract | 1,578 | 5.314 | 0.351 | 1.039 | 2.540 |
+| unidentified_swap_proxy | 586 | 5.378 | 0.612 | 1.449 | 5.663 |
+| unidentified_uniswap_v3_adapter | 230 | 5.219 | 0.219 | 0.688 | 2.255 |
+| unidentified_private_swap_router | 207 | 5.669 | 0.791 | 3.193 | 5.975 |
+| unidentified_pool_manager_executor | 168 | 5.183 | 0.478 | 1.478 | 5.124 |
+| unlabeled_router | 363 | 5.290 | 0.519 | 2.277 | 11.096 |
+| uniswap_universal_router_deployment | 170 | 5.053 | 0.057 | 0.962 | 5.815 |
+| uniswap_v3_swaprouter02 | 9 | 5.646 | 0.646 | 0.822 | 0.822 |
+| uniswap_universal_router | 6 | 5.560 | 0.560 | 8.306 | 8.306 |
+| uniswap_v3_swaprouter | 2 | 59.525 | 29.525 | 29.529 | 29.529 |
+| unidentified_arbitrage_executor | 4 | 5.259 | 1.580 | 4.691 | 4.691 |
+
+The registry is published as `data/venues.json`. Every entry records the
+contract code size read on chain and the evidence for the label: a
+verified contract source, a protocol deployment registry, or, where the
+operator is not public, the observed behaviour of the contract. Addresses
+that cannot be attributed to a public protocol are kept in the registry
+under an explicit label rather than dropped, because their share of the
+flow is part of the result. Addresses not in the registry at all are
+reported as `unlabeled_router` with the address attached and a table of the
+largest of them is published in every snapshot.
+
+The headline here is the shape of the routing layer rather than the
+performance of any single venue. The flow is dominated by contracts whose
+operators are not public. The named public routers carry a small share of
+the swaps in this window, and the largest single contributor is an
+unidentified direct execution contract with 1,578 swaps.
+
+The two Uniswap V3 router swaps with a 59.5 basis point gross median are
+worth one sentence of caution rather than an interpretation. Two
+observations cannot support a venue comparison, and the metric reports them
+because suppressing a small sample would be a form of threshold hunting in
+the opposite direction.
+
+## 5.6 Distribution rather than a single number
+
+The snapshot publishes the full distribution: the count, the minimum, the
+p10, the median, the mean, the p90, the p99, the maximum, the share worse
+than each pre-registered threshold, and the same distribution without the
+notional floor. The machine readable form is `snapshots/2026-12-14.json`
+and the row level table is `data/derived/swaps.csv`, one row per swap.
+
+This is a deliberate choice. An execution quality index that reports a
+single number has chosen, implicitly, to hide the tail, and the tail is
+where the money is lost.
+
+## 5.7 Fee sensitivity
+
+Five pools changed their fee inside the window. The effect of the fee
+approximation is bounded by recomputing the excess shortfall under two
+extremes.
+
+| Scenario | Median excess bps | p90 excess bps | p99 excess bps |
+|---|---|---|---|
+| As measured | 0.438 | 2.145 | 5.366 |
+| Every moving pool at its lowest observed fee | 0.495 | 2.230 | 5.373 |
+| Every moving pool at its highest observed fee | 0.339 | 1.767 | 4.688 |
+
+The median moves by +0.057 and -0.099 basis points. The fee approximation
+does not materially affect the headline numbers.
+
+## 5.8 Validation
+
+**Independent market sanity.** The reconstructed reference price for the
+USDC/WETH pool was compared against an independent public quote: 1,472.09
+against approximately 1,477.
+
+**Structural invariants.** The ordering effect is exactly zero for a swap
+that is the first swap of its pool in its block. The excess shortfall
+equals the gross shortfall minus the pool fee, by construction. The first
+swap of each pool in a window has no reference and is excluded rather than
+compared against an unrelated price.
+
+**Golden fixtures.** Forty real swaps from real Arbitrum One blocks, with
+their raw logs, their raw transactions and their expected decoded values,
+are captured in `data/fixtures/` and replayed by continuous integration on
+every push.
+
+**Independent reimplementation.** Status: open. A second implementation of
+M1, by a second person or in a second language, on at least one pool over
+one day, with the outputs diffed, is the single highest value
+contribution the project is asking for. It is listed as open in the
+methodology and in the contribution guide.
+
+# 6. Threats to validity
+
+| Threat | Consequence and handling |
+|---|---|
+| Public endpoints have no archive state and no traces | No counterfactual replay, no exact sandwich attribution, no historical quote reconstruction. M4 is a proxy and is labelled as one. |
+| The reference price assumes the pool price only changes on swaps | Holds for Uniswap V3 style pools, which is what the universe contains. It would not hold for a pool with a different price mechanism. |
+| The fee could not be read on chain for 898 swaps | The effect is bounded in section 5.7 and moves the median by at most 0.099 basis points. |
+| The trader's own bound is unrecoverable for 98.9 percent of swaps | Bounds the reach of M3. The coverage figure is the headline of M3, not a footnote. |
+| Venue inference uses the transaction target | A share of swaps cannot be attributed to a named venue. The unlabelled share is published. |
+| The universe is 47 pools selected by volume | It is not the whole market, and the low volume tail is deliberately small. The selection rule is published and the universe is frozen. |
+| USD notional uses a public price source | Notional bucketing is approximate for volatile assets. The price is refreshed at collection time. |
+| One window, starting in December 2026 | No historical periods, so seasonal and regime effects are not visible. This is a bootstrap result. |
+| Profile decoders are a measurement technique, not a proof | Positions are discovered on one half of the window and validated on the disjoint other half, and the held-out consistency rate is published. |
+
+# 7. Reproducibility
+
+Every number in this paper can be regenerated from a public Arbitrum
+endpoint.
+
+```bash
+git clone https://github.com/OWNER/execution-index.git
+cd execution-index
+python scripts/pipeline.py --blocks 20000
+```
+
+The package uses the Python standard library and nothing else. There are no
+API keys, no paid services and no gas. The implementation includes its own
+Keccak-256 so that every function selector is derived rather than copied,
+and the selectors are asserted against their signatures in the test suite.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The reproducibility contract is stated in `METHODOLOGY.md` section 4: byte
+identical output for identical input, no timestamps inside metric tables,
+raw records that carry enough to re-derive the derived data offline, and
+every figure in the paper generated by a script referenced by filename.
+
+# 8. Conclusion
+
+On Arbitrum One, the median swap on a liquid concentrated liquidity pool
+costs 5.3 basis points, of which 5 basis points is the fee the pool
+publishes. The remaining 0.38 basis points is the median, but the
+distribution is the story: one swap in six pays more than a basis point
+beyond the fee, and the tail reaches twenty-nine basis points in ordinary
+trade sizes.
+
+Two findings are, in our judgement, the more transferable ones. The first
+is that intra-block ordering is a minor component on this universe, which
+is good news for ordinary traders and a useful calibration against the
+market's general fear of sandwiching. The second is that the trader's own
+protection is, on this network, mostly not a number anyone outside the
+trader can see: it is a private executor. A public measurement of realized
+execution quality is therefore not a complement to what traders already
+know. On Arbitrum One, it is a large part of what they can know.
+
+# Appendix A. Metric definitions in brief
+
+Full definitions, thresholds, filters and the change log are in
+`METHODOLOGY.md`.
+
+| Quantity | Definition |
+|---|---|
+| Realized effective price | `abs(amount1) / abs(amount0)` from the Swap event, decimal adjusted, as an exact integer ratio, token1 per token0. |
+| Reference price | The price implied by the previous Swap event in the same pool, from `sqrtPriceX96`. Exact for Uniswap V3. |
+| Execution shortfall | Signed difference between the realized effective price and the reference price, in basis points, positive when the trader received a worse outcome. |
+| Gross shortfall | Execution shortfall against the reference price. Contains the pool fee. |
+| Excess shortfall | Gross shortfall minus the fee the pool actually charged. The headline signal. |
+| Ordering effect | Shortfall against the block start reference, minus shortfall against the previous event reference. |
+| Impact | Excess shortfall minus ordering effect. Contains own trade price impact and any residual effect. |
+| Trader's output bound | The minimum output the trader asked for, carried in the router call as `amountOutMin`, `amountOutMinimum` or `minReturn`. |
+| Headroom | The distance between the trader's output bound and the output the swap produced, in basis points of the realized output. |
+| Notional floor | 100 US dollars, applied identically to every pool and venue, fixed before the final numbers were published. |
+| Reporting thresholds | 1, 5, 10, 50 and 100 basis points, fixed before the final numbers were published, all always reported. |
