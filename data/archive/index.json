@@ -1,0 +1,11 @@
+{
+  "windows": [
+    {
+      "archived_bytes": 929582,
+      "path": "data/archive\\swaps_20261214T001115Z.ndjson.gz",
+      "raw_bytes": 9603962,
+      "records": 4835,
+      "window": "swaps_20261214T001115Z.ndjson"
+    }
+  ]
+}
