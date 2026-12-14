@@ -2,15 +2,15 @@
   "compressor": "xz",
   "windows": [
     {
-      "archived_bytes": 607140,
-      "blocks": 19992,
-      "collected_at": "2026-12-14T00:11:15Z",
-      "file": "swaps_20261214T001115Z.ndjson.xz",
-      "from_block": 533063429,
+      "archived_bytes": 848824,
+      "blocks": 20000,
+      "collected_at": "2026-12-14T23:27:12.792337+00:00",
+      "file": "swaps_20261214T232520Z.ndjson.xz",
+      "from_block": 533083224,
       "pools": 47,
-      "records": 4835,
-      "to_block": 533083420,
-      "window": "swaps_20261214T001115Z.ndjson"
+      "records": 6729,
+      "to_block": 533103223,
+      "window": "swaps_20261214T232520Z.ndjson"
     }
   ]
 }
