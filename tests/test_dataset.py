@@ -240,6 +240,51 @@ class TestArchiveIndex(unittest.TestCase):
                 "the index names a window that is not in the archive",
             )
 
+    def test_the_index_update_keeps_the_windows_it_cannot_see(self) -> None:
+        # The collection job has a sparse checkout: it sees the index and
+        # the window it just wrote, and nothing else. The index must not
+        # lose the windows that are already in the archive.
+        os.makedirs(self.archive, exist_ok=True)
+        with open(os.path.join(self.archive, "index.json"), "w", encoding="utf-8") as handle:
+            json.dump(
+                {
+                    "compressor": "xz",
+                    "windows": [
+                        {
+                            "window": "swaps_20260101T000000Z.ndjson",
+                            "file": "swaps_20260101T000000Z.ndjson.xz",
+                            "from_block": 100,
+                            "to_block": 200,
+                        }
+                    ],
+                },
+                handle,
+            )
+        write_window(
+            os.path.join(self.directory, "swaps_20260102T000000Z.ndjson"),
+            [record(300)],
+            {"from_block": 300, "to_block": 300, "records": 1},
+        )
+        result = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(ROOT, "scripts", "archive_raw.py"),
+                "--raw",
+                self.directory,
+                "--archive",
+                self.archive,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        with open(os.path.join(self.archive, "index.json"), encoding="utf-8") as handle:
+            index = json.load(handle)
+        names = [entry["window"] for entry in index["windows"]]
+        self.assertIn("swaps_20260101T000000Z.ndjson", names)
+        self.assertIn("swaps_20260102T000000Z.ndjson", names)
+
 
 if __name__ == "__main__":
     unittest.main()

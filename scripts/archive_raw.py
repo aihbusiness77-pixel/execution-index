@@ -72,6 +72,9 @@ def rebuild_index(archive_dir: str) -> dict:
     The index is a description of the archive, not a separate record. It
     can always be rebuilt from the windows and their metadata, so a
     disagreement is a defect that is repaired rather than accumulated.
+
+    This needs the whole archive, so it belongs to the snapshot job and
+    not to the collection job, which only has the window it just wrote.
     """
     windows = []
     for name in sorted(os.listdir(archive_dir)):
@@ -99,6 +102,54 @@ def rebuild_index(archive_dir: str) -> dict:
                     entry[key] = metadata[key]
         windows.append(entry)
     return {"compressor": COMPRESSOR, "windows": windows}
+
+
+def update_index(archive_dir: str, results: list[dict]) -> dict:
+    """Add the windows that were just archived to the index.
+
+    The index is updated rather than rebuilt, because the collection job
+    has a sparse checkout and cannot see the windows that are already in
+    the archive. The snapshot job rebuilds the whole index from the
+    archive, so the index is authoritative after every snapshot.
+    """
+    index_path = os.path.join(archive_dir, "index.json")
+    index = {"compressor": COMPRESSOR, "windows": []}
+    if os.path.exists(index_path):
+        with open(index_path, "r", encoding="utf-8") as handle:
+            index = json.load(handle)
+    windows = {
+        entry["window"]: entry for entry in index.get("windows", [])
+    }
+    for result in results:
+        if result.get("status") != "archived":
+            continue
+        stem = result["window"][: -len(".ndjson")]
+        entry = {
+            "window": result["window"],
+            "archived_bytes": result.get("archived_bytes"),
+            "file": os.path.basename(result.get("path", stem + ".ndjson.xz")),
+        }
+        metadata_path = os.path.join(archive_dir, stem + ".json")
+        if os.path.exists(metadata_path):
+            with open(metadata_path, "r", encoding="utf-8") as handle:
+                metadata = json.load(handle)
+            for key in (
+                "from_block",
+                "to_block",
+                "blocks",
+                "pools",
+                "records",
+                "collected_at",
+            ):
+                if key in metadata:
+                    entry[key] = metadata[key]
+        windows[result["window"]] = entry
+    index["windows"] = [windows[name] for name in sorted(windows)]
+    index["compressor"] = COMPRESSOR
+    with open(index_path, "w", encoding="utf-8") as handle:
+        json.dump(index, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    return index
 
 
 def main() -> int:
@@ -145,11 +196,7 @@ def main() -> int:
             if os.path.exists(metadata):
                 os.remove(metadata)
 
-    index_path = os.path.join(args.archive, "index.json")
-    index = rebuild_index(args.archive)
-    with open(index_path, "w", encoding="utf-8") as handle:
-        json.dump(index, handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    index = update_index(args.archive, results)
 
     print(
         json.dumps(

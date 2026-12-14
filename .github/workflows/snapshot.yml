@@ -37,6 +37,9 @@ jobs:
       - name: Locate the trader's output bound arguments
         run: python scripts/build_calldata_profiles.py --raw data/raw --archive data/archive --split
 
+      - name: Rebuild the archive index
+        run: python scripts/archive_raw.py --reindex --archive data/archive
+
       - name: Compute the metrics
         run: python scripts/compute.py --raw data/raw --archive data/archive --date "$(date -u +%Y-%m-%d)"
 
@@ -50,7 +53,7 @@ jobs:
         run: |
           git config user.name "execution-index-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add snapshots data/derived data/calldata_profiles.json paper/figures
+          git add snapshots data/derived data/calldata_profiles.json paper/figures data/archive/index.json
           if git diff --cached --quiet; then
             echo "the snapshot did not change"
           else
