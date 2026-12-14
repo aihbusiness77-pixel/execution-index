@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use the Execution Index measurement or its dataset in your work, please cite it as below."
+title: "Execution Index: an execution quality index for Arbitrum"
+abstract: >-
+  Execution Index is a public, reproducible measurement of swap execution
+  quality on Arbitrum One. It reconstructs the reference price of every swap
+  from the previous Swap event in the same pool, separates the cost the pool
+  fee explains from the cost it does not, and publishes the full distribution
+  rather than a single number. The metric definitions, thresholds and filters
+  are pre-registered.
+type: software
+version: 0.1.0
+date-released: "2026-12-14"
+license: MIT
+repository-code: "https://github.com/OWNER/execution-index"
+url: "https://github.com/OWNER/execution-index"
+keywords:
+  - arbitrum
+  - execution quality
+  - market microstructure
+  - slippage
+  - mev
+  - uniswap
+  - measurement
+authors:
+  - name: "Execution Index contributors"
+references:
+  - type: standard
+    title: "Methodology and pre-registration"
+    url: "https://github.com/OWNER/execution-index/blob/main/METHODOLOGY.md"
+  - type: standard
+    title: "Published snapshot"
+    url: "https://github.com/OWNER/execution-index/blob/main/snapshots/2026-12-14.md"
+  - type: database
+    title: "Raw swap dataset"
+    url: "https://github.com/OWNER/execution-index/tree/main/data/raw"
+    notes: "NDJSON, one file per collection window, append only. Rebuildable from a public Arbitrum endpoint."

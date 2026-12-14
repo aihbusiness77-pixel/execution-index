@@ -1,0 +1,205 @@
+# Decisions
+
+Each decision records what was chosen, why, and what it costs. Decisions
+that were reversed are recorded with the reason, because a reader who finds
+the same obstacle will hit the same wall.
+
+## D1. Measure Arbitrum One, not a testnet
+
+The measurement is on Arbitrum One. The fee, the liquidity and the flow
+that create execution quality exist only on the chain with real users.
+
+Cost: the fee reads and the transaction lookups depend on public endpoint
+behaviour. See D7.
+
+## D2. Standard library only
+
+The package uses the Python standard library and nothing else.
+
+Reason: a measurement that needs a paid dependency to run is a measurement
+fewer people will check, and the project has no budget. It also removes the
+question of whether a third-party package could alter a published number.
+
+Cost: Keccak-256 had to be implemented, which is about two hundred lines,
+and is covered by published test vectors.
+
+## D3. The pool universe is frozen by rule
+
+`data/pools.json` is selected by 24 hour volume from a public source, with
+a documented liquidity floor for the tail group, and then frozen. The
+on-chain metadata of every pool is read directly: token addresses,
+decimals, fee tier and factory.
+
+Reason: a universe chosen after seeing the results is not a universe, it is
+a filter.
+
+Cost: the universe drifts as volumes change. It is refreshed on a schedule
+and each version is kept.
+
+## D4. The reference price comes from the previous Swap event
+
+The mid price immediately before a swap is reconstructed from the
+`sqrtPriceX96` of the previous Swap event in the same pool.
+
+Reason: it is exact for Uniswap V3, because the pool price only changes on
+swaps. It needs one chain read and no archive state.
+
+Cost: the first swap of each pool in a window has no reference and is
+excluded rather than compared against an unrelated price.
+
+## D5. Fees are read on chain, per block, not from a table
+
+The fee is read with `fee()` at several points inside every collection
+window and charged per swap at the fee in force at that swap's own block.
+
+Reason: Camelot, SushiSwap V3 and Ramses expose dynamic fees that move.
+A static table silently misstates them. The first full collection run
+found five pools that changed fee inside the window, which confirms the
+problem is real rather than theoretical.
+
+Cost: the historical read fails on public endpoints beyond roughly ten
+thousand blocks of head, so the oldest part of a bootstrap window uses the
+nearest available reading. The effect is bounded and published in the fee
+sensitivity table.
+
+## D6. The fee is never subtracted twice
+
+The Uniswap V3 Swap event reports amounts after the pool fee has been
+retained, so the fee is already inside the realized effective price.
+
+Reason: an early prototype subtracted it again and produced negative
+shortfalls. That version was discarded, not patched.
+
+## D7. The collector reads only public endpoints
+
+`arb1.arbitrum.io` serves logs. `arbitrum-one-rpc.publicnode.com` serves
+JSON-RPC batches. The two have different limits: a batch of thousands of
+transaction lookups is rejected, so lookups are chunked, and a log query
+across many addresses is capped, so logs are fetched per pool.
+
+Reason: no budget, no API keys, and nothing that stops working when a
+free tier is withdrawn.
+
+Cost: the collector is sensitive to endpoint behaviour, and the endpoint
+capabilities are recorded in `execution_index/rpc.py` so that a change is
+visible rather than mysterious.
+
+## D8. Gross and excess are both published
+
+Gross shortfall contains the fee. Excess shortfall is gross minus the fee
+the pool actually charged.
+
+Reason: a single number hides what it contains. The gross median on this
+universe is almost exactly the 5 basis point fee of the dominant tier, and
+that coincidence is only visible if both views are published.
+
+## D9. The headline metrics apply a 100 US dollar notional floor
+
+Below one hundred dollars the fee is rounded to whole token units and the
+rounding is a large fraction of the traded amount. Two units of an eight
+decimal token pay a one unit fee, which is a fifty percent effective fee
+rather than the disclosed five basis points.
+
+Reason: including those swaps measures integer rounding and calls it
+execution quality.
+
+Cost: 44% of the collected swaps are below the floor. They are kept in the
+published rows and the unfiltered distribution is published beside the
+filtered one, so the effect of the floor is visible.
+
+The floor was fixed before the final numbers were published.
+
+## D10. M3 measures the trader's protection, not a limit hit rate
+
+The original design counted swaps that landed exactly on the trader's
+minimum output.
+
+Reason: that was wrong. A Uniswap V3 transaction reverts when the output
+falls below the trader's own minimum, so a successful trade can never
+violate its bound, and a hit count would always be zero. What is
+observable is how much downside the order accepted and how much of that
+allowance was used.
+
+Cost: the metric is less quotable. It is also the first thing a reviewer
+would have found wrong.
+
+## D11. The trader's bound is located empirically where the interface is
+not public
+
+For functions without a published interface, every 32 byte word of the
+calldata is tested against the output the swap actually produced. A
+position is accepted only when it is consistent with the outcome in at
+least 99% of its non zero samples, when the ratio of realized output to
+candidate stays between 0.5 and 20, and when it clearly beats the runner
+up.
+
+Reason: most of the flow on Arbitrum One arrives through private
+executors and limit order contracts. Their interfaces are not public, and
+the bound is the most interesting thing about their orders.
+
+The magnitude band matters more than it looks. Without it, a deadline
+satisfies the consistency test in every sample, because a timestamp is
+smaller than any token amount, and the first version of this analysis
+classified five deadlines as slippage bounds.
+
+Cost: the procedure is a measurement technique, not a proof. The positions
+are therefore discovered on one half of the window and checked on the other,
+disjoint half, and the held-out consistency rate is published.
+
+## D12. Venues are data, and unknown venues stay in the registry
+
+The venue registry lives in `execution_index/venue.py` and is published as
+`data/venues.json`. Every entry records the code size read on chain and
+the evidence for the label.
+
+Reason: three malformed addresses were in the first version of the
+registry, including one with forty one hexadecimal digits, and they would
+have silently classified nothing. A registry that is data can be audited.
+
+Addresses whose operator is not public are kept under an explicit label
+rather than dropped, because their share of the flow is part of the result.
+Addresses that are not in the registry at all are reported as
+`unlabeled_router` with the address attached.
+
+## D13. The collector is append only
+
+Raw records are never deleted and never rewritten. A collection window
+overlaps the previous one so that a missed cycle does not create a
+permanent hole, and the metric loader de-duplicates on pool, transaction
+and log index.
+
+Reason: the repository is the database. A history that can be rewritten is
+not evidence.
+
+## D14. The measurement is separated from the tool
+
+The index is the artifact. Check is a view over it.
+
+Reason: a product that owns its data is a product that controls its
+numbers. The tool reads the published distribution and holds no keys and
+no funds.
+
+## D15. No travel, no paid infrastructure
+
+The founder does not travel and the project spends nothing.
+
+Reason: the prize structure that is reachable without travel, the
+General Category and the Promising Products track, is worth more than the
+Founder House award that is not. And a zero budget project is reproducible
+by anyone.
+
+## D16. English only, no emoji, no marketing adjectives
+
+Reason: the judges are reading a measurement artifact. Every sentence in
+this repository is either a definition, a number with its window, or a
+limitation.
+
+## Open questions
+
+| ID | Question | Owner |
+|---|---|---|
+| O1 | May a project enter more than one category, and does that affect the ranking? | Needs an answer from the Buildathon organisers. |
+| O2 | Does one submission win one prize, or can it win several? | Needs an answer from the Buildathon organisers. |
+| O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Needs an answer from the Buildathon organisers. |
+| O4 | Are travel costs covered for the Founder House award? | Needs an answer from the Buildathon organisers. |
+| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. |
