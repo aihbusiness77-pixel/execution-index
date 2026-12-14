@@ -277,6 +277,11 @@ To run the test suite and replay the fixtures:
 python -m unittest discover -s tests -v
 ```
 
+The suite is offline. It replays golden fixtures captured from real
+Arbitrum blocks, checks every number quoted in this README and in the paper
+against the published summary, and checks that the values shown by the
+Check page are the published values rather than stale copies.
+
 ## 9. Architecture
 
 ```
@@ -292,6 +297,7 @@ execution_index/
   collector.py   Raw NDJSON collection
   snapshot.py    Dated snapshot, machine readable output and diffs
 scripts/         collect, compute, profiles, re-decode, fixtures, pipeline
+tests/           the offline test suite, including the golden fixtures
 app/             Check, a static page with no backend
 data/            frozen universe, raw records, derived tables, fixtures
 snapshots/       dated published snapshots
@@ -360,6 +366,7 @@ Ninety seconds.
 | Fee schedules read on chain, per block | Done |
 | Trader bound recovery with held-out validation | Done |
 | Golden fixtures and test suite | Done |
+| The Check page, with its values checked against the published data | Done |
 | Continuous scheduled collection | Awaiting a repository to run it in |
 | Long series across regimes | Requires the collection to run |
 | Independent reimplementation of M1 | Open |

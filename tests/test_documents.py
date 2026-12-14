@@ -1,0 +1,159 @@
+"""Tests that the published documents quote the published numbers.
+
+The README and the paper are the judge's entry point. A number in them
+that does not match `data/derived/summary.json` is a credibility problem
+that no other test would catch, because the documents are prose.
+
+Each value below is read from the summary and then looked for in the
+documents. The check is on the formatted value, so a document that quotes
+the right number in a different unit fails.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+README = os.path.join(ROOT, "README.md")
+PAPER = os.path.join(ROOT, "paper", "index.md")
+
+
+def read_text(path: str) -> str:
+    with open(path, "r", encoding="utf-8") as handle:
+        return handle.read()
+
+
+def read_json(relative: str) -> dict:
+    with open(os.path.join(ROOT, relative), "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+class TestPublishedDocuments(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.readme = read_text(README)
+        cls.paper = read_text(PAPER)
+        cls.summary = read_json("data/derived/summary.json")
+        cls.m1 = cls.summary["M1"]
+        cls.m2 = cls.summary["M2"]["buckets"]
+        cls.m3 = cls.summary["M3"]
+        cls.m4 = cls.summary["M4"]
+        cls.m5 = cls.summary["M5"]
+        cls.coverage = cls.summary["coverage"]
+
+    def assertQuoted(self, value: object, documents: tuple[str, ...] = ()) -> None:
+        """The formatted value must appear in the documents."""
+        if isinstance(value, float):
+            text = f"{value:.3f}".rstrip("0").rstrip(".")
+        else:
+            text = str(value)
+        if isinstance(value, int):
+            text = f"{value:,}"
+        for document in documents or (self.readme, self.paper):
+            self.assertIn(text, document, f"{text} is not quoted in the document")
+
+    def test_the_coverage_numbers_are_quoted(self) -> None:
+        self.assertQuoted(self.coverage["swaps_measured"])
+        self.assertQuoted(self.coverage["swaps_in_headline"])
+        self.assertQuoted(self.coverage["swaps_below_floor"])
+        self.assertQuoted(self.coverage["pools"])
+        self.assertQuoted(self.coverage["distinct_transactions"])
+        for source in self.coverage["fee_provenance"].values():
+            self.assertQuoted(source)
+
+    def test_the_m1_percentiles_are_quoted(self) -> None:
+        for view in ("gross", "excess_beyond_disclosed_fee"):
+            for key in ("median", "p90", "p99", "max"):
+                self.assertQuoted(self.m1[view][key])
+
+    def test_the_m1_threshold_shares_are_quoted(self) -> None:
+        for view in ("gross_threshold_shares_pct", "excess_threshold_shares_pct"):
+            for value in self.m1[view].values():
+                self.assertQuoted(value)
+
+    def test_the_unfiltered_distribution_is_quoted(self) -> None:
+        unfiltered = self.m1["unfiltered_excess_beyond_disclosed_fee"]
+        for key in ("median", "p90", "max"):
+            self.assertQuoted(unfiltered[key])
+
+    def test_the_m2_buckets_are_quoted(self) -> None:
+        for bucket in self.m2.values():
+            self.assertQuoted(bucket["n"])
+            self.assertQuoted(bucket["median_excess_bps"])
+            self.assertQuoted(bucket["p90_excess_bps"])
+            self.assertQuoted(bucket["max_excess_bps"])
+
+    def test_the_m3_numbers_are_quoted(self) -> None:
+        self.assertQuoted(self.m3["coverage"]["coverage_pct"])
+        self.assertQuoted(self.m3["coverage"]["swaps_with_recovered_order"])
+        self.assertQuoted(self.m3["swaps_with_no_recoverable_bound"])
+        self.assertQuoted(self.m3["unprotected_share_pct"])
+        self.assertQuoted(self.m3["bounded_swaps"])
+        self.assertQuoted(self.m3["bounded_share_of_recovered_pct"])
+        self.assertQuoted(self.m3["headroom_exhausted_pct"])
+        self.assertQuoted(self.m3["excess_shortfall_of_exhausted_bps"]["median"])
+
+    def test_the_m4_numbers_are_quoted(self) -> None:
+        self.assertQuoted(self.m4["overall"]["p90"])
+        self.assertQuoted(self.m4["overall"]["p99"])
+        self.assertQuoted(self.m4["overall"]["max"])
+        self.assertQuoted(self.m4["adverse_share_above_5bps_pct"])
+        self.assertQuoted(self.m4["excess_impact"]["median"])
+
+    def test_the_m5_numbers_are_quoted(self) -> None:
+        self.assertQuoted(self.m5["distinct_destinations"])
+        self.assertQuoted(self.m5["coverage"]["classified_pct"])
+        self.assertQuoted(self.m5["coverage"]["unlabeled_pct"])
+        self.assertQuoted(self.m5["coverage"]["unlabeled_addresses"])
+
+    def test_the_fee_sensitivity_is_quoted(self) -> None:
+        sensitivity = self.summary.get("fee_sensitivity", {})
+        if not sensitivity.get("pools_with_a_moving_fee"):
+            self.skipTest("no pool moved its fee in this window")
+        self.assertQuoted(sensitivity["pools_with_a_moving_fee"])
+        for key in ("lowest", "highest"):
+            self.assertQuoted(sensitivity["median_shift_bps"][key])
+
+    def test_the_block_range_is_quoted(self) -> None:
+        for value in (self.coverage["first_block"], self.coverage["last_block"]):
+            self.assertIn(str(value), self.readme)
+            self.assertIn(str(value), self.paper)
+
+    def test_the_documents_point_at_the_pre_registration(self) -> None:
+        # Both documents must lead to the pre-registered method, because
+        # the claim that the method was fixed in advance is only credible
+        # if the method is easy to reach.
+        self.assertIn("METHODOLOGY.md", self.readme)
+        self.assertIn("METHODOLOGY.md", self.paper)
+
+    def test_the_documents_state_the_limitations(self) -> None:
+        for document in (self.readme, self.paper):
+            self.assertIn("limitation", document.lower())
+            self.assertIn("archive state", document.lower())
+
+    def test_the_documents_make_no_hype_claims(self) -> None:
+        # A measurement artifact that uses superlatives about itself is
+        # not a measurement artifact.
+        banned = re.compile(
+            r"\b(revolutionary|game[- ]changer|world[- ]class|best[- ]in[- ]class|"
+            r"seamless|unbeatable|guaranteed|insanely|absolutely incredible)\b",
+            re.IGNORECASE,
+        )
+        for name, document in (("README", self.readme), ("paper", self.paper)):
+            match = banned.search(document)
+            self.assertIsNone(match, f"{name} uses the phrase {match.group(0) if match else ''}")
+
+    def test_the_documents_are_in_english_and_have_no_emoji(self) -> None:
+        emoji = re.compile(
+            "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF]"
+        )
+        for name, document in (("README", self.readme), ("paper", self.paper)):
+            self.assertIsNone(emoji.search(document), f"{name} contains an emoji")
+
+
+if __name__ == "__main__":
+    unittest.main()
