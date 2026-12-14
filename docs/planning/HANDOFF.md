@@ -1,0 +1,162 @@
+# Handoff
+
+Everything that a person must do, in the order that unblocks the most
+work. Nothing in this list is a judgement call about the measurement: the
+method, the numbers and the artifacts are done and committed. These are
+accounts, a wallet and a voice.
+
+The project is at commit `7295051` on the `main` branch, with the
+pre-registration tagged at `3f2c4ec`.
+
+## H1. Create the GitHub repository and push (blocking, about twenty minutes)
+
+This is the single item that blocks the rest. The collector, the
+continuous series and the weekly snapshots all run as GitHub Actions in
+that repository. Until it exists, the project cannot collect on a
+schedule.
+
+```bash
+cd C:\Users\artin\Desktop\execution-index
+gh repo create execution-index --public --source=. --remote=origin --push
+```
+
+If the `gh` command is not available, create the repository at
+github.com/new, leave it empty, and then:
+
+```bash
+cd C:\Users\artin\Desktop\execution-index
+git remote add origin https://github.com/<your-user>/execution-index.git
+git push -u origin main
+```
+
+The repository must be **public**. GitHub Actions minutes are free for
+public repositories and the project has no budget for private minutes.
+
+Then replace the placeholder owner in three files. Search for `OWNER` and
+replace it with the account name:
+
+| File | Occurrences |
+|---|---|
+| `README.md` | the clone command in section 8 |
+| `paper/index.md` | the clone command in section 7 |
+| `CITATION.cff` | the repository, the URL and the three reference URLs |
+
+```bash
+# from the repository root, after the repository exists
+python - <<'PY'
+import pathlib
+owner = "<your-user>"
+for name in ("README.md", "paper/index.md", "CITATION.cff"):
+    path = pathlib.Path(name)
+    text = path.read_text(encoding="utf-8")
+    path.write_text(text.replace("OWNER", owner), encoding="utf-8")
+    print("updated", name)
+PY
+git add -A
+git commit -m "docs: point the links at the published repository"
+git push
+```
+
+After the push, the scheduled collector starts on its own. Verify it on
+the repository's Actions tab within twenty minutes, and check that
+`data/archive/` has gained a window.
+
+## H2. Register for the Buildathon
+
+The registration opened on November 2, 2026. The build window is February
+8 to February 28, 2027 and the submission deadline is March 1, 2027.
+
+Register as an individual. Solo participation is explicitly allowed and
+existing projects are allowed, which matters because the measurement
+already exists before the window opens.
+
+Record the registration confirmation in `docs/planning/FINDINGS.md`.
+
+## H3. Ask the four official questions
+
+Four questions in `DECISIONS.md` (O1 to O4) are unanswered and each one
+changes the submission strategy. They are listed in the Arbitrum Open
+House channels and at the workshops.
+
+| ID | Question | Why it matters |
+|---|---|---|
+| O1 | May a project enter more than one category, and does that affect the ranking? | Decides whether the Promising Products track is a second shot or a distraction. |
+| O2 | Does one submission win one prize, or can it win several? | Decides whether to submit one entry or several. |
+| O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Decides whether the two testnet deployments are enough. |
+| O4 | Are travel costs covered for the Founder House award? | The Founder House is worth $235K and the founder cannot travel. If travel is covered, the calculus changes completely. |
+
+O4 is the highest value question in the list. Ask it first.
+
+Ask them in the Arbitrum Discord, where the organisers are active, and
+record the answers with the date in `docs/planning/DECISIONS.md`.
+
+## H4. Prepare the wallet and the demo (one hour, one week before the demo)
+
+The project signs nothing and custodies nothing, so the wallet is only
+needed for the two optional testnet deployments and for the Arbitrum
+Sepolia registration.
+
+- Create a fresh wallet for the project. Do not reuse a wallet that holds
+  anything. The project never needs funds beyond the testnet faucet.
+- Request testnet funds on Arbitrum Sepolia and on Robinhood Chain testnet
+  (chain id 46630) when the deployment step arrives.
+- If a wallet is needed for a submission form, use a burner.
+
+Record the public address, never the key, in the README when the
+deployments go live.
+
+## H5. Record the demo (ninety seconds, twice)
+
+The demo script is in `README.md` section 11. It is written to be spoken,
+not read. The numbers in it are the published ones and they are checked
+by the test suite.
+
+Rehearse it twice with a timer. Then once with a colleague who has not
+seen the project, and ask them the three questions it invites:
+
+1. How do you know the fee is right?
+2. How do you know the reference price is right?
+3. Why is 98.9 percent coverage of the trader's bound not a decoder
+   failure?
+
+The answers are in `METHODOLOGY.md` sections 4.1 to 4.3.
+
+## H6. The Flashbots application (by February 7, 2027)
+
+The Flashbots Fellowship Rolling Applications are open and the deadline is
+earlier than the Buildathon's. The same artifact is reused: the paper,
+the dataset and the code.
+
+Confirm the current terms and the application form at
+flashbots.net before February 7. Two questions to resolve:
+
+- Does the Fellowship require a mainnet deployment? `DECISIONS.md` O5.
+- Is a measurement artifact eligible, or is it expected to be a product?
+
+## H7. The independent reimplementation (the best contribution available)
+
+`METHODOLOGY.md` section 5.5 and `CONTRIBUTING.md` both list this as open,
+and it is the highest value contribution the project can receive. A second
+implementation of M1, in another language or by another person, on one
+pool over one day, with the outputs diffed.
+
+The golden fixtures in `data/fixtures/swaps_arbitrum_one.json` hold the
+raw log, the raw transaction and the expected decoded values for forty
+real swaps, so a second implementation can be diffed without re-deriving
+the fixture format.
+
+## What is already done, for reference
+
+| Item | State |
+|---|---|
+| The pool universe, frozen with its selection rule | `data/pools.json` |
+| The collector, with per-block on-chain fees and stored calldata | `execution_index/collector.py` |
+| The five metrics | `execution_index/metrics.py` |
+| The pre-registration, tagged | `METHODOLOGY.md`, tag `pre-registration` |
+| The first published snapshot | `snapshots/2026-12-14.md` |
+| The paper | `paper/index.md` |
+| The `Check` page | `app/` |
+| The offline test suite, 76 tests | `tests/` |
+| The scheduled collection workflow | `.github/workflows/collect.yml` |
+| The daily snapshot workflow | `.github/workflows/snapshot.yml` |
+| The continuous integration workflow | `.github/workflows/ci.yml` |

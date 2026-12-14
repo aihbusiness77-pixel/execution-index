@@ -13,7 +13,12 @@ Execution quality measurement for Arbitrum swaps.
 | Dataset | `execution-index/data` |
 | Weekly artifact | `execution-index/YYYY-MM-DD` snapshot plus diff |
 | Language policy | English only. No emoji in any external artifact. |
-| Status | Planning |
+| Status | The measurement, the method, the paper and the tool are built and committed. The scheduled collection is blocked on a GitHub repository. |
+
+These are the internal planning notes. The judge-facing artifacts are the
+repository root: `README.md`, `METHODOLOGY.md`, `DECISIONS.md`, `paper/`
+and `app/`. The pre-registered method lives at the root; the draft of it
+that was written first is kept here as `METHODOLOGY.md`.
 
 ---
 
@@ -83,6 +88,7 @@ Secondary path with the same artifact: Flashbots MEV Fellowship ($15K, rolling, 
 | `TIMELINE.md` | Dated milestones, dependencies, deadlines. |
 | `RISKS.md` | Risks, early warning signals, pivots. |
 | `RANK-KIT.md` | Pitch, deck outline, demo script, judge Q&A bank, sponsor fit. |
+| `HANDOFF.md` | The human-only tasks, in the order that unblocks the most work. |
 
 ## 7. Non-goals
 
