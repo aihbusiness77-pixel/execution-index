@@ -145,6 +145,20 @@ raw log, the raw transaction and the expected decoded values for forty
 real swaps, so a second implementation can be diffed without re-deriving
 the fixture format.
 
+What has changed since this item was written: the repository now contains a
+second implementation written by the same author, in
+`validation/independent_m1.py`. It shares no code with the production
+package, it re-reads the window from the chain, and it agrees with the
+published summary on every statistic and every row. It found a real
+arithmetic defect, the truncation of the shortfall, which has been fixed
+and recorded in `METHODOLOGY.md` section 7.
+
+That work does not close this item. An implementation by the same author
+cannot catch a misconception that the author holds twice, because both
+implementations would be wrong in the same direction and the diff would be
+clean. An external one can, and it remains the highest value contribution
+available.
+
 ## What is already done, for reference
 
 | Item | State |
@@ -156,7 +170,8 @@ the fixture format.
 | The first published snapshot | `snapshots/2026-12-14.md` |
 | The paper | `paper/index.md` |
 | The `Check` page | `app/` |
-| The offline test suite, 76 tests | `tests/` |
+| The offline test suite, 84 tests | `tests/` |
+| A second implementation of M1, used as a cross check | `validation/independent_m1.py` |
 | The scheduled collection workflow | `.github/workflows/collect.yml` |
 | The daily snapshot workflow | `.github/workflows/snapshot.yml` |
 | The continuous integration workflow | `.github/workflows/ci.yml` |

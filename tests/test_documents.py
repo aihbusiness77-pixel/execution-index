@@ -46,15 +46,37 @@ class TestPublishedDocuments(unittest.TestCase):
         cls.coverage = cls.summary["coverage"]
 
     def assertQuoted(self, value: object, documents: tuple[str, ...] = ()) -> None:
-        """The formatted value must appear in the documents."""
+        """The formatted value must appear in the documents.
+
+        The published aggregates carry four decimal places, so the
+        documents are checked at four decimal places too. A document that
+        quotes the right number in a different unit fails.
+        """
         if isinstance(value, float):
-            text = f"{value:.3f}".rstrip("0").rstrip(".")
+            text = f"{value:.4f}".rstrip("0").rstrip(".")
         else:
             text = str(value)
         if isinstance(value, int):
             text = f"{value:,}"
         for document in documents or (self.readme, self.paper):
             self.assertIn(text, document, f"{text} is not quoted in the document")
+
+    def row_numbers(self, document: str, label: str) -> list[float]:
+        """The numbers of a markdown table row, given its first cell.
+
+        The label is matched literally and the numbers are read from the
+        rest of the row, so a table cell that quotes a value with the
+        wrong unit fails.
+        """
+        for line in document.splitlines():
+            if line.startswith(f"| {label} |"):
+                body = line.split("|", 2)[2]
+                return [
+                    float(value.replace(",", ""))
+                    for value in re.findall(r"(?<![A-Za-z0-9])-?\d[\d,]*\.?\d*", body)
+                ]
+        self.fail(f"the row {label} is missing from the document")
+        return []
 
     def test_the_coverage_numbers_are_quoted(self) -> None:
         self.assertQuoted(self.coverage["swaps_measured"])
@@ -122,6 +144,73 @@ class TestPublishedDocuments(unittest.TestCase):
         for value in (self.coverage["first_block"], self.coverage["last_block"]):
             self.assertIn(str(value), self.readme)
             self.assertIn(str(value), self.paper)
+
+    def test_the_m2_rows_match_the_published_buckets(self) -> None:
+        labels = {
+            "under_100": "under 100 USD",
+            "100_1k": "100 to 1,000 USD",
+            "1k_10k": "1,000 to 10,000 USD",
+            "10k_100k": "10,000 to 100,000 USD",
+        }
+        for name, label in labels.items():
+            values = self.m2[name]
+            for document in (self.readme, self.paper):
+                row = self.row_numbers(document, label)
+                self.assertEqual(row[0], float(values["n"]), label)
+                self.assertEqual(row[1], values["median_excess_bps"], label)
+                self.assertEqual(row[2], values["p90_excess_bps"], label)
+                self.assertEqual(row[3], values["p99_excess_bps"], label)
+                self.assertEqual(row[4], values["max_excess_bps"], label)
+
+    def test_the_m3_rows_match_the_published_headroom(self) -> None:
+        exhausted = self.m3["excess_shortfall_of_exhausted_bps"]
+        for document in (self.readme, self.paper):
+            row = self.row_numbers(document, "Excess shortfall of the exhausted swaps")
+            self.assertEqual(row[0], exhausted["median"])
+            self.assertEqual(row[1], exhausted["p90"])
+            self.assertEqual(row[2], exhausted["p99"])
+
+            row = self.row_numbers(document, "Headroom above the trader's bound")
+            self.assertEqual(row[0], self.m3["headroom_bps"]["median"])
+            self.assertEqual(row[1], self.m3["headroom_bps"]["p90"])
+            self.assertEqual(row[2], self.m3["headroom_bps"]["p99"])
+
+    def test_the_m4_rows_match_the_published_ordering_effect(self) -> None:
+        overall = self.m4["overall"]
+        impact = self.m4["excess_impact"]
+        for document in (self.readme, self.paper):
+            row = self.row_numbers(document, "Ordering effect")
+            self.assertEqual(row[0], overall["median"])
+            self.assertEqual(row[1], overall["p90"])
+            self.assertEqual(row[2], overall["p99"])
+            self.assertEqual(row[3], overall["max"])
+
+            row = self.row_numbers(document, "Excess impact, excluding ordering")
+            self.assertEqual(row[0], impact["median"])
+
+    def test_the_venue_table_matches_the_published_venues(self) -> None:
+        for name, values in self.m5["venues"].items():
+            pattern = re.compile(
+                re.escape(name)
+                + r" \| ([\d,]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|"
+            )
+            match = pattern.search(self.paper)
+            self.assertIsNotNone(match, f"the venue {name} is missing from the paper")
+            self.assertEqual(match.group(1), f"{values['n']:,}")
+            for group, key in zip(
+                (2, 3, 4, 5),
+                (
+                    "median_gross_bps",
+                    "median_excess_bps",
+                    "p90_excess_bps",
+                    "p99_excess_bps",
+                ),
+            ):
+                self.assertEqual(
+                    float(match.group(group)),
+                    float(values[key]),
+                    f"{name} {key}",
+                )
 
     def test_the_documents_point_at_the_pre_registration(self) -> None:
         # Both documents must lead to the pre-registered method, because

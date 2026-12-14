@@ -24,7 +24,12 @@ universe, and the change has to be visible.
 - **An independent implementation of M1** in another language or by another
   person, on one pool over one day, with the outputs diffed. This is the
   single highest value contribution available and it is listed as open in
-  the methodology.
+  the methodology. The repository already contains a second implementation
+  written by the same author, in `validation/independent_m1.py`; it caught a
+  real arithmetic defect, and the test suite runs it on every push. It is
+  labelled as an internal cross check everywhere it appears, because it
+  cannot catch a misconception that the author holds twice. An external one
+  can.
 - **A venue identification** for an address that is currently labelled
   unidentified, with the evidence: verified contract source, deployment
   registry, or observed behaviour.

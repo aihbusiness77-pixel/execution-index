@@ -1,0 +1,74 @@
+{
+  "block_range": [
+    533063429,
+    533083420
+  ],
+  "chain_id": 42161,
+  "comparison_tolerance_bps": 5e-05,
+  "derived_swap_topic0": "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
+  "description": "A second implementation of M1 by the same author, written to disagree with the production code. It re-reads the Swap events from the chain and uses exact rational arithmetic. An external reimplementation is still wanted; see CONTRIBUTING.md.",
+  "diff_against_the_published_numbers": {
+    "detail": [],
+    "differences": 0,
+    "headline_rows_independent": 3323,
+    "headline_rows_published": 3323
+  },
+  "event_recheck": {
+    "events_checked": 4835,
+    "events_on_chain_but_absent_from_the_archive": 0,
+    "field_mismatches": 0,
+    "mismatches": []
+  },
+  "independent_m1": {
+    "excess_beyond_disclosed_fee": {
+      "max": 29.5287,
+      "mean": 0.6838,
+      "median": 0.3813,
+      "min": -1.2492,
+      "n": 3323,
+      "p10": 0.0818,
+      "p90": 1.3741,
+      "p99": 5.3664
+    },
+    "excess_threshold_shares_pct": {
+      "worse_than_100bps": 0.0,
+      "worse_than_10bps": 0.211,
+      "worse_than_1bps": 16.521,
+      "worse_than_50bps": 0.0,
+      "worse_than_5bps": 1.204
+    },
+    "gross": {
+      "max": 59.5287,
+      "mean": 5.8287,
+      "median": 5.2965,
+      "min": 0.0902,
+      "n": 3323,
+      "p10": 3.1448,
+      "p90": 6.0497,
+      "p99": 31.3043
+    },
+    "gross_threshold_shares_pct": {
+      "worse_than_100bps": 0.0,
+      "worse_than_10bps": 3.461,
+      "worse_than_1bps": 98.586,
+      "worse_than_50bps": 0.06,
+      "worse_than_5bps": 82.064
+    },
+    "headline": 3323,
+    "rows": 4796
+  },
+  "pool_metadata_recheck": {
+    "detail": [],
+    "mismatches": 0,
+    "pools_checked": 39
+  },
+  "pools": 39,
+  "published_precision_places": 4,
+  "row_diff": {
+    "compared": 4796,
+    "differences": 0,
+    "sample": [],
+    "tolerance_bps": 5e-05,
+    "worst_difference_bps": 4.9992e-05
+  }
+}

@@ -153,25 +153,25 @@ Machine readable: [`snapshots/2026-12-14.json`](snapshots/2026-12-14.json).
 
 | View | n | median | p90 | p99 | max |
 |---|---|---|---|---|---|
-| Gross, including the pool fee | 3,323 | 5.296 bps | 6.049 | 31.304 | 59.529 |
-| Excess beyond the disclosed fee | 3,323 | 0.381 bps | 1.374 | 5.366 | 29.529 |
+| Gross, including the pool fee | 3,323 | 5.2965 bps | 6.0497 | 31.3043 | 59.5287 |
+| Excess beyond the disclosed fee | 3,323 | 0.3813 bps | 1.3741 | 5.3664 | 29.5287 |
 
 | Threshold | Gross worse than | Excess worse than |
 |---|---|---|
-| 1 bps | 98.556% | 16.521% |
+| 1 bps | 98.586% | 16.521% |
 | 5 bps | 82.064% | 1.204% |
 | 10 bps | 3.461% | 0.211% |
 | 50 bps | 0.060% | 0.000% |
 | 100 bps | 0.000% | 0.000% |
 
-Without the notional floor the excess median is 0.438 bps and the p90 is
-2.145 bps, with a maximum of 570.152 bps caused by dust swaps whose fee is
+Without the notional floor the excess median is 0.4377 bps and the p90 is
+2.1443 bps, with a maximum of 570.1529 bps caused by dust swaps whose fee is
 rounded to whole token units. The floor removes them from the headline
 numbers and the unfiltered distribution is published beside it.
 
-The median gross shortfall of 5.296 bps is almost exactly the 5 bps fee of
+The median gross shortfall of 5.2965 bps is almost exactly the 5 bps fee of
 the dominant pool tier, which carries 66.85% of the swaps in the window.
-Once that fee is removed, the median excess is 0.381 bps. The distribution
+Once that fee is removed, the median excess is 0.3813 bps. The distribution
 is the finding, not the median: one swap in six costs more than one basis
 point beyond the published fee, and one in a hundred costs more than five.
 
@@ -179,17 +179,17 @@ point beyond the published fee, and one in a hundred costs more than five.
 
 | Bucket | Swaps | Median excess bps | p90 excess bps | p99 excess bps | Max excess bps |
 |---|---|---|---|---|---|
-| under 100 USD | 1,473 | 0.700 | 2.845 | 5.339 | 570.152 |
-| 100 to 1,000 USD | 2,440 | 0.371 | 1.532 | 5.722 | 29.529 |
-| 1,000 to 10,000 USD | 870 | 0.397 | 0.933 | 2.698 | 17.602 |
-| 10,000 to 100,000 USD | 13 | 0.026 | 1.027 | 5.440 | 5.440 |
+| under 100 USD | 1,473 | 0.7008 | 2.8443 | 5.3393 | 570.1529 |
+| 100 to 1,000 USD | 2,440 | 0.3707 | 1.532 | 5.7229 | 29.5287 |
+| 1,000 to 10,000 USD | 870 | 0.3968 | 0.9339 | 2.698 | 17.6022 |
+| 10,000 to 100,000 USD | 13 | 0.0251 | 1.0276 | 5.439 | 5.439 |
 
 The size curve is flatter than the market expects. Between one hundred and
 ten thousand dollars the median excess shortfall barely moves, which means
 the cost of an ordinary trade on Arbitrum is dominated by the fee and by
 residual effects rather than by the trade's own size. The tail is what
 carries the risk: the maximum excess shortfall in the 100 to 1,000 dollar
-bucket is 29.529 bps, which is more than the median trade pays in total.
+bucket is 29.5287 bps, which is more than the median trade pays in total.
 
 ### M3: the trader's own protection
 
@@ -202,9 +202,9 @@ bucket is 29.529 bps, which is more than the median trade pays in total.
 | Bounded swaps | 29, 76.316% of recovered orders |
 | Bounds inconsistent with the realized output | 0 |
 | Bounds violated by the outcome | 0 |
-| Headroom above the trader's bound | median 0.001 bps, p90 0.001, p99 30.0 |
+| Headroom above the trader's bound | median 0.001 bps, p90 0.0011, p99 30.0 |
 | Swaps that used all of their headroom | 27 of 29, 93.103% |
-| Excess shortfall of the exhausted swaps | median 0.740 bps, p90 1.426, p99 4.175 |
+| Excess shortfall of the exhausted swaps | median 0.7396 bps, p90 1.4266, p99 4.1757 |
 
 Two results, and the second is the more useful one.
 
@@ -231,9 +231,9 @@ the input side.
 
 | Field | Value |
 |---|---|
-| Ordering effect | median 0.000 bps, p90 0.625, p99 3.769, max 10.794 |
+| Ordering effect | median 0.000 bps, p90 0.6245, p99 3.7688, max 10.7941 |
 | Share of swaps with adverse ordering above 5 bps | 0.632% |
-| Excess impact, excluding ordering | median 0.340 bps |
+| Excess impact, excluding ordering | median 0.3393 bps |
 
 Intra-block ordering is a small part of the total on this universe. It is
 not zero and it is not harmless, but the median swap is not competing with
@@ -272,6 +272,36 @@ shortfall with every moving pool charging its lowest observed fee, and then
 with every moving pool charging its highest observed fee, moves the median
 excess shortfall by +0.057 and -0.099 basis points. The fee approximation
 does not materially affect the headline numbers.
+
+### Validation
+
+The metric is implemented twice, in `validation/independent_m1.py`. The second
+implementation shares no code with the production package: it derives the
+event topic with its own Keccak-256, decodes the Swap events with its own
+decoder, computes the prices with exact rational arithmetic where the
+production code uses hand written integer cross multiplication, and reads
+the events back from the chain rather than trusting the archive.
+
+| Check | Result |
+|---|---|
+| Swap events re-read from the chain | 4,835 events, 0 field mismatches, 0 missing |
+| Pool metadata re-read from the chain | 39 pools, 0 mismatches |
+| Published statistics against the independent statistics | 0 differences |
+| Published rows against the independent rows | 4,796 rows, 0 differences |
+
+The cross check earned its place: it found a floor division that truncated
+every shortfall downwards by up to 0.001 basis points, before the sign was
+applied, and that pushed one swap of 3,323 across the one basis point
+threshold. The share of swaps worse than one basis point moved from
+98.556% to 98.586% when the arithmetic was corrected. No definition,
+threshold, filter or fee treatment changed; the change log in
+[`METHODOLOGY.md`](METHODOLOGY.md) section 7 records it.
+
+The second implementation was written by the same author, and it is labelled
+that way everywhere. It catches coding errors, stale artifacts and decoding
+errors. It cannot catch a misconception held twice. An external
+reimplementation is still the most valuable contribution the project asks
+for, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to do it.
 
 ## 8. Reproduction
 
@@ -313,6 +343,7 @@ execution_index/
   snapshot.py    Dated snapshot, machine readable output and diffs
 scripts/         collect, compute, profiles, re-decode, fixtures, pipeline
 tests/           the offline test suite, including the golden fixtures
+validation/      a second implementation of M1, used as a cross check
 app/             Check, a static page with no backend
 data/            frozen universe, raw records, derived tables, fixtures
 snapshots/       dated published snapshots
@@ -388,7 +419,8 @@ Ninety seconds.
 | The Check page, with its values checked against the published data | Done |
 | Continuous scheduled collection | Awaiting a repository to run it in |
 | Long series across regimes | Requires the collection to run |
-| Independent reimplementation of M1 | Open |
+| A second implementation of M1, used as a cross check | Done, in `validation/`, and it runs on every push |
+| An external reimplementation of M1 | Open |
 | The paper | Written, at `paper/index.md`; the figures are still to be generated |
 | Testnet deployments | Planned |
 

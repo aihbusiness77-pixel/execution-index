@@ -237,6 +237,31 @@ snapshot.
 An independent implementation of M1 by a second person or a second language,
 on at least one pool over one day, with the outputs diffed. Status: open.
 
+A second implementation by the same author now exists, in
+`validation/independent_m1.py`. It shares no code with the production
+package: it derives the event topic with its own Keccak-256, decodes the
+Swap events from its own decoder, computes the prices with exact rational
+arithmetic where the production code uses hand written integer cross
+multiplication, and reads the events back from the chain rather than
+trusting the archive. Its result on the published window:
+
+| Check | Result |
+|---|---|
+| Swap events re-read from the chain | 4,835 events, 0 field mismatches, 0 missing |
+| Pool metadata re-read from the chain | 39 pools, 0 mismatches |
+| Published statistics against the independent statistics | 0 differences |
+| Published rows against the independent rows | 4,796 rows compared, 0 differences |
+
+The published report is `data/validation/independent_m1.json`, and the test
+suite runs the cross check on every push.
+
+This is a weaker validation than an external one, and it is labelled that way
+everywhere it appears. A second implementation by the same author catches
+coding errors, stale artifacts and decoding errors. It cannot catch a
+misconception that the author holds twice, because both implementations would
+be wrong in the same direction and the diff would be clean. Only an external
+reimplementation closes that gap, so the request for one stays open.
+
 ## 6. Known limitations, published not optional
 
 | Limitation | Consequence |
@@ -255,6 +280,7 @@ on at least one pool over one day, with the outputs diffed. Status: open.
 |---|---|---|
 | 2026-12-14 | Initial pre-registration | Method, thresholds, filters and the notional floor fixed before the final numbers exist |
 | 2026-12-14 | M3 redefined from a count of limit hits to the trader's own protection | A Uniswap V3 transaction reverts when the output falls below the trader's own minimum, so a successful trade can never violate its own bound and a hit count would always have been zero. The earlier draft of this definition is kept in `docs/planning/METHODOLOGY.md` |
+| 2026-12-14 | The shortfall is rounded once, at the end, instead of being truncated to three decimal places before it was used | A floor division truncated every shortfall downwards by up to 0.001 basis points, and it pushed one swap of 3,323 across the one basis point threshold. The defect was found by the second implementation in `validation/`, and it is a defect in the arithmetic, not in the definition: no metric definition, threshold, filter or fee treatment changed |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count
@@ -263,3 +289,15 @@ and it was corrected while the prototype was still being built, before any
 window was published. It is recorded here rather than quietly dropped
 because a reader comparing the two documents should be able to see what
 changed and why.
+
+The third row is recorded for the same reason. The definitions did not
+move. The arithmetic that implements them was corrected, the published
+numbers were recomputed from the same archive with the corrected
+arithmetic, and the figures in the README, the paper, the snapshot and the
+Check page were updated to match. The largest published change is the share
+of swaps worse than one basis point, which moves from 98.556 percent to
+98.586 percent because one swap of 3,323 sat within a thousandth of a basis
+point of the threshold. Every other published figure moves only in the
+fourth decimal place. The pre-registration commit and its tag are unchanged,
+and the reader can verify the size of the change by diffing the snapshot
+before and after it.

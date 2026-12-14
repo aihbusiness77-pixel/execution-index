@@ -114,7 +114,50 @@ The method, the reporting thresholds of 1, 5, 10, 50 and 100 basis points, the 1
 
 The commit that carries this hash is the commit that adds the hash, so the tag is the authoritative reference. A reader can verify the ordering with `git log --oneline` and `git show pre-registration`.
 
-## F09: Pending
+## F09: The second implementation of M1, December 14, 2026
+
+### Setup
+
+- A second implementation of M1 was written in `validation/independent_m1.py`, sharing no code with the production package.
+- It derives the Swap event topic with its own Keccak-256 implementation, decodes the events with its own decoder, computes the prices with exact rational arithmetic through `fractions.Fraction`, and re-reads the events and the pool metadata from the chain.
+- The comparison is strict: the independent implementation does not round its own results, so every published number is checked to be the correctly rounded form of the exact value.
+
+### Results
+
+| Check | Result |
+|---|---|
+| Swap events re-read from the chain | 4,835 events checked, 0 field mismatches, 0 missing from the archive |
+| Pool metadata re-read from the chain | 39 pools checked, 0 mismatches |
+| Published statistics against the independent statistics | 0 differences |
+| Published rows against the independent rows | 4,796 rows compared, 0 differences |
+| Worst row difference | 0.000049992 basis points, which is the rounding tolerance itself |
+
+### The defect it found
+
+The production implementation of the shortfall used a floor division, which truncated every value towards negative infinity before the sign was applied. The bias was at most 0.001 basis points and it was in the direction that makes execution look better than it is.
+
+The effect on the published numbers:
+
+| Figure | Before | After |
+|---|---|---|
+| Median gross shortfall | 5.296 | 5.2965 |
+| p90 gross shortfall | 6.049 | 6.0497 |
+| Share of swaps worse than 1 basis point | 98.556% | 98.586% |
+| Median excess shortfall | 0.381 | 0.3813 |
+
+One swap of 3,323 sat within a thousandth of a basis point of the one basis point threshold and was counted on the wrong side of it. Every other figure moved only in the fourth decimal place.
+
+### What this changed
+
+The arithmetic was corrected, the published numbers were recomputed from the same archive, the README, the paper, the snapshot and the Check page were updated to match, and the change was recorded in `METHODOLOGY.md` section 7 and in `DECISIONS.md` D17. No metric definition, threshold, filter or fee treatment changed, and the pre-registration tag is untouched.
+
+The cross check now runs on every push: `tests/test_validation.py` executes the second implementation against the committed archive and fails if it disagrees with the published summary.
+
+The limitation is stated everywhere the cross check appears: a second implementation by the same author catches coding errors, stale artifacts and decoding errors, but it cannot catch a misconception held twice. The request for an external reimplementation stays open.
+
+Two bugs were found in the second implementation itself while it was being written, both of them in its hand written Keccak-256: the round constants were incomplete in the first version, and one constant was mistyped in the second. The module now checks itself against the known digest of the empty string before it runs, which is the check that would have caught both.
+
+## F10: Pending
 
 | Item | Expected date |
 |---|---|
@@ -122,5 +165,5 @@ The commit that carries this hash is the commit that adds the hash, so the tag i
 | First seven day continuous collection window | January 10, 2027 |
 | First weekly snapshot | January 15, 2027 |
 | Validation results against external labels | January 20, 2027 |
-| Independent reimplementation of M1 on one pool over one day | Open, the highest value contribution the project asks for |
+| Independent reimplementation of M1 by a second person | Open, the highest value contribution the project asks for |
 

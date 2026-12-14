@@ -194,6 +194,45 @@ Reason: the judges are reading a measurement artifact. Every sentence in
 this repository is either a definition, a number with its window, or a
 limitation.
 
+## D17. The shortfall is rounded once, at the end
+
+The implementation of the shortfall used a floor division, which truncated
+every value towards negative infinity before the sign was applied. The
+bias was small, at most 0.001 basis points, and it was in the direction that
+makes execution look better than it is.
+
+Reason: the defect was found by the second implementation in `validation/`,
+which computes the same quantity with exact rational arithmetic. One swap of
+3,323 sat within a thousandth of a basis point of the one basis point
+threshold and was counted on the wrong side of it, which moved a published
+share by three hundredths of a percentage point.
+
+The fix is to compute the shortfall as an exact rational number and round it
+once, at the end, to four decimal places, with halves away from zero. The
+published aggregates and the published row table carry four decimal places,
+and the prose quotes the same figures, so the reader sees one number rather
+than a prose number and a table number.
+
+Cost: every published figure moved in the fourth decimal place, and the
+reader has to diff the snapshots to see it. That cost is smaller than the
+cost of publishing a measurement that is biased in the flattering direction.
+
+The definitions did not change. No threshold, no filter and no fee treatment
+changed. The pre-registration commit and its tag are unchanged.
+
+## D18. The second implementation is by the same author, and is labelled so
+
+`validation/independent_m1.py` is a second implementation of M1 that shares
+no code with the production package.
+
+Reason: it is the only cross check available at zero cost, and it found a
+real defect that the production test suite did not catch.
+
+Cost: it cannot catch a misconception held twice. The report, the README and
+the paper all say "by the same author" wherever the cross check is
+mentioned, and the request for an external reimplementation stays open in
+`CONTRIBUTING.md` and in `METHODOLOGY.md` section 5.5.
+
 ## Open questions
 
 | ID | Question | Owner |

@@ -10,9 +10,9 @@ abstract: >-
   and reports the distribution of the difference. The fee the pool actually
   charged is read on chain, so the cost that the published fee does not
   explain can be separated from the cost it does. In a window of 4,796 swaps
-  spanning 19,913 blocks, the median gross execution shortfall is 5.296
+  spanning 19,913 blocks, the median gross execution shortfall is 5.2965
   basis points, which is almost exactly the 5 basis point fee of the dominant
-  pool tier; the median excess beyond that fee is 0.381 basis points, but
+  pool tier; the median excess beyond that fee is 0.3813 basis points, but
   16.521 percent of swaps pay more than one basis point beyond the fee and
   1.204 percent pay more than five. The paper also reports a result about
   protection rather than cost: the trader's own minimum output is
@@ -338,31 +338,31 @@ cannot be attributed to a single pool.
 
 | View | n | median | p90 | p99 | max | min |
 |---|---|---|---|---|---|---|
-| Gross, including the pool fee | 3,323 | 5.296 | 6.049 | 31.304 | 59.529 | 0.090 |
-| Excess beyond the disclosed fee | 3,323 | 0.381 | 1.374 | 5.366 | 29.529 | -1.250 |
+| Gross, including the pool fee | 3,323 | 5.2965 | 6.0497 | 31.3043 | 59.5287 | 0.0902 |
+| Excess beyond the disclosed fee | 3,323 | 0.3813 | 1.3741 | 5.3664 | 29.5287 | -1.2492 |
 
 All values in basis points.
 
 | Threshold | Gross worse than | Excess worse than |
 |---|---|---|
-| 1 bps | 98.556% | 16.521% |
+| 1 bps | 98.586% | 16.521% |
 | 5 bps | 82.064% | 1.204% |
 | 10 bps | 3.461% | 0.211% |
 | 50 bps | 0.060% | 0.000% |
 | 100 bps | 0.000% | 0.000% |
 
 Without the notional floor, over all 4,796 collected swaps, the gross
-median is 5.312 basis points and the excess median is 0.438 basis points,
-with a p90 of 2.145 and a maximum of 570.152. The maximum is caused by
+median is 5.3122 basis points and the excess median is 0.4377 basis points,
+with a p90 of 2.1443 and a maximum of 570.1529. The maximum is caused by
 dust swaps whose fee is rounded to whole token units. The excluded swaps
-alone have an excess median of 0.700, a p90 of 2.845 and a p99 of 5.339.
+alone have an excess median of 0.7008, a p90 of 2.8443 and a p99 of 5.3393.
 
-The median gross shortfall of 5.296 basis points is almost exactly the
+The median gross shortfall of 5.2965 basis points is almost exactly the
 5 basis point fee of the dominant pool tier. That tier carries 66.85
 percent of the swaps in the window; the next largest, the 30 basis point
 tier, carries 8.27 percent, and fifteen distinct fee values appear across
 the window because five of the pools price dynamically. Once the fee is
-removed, the median excess is 0.381 basis points. That coincidence is the
+removed, the median excess is 0.3813 basis points. That coincidence is the
 reason both views are published: a single number would have hidden the
 entire decomposition.
 
@@ -375,21 +375,21 @@ a tenth of a basis point" is wrong for roughly one trade in six.
 
 | Bucket | Swaps | Median excess | p90 excess | p99 excess | Max excess | Median gross |
 |---|---|---|---|---|---|---|
-| under 100 USD | 1,473 | 0.700 | 2.845 | 5.339 | 570.152 | 5.486 |
-| 100 to 1,000 USD | 2,440 | 0.371 | 1.532 | 5.722 | 29.529 | 5.252 |
-| 1,000 to 10,000 USD | 870 | 0.397 | 0.933 | 2.698 | 17.602 | 5.365 |
-| 10,000 to 100,000 USD | 13 | 0.026 | 1.027 | 5.440 | 5.440 | 0.116 |
+| under 100 USD | 1,473 | 0.7008 | 2.8443 | 5.3393 | 570.1529 | 5.4866 |
+| 100 to 1,000 USD | 2,440 | 0.3707 | 1.532 | 5.7229 | 29.5287 | 5.2528 |
+| 1,000 to 10,000 USD | 870 | 0.3968 | 0.9339 | 2.698 | 17.6022 | 5.3645 |
+| 10,000 to 100,000 USD | 13 | 0.0251 | 1.0276 | 5.439 | 5.439 | 0.1151 |
 
 All values in basis points. The bucket above 100,000 USD is empty in this
 window.
 
 The size curve is flatter than the market expects. Between one hundred and
-ten thousand dollars the median excess shortfall barely moves: 0.371
-basis points and then 0.397. The cost of an ordinary trade on Arbitrum is
+ten thousand dollars the median excess shortfall barely moves: 0.3707
+basis points and then 0.3968. The cost of an ordinary trade on Arbitrum is
 dominated by the fee and by residual effects, not by the trade's own size.
 
 The tail is what carries the risk. The maximum excess shortfall in the 100
-to 1,000 dollar bucket is 29.529 basis points, which is more than the
+to 1,000 dollar bucket is 29.5287 basis points, which is more than the
 median trade pays in total. A trader who is exposed to the tail is exposed
 to something an order of magnitude worse than the typical experience, and
 the typical experience will not warn them.
@@ -408,9 +408,9 @@ for the arithmetic reason given in section 4.4.
 | Bounded swaps | 29, 76.316% of recovered orders |
 | Bounds inconsistent with the realized output | 0 |
 | Bounds violated by the outcome | 0 |
-| Headroom above the trader's bound | median 0.001 bps, p90 0.001, p99 30.0, max 30.0 |
+| Headroom above the trader's bound | median 0.001 bps, p90 0.0011, p99 30.0, max 30.0 |
 | Swaps that used all of their headroom | 27 of 29, 93.103% |
-| Excess shortfall of the exhausted swaps | median 0.740 bps, p90 1.426, p99 4.175 |
+| Excess shortfall of the exhausted swaps | median 0.7396 bps, p90 1.4266, p99 4.1757 |
 
 Two results, and the second is the more useful one.
 
@@ -447,9 +447,9 @@ luxury in that setting; it is the only public measurement available.
 
 | Field | Value |
 |---|---|
-| Ordering effect | median 0.000 bps, p90 0.625, p99 3.769, max 10.794, min -35.165 |
+| Ordering effect | median 0.000 bps, p90 0.6245, p99 3.7688, max 10.7941, min -35.1653 |
 | Share of swaps with adverse ordering above 5 bps | 0.632% |
-| Excess impact, excluding ordering | median 0.340 bps, p90 1.333, p99 5.680, max 46.261 |
+| Excess impact, excluding ordering | median 0.3393 bps, p90 1.3322, p99 5.68, max 46.2613 |
 
 Intra-block ordering is a small part of the total on this universe. It is
 not zero and it is not harmless, but the median swap is not competing with
@@ -472,17 +472,17 @@ its block looks identical to a swap that follows a large ordinary swap.
 
 | Venue class | Swaps | Median gross | Median excess | p90 excess | p99 excess |
 |---|---|---|---|---|---|
-| unidentified_direct_execution_contract | 1,578 | 5.314 | 0.351 | 1.039 | 2.540 |
-| unidentified_swap_proxy | 586 | 5.378 | 0.612 | 1.449 | 5.663 |
-| unidentified_uniswap_v3_adapter | 230 | 5.219 | 0.219 | 0.688 | 2.255 |
-| unidentified_private_swap_router | 207 | 5.669 | 0.791 | 3.193 | 5.975 |
-| unidentified_pool_manager_executor | 168 | 5.183 | 0.478 | 1.478 | 5.124 |
-| unlabeled_router | 363 | 5.290 | 0.519 | 2.277 | 11.096 |
-| uniswap_universal_router_deployment | 170 | 5.053 | 0.057 | 0.962 | 5.815 |
-| uniswap_v3_swaprouter02 | 9 | 5.646 | 0.646 | 0.822 | 0.822 |
-| uniswap_universal_router | 6 | 5.560 | 0.560 | 8.306 | 8.306 |
-| uniswap_v3_swaprouter | 2 | 59.525 | 29.525 | 29.529 | 29.529 |
-| unidentified_arbitrage_executor | 4 | 5.259 | 1.580 | 4.691 | 4.691 |
+| unidentified_direct_execution_contract | 1,578 | 5.3149 | 0.3506 | 1.0388 | 2.5392 |
+| unidentified_swap_proxy | 586 | 5.3786 | 0.6115 | 1.4485 | 5.6623 |
+| unidentified_uniswap_v3_adapter | 230 | 5.2187 | 0.2187 | 0.6872 | 2.2556 |
+| unidentified_private_swap_router | 207 | 5.6695 | 0.792 | 3.1929 | 5.9751 |
+| unidentified_pool_manager_executor | 168 | 5.1828 | 0.4778 | 1.479 | 5.1233 |
+| unlabeled_router | 363 | 5.2896 | 0.5191 | 2.2763 | 11.096 |
+| uniswap_universal_router_deployment | 170 | 5.0538 | 0.056 | 0.9623 | 5.8145 |
+| uniswap_v3_swaprouter02 | 9 | 5.6467 | 0.6467 | 0.8227 | 0.8227 |
+| uniswap_universal_router | 6 | 5.5597 | 0.5597 | 8.3067 | 8.3067 |
+| uniswap_v3_swaprouter | 2 | 59.5243 | 29.5243 | 29.5287 | 29.5287 |
+| unidentified_arbitrage_executor | 4 | 5.2584 | 1.5804 | 4.691 | 4.691 |
 
 The registry is published as `data/venues.json`. Every entry records the
 contract code size read on chain and the evidence for the label: a
@@ -526,9 +526,9 @@ extremes.
 
 | Scenario | Median excess bps | p90 excess bps | p99 excess bps |
 |---|---|---|---|
-| As measured | 0.438 | 2.145 | 5.366 |
-| Every moving pool at its lowest observed fee | 0.495 | 2.230 | 5.373 |
-| Every moving pool at its highest observed fee | 0.339 | 1.767 | 4.688 |
+| As measured | 0.4377 | 2.1443 | 5.3664 |
+| Every moving pool at its lowest observed fee | 0.4947 | 2.2295 | 5.3723 |
+| Every moving pool at its highest observed fee | 0.3387 | 1.7661 | 4.6873 |
 
 The median moves by +0.057 and -0.099 basis points. The fee approximation
 does not materially affect the headline numbers.
@@ -550,11 +550,43 @@ their raw logs, their raw transactions and their expected decoded values,
 are captured in `data/fixtures/` and replayed by continuous integration on
 every push.
 
+**A second implementation of M1.** The headline metric is implemented twice.
+The second implementation, in `validation/independent_m1.py`, shares no code
+with the production package: it derives the event topic with its own
+Keccak-256, decodes the Swap events with its own decoder, computes the
+prices with exact rational arithmetic where the production code uses hand
+written integer cross multiplication, and reads the events back from the
+chain rather than trusting the archive. It does not round its own results,
+so every published number is checked to be the correctly rounded form of the
+exact value.
+
+| Check | Result |
+|---|---|
+| Swap events re-read from the chain | 4,835 events, 0 field mismatches, 0 missing |
+| Pool metadata re-read from the chain | 39 pools, 0 mismatches |
+| Published statistics against the independent statistics | 0 differences |
+| Published rows against the independent rows | 4,796 rows compared, 0 differences |
+
+The cross check earned its place. It found a floor division in the
+production implementation that truncated every shortfall downwards by up to
+0.001 basis points before the sign was applied, which pushed one swap of
+3,323 across the one basis point threshold: the published share of swaps
+worse than one basis point moved from 98.556 percent to 98.586 percent when
+the arithmetic was corrected. No metric definition, threshold, filter or fee
+treatment changed, and the change is recorded in the method's change log.
+The cross check now runs on every push.
+
+This second implementation was written by the same author, and the paper
+says so rather than implying otherwise. It catches coding errors, stale
+artifacts and decoding errors. It cannot catch a misconception that the
+author holds twice, because both implementations would then be wrong in the
+same direction and the diff would be clean.
+
 **Independent reimplementation.** Status: open. A second implementation of
 M1, by a second person or in a second language, on at least one pool over
-one day, with the outputs diffed, is the single highest value
-contribution the project is asking for. It is listed as open in the
-methodology and in the contribution guide.
+one day, with the outputs diffed, is the single highest value contribution
+the project is asking for. It is listed as open in the methodology and in
+the contribution guide.
 
 # 6. Threats to validity
 

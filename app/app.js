@@ -7,7 +7,7 @@
  * sign a transaction, or connect to a wallet.
  *
  * Published values below are copied from:
- *   data/derived/summary.json  (generated 2026-12-14T00:28:15.199821Z)
+ *   data/derived/summary.json  (generated 2026-12-14)
  *   data/pools.json            (pool fees, addresses, and USD reserves)
  *   data/prices.json           (static token reference prices, fetched
  *                               2026-12-13T22:58:46.179039Z)
@@ -22,9 +22,9 @@
   const PRICE_DATE = "2026-12-13";
 
   const PUBLISHED_EXCESS_BPS = Object.freeze({
-    median: 0.381,
-    p90: 1.374,
-    p99: 5.366,
+    median: 0.3813,
+    p90: 1.3741,
+    p99: 5.3664,
   });
 
   const PROFILES = Object.freeze({

@@ -164,19 +164,37 @@ def shortfall_bps(
     Positive means the trader received a worse outcome than the reference.
     ``direction`` is ``token0_in`` or ``token1_in`` and flips the sign because
     the trader buys one side of the pair and sells the other.
+
+    The arithmetic is exact. Both prices are ratios of integers, so the
+    shortfall is a rational number of basis points. It is rounded exactly
+    once, at the end, to four decimal places, with halves away from zero.
+
+    The previous version truncated with floor division before applying the
+    sign, which biased every shortfall downwards by up to 0.001 basis points
+    and pushed one swap across the one basis point threshold. The defect was
+    found by the independent reimplementation in `validation/`, and the
+    method change log in `METHODOLOGY.md` records the fix.
     """
     r_num, r_den = realized
     f_num, f_den = reference
     if r_den == 0 or f_num == 0:
         return 0.0
-    # ratio = (r_num / r_den) / (f_num / f_den)
+    # ratio = (r_num / r_den) / (f_num / f_den); num / den is ratio - 1.
     num = r_num * f_den - f_num * r_den
     den = f_num * r_den
     if den == 0:
         return 0.0
-    scaled = (num * 10_000_000) // den  # bps with 3 decimal places
-    value = scaled / 1000
-    return -value if direction == "token0_in" else value
+    if direction == "token0_in":
+        # The trader sold token0 and received token1, so a realized price
+        # below the reference is worse.
+        num = -num
+    # value_bps = num / den * 10_000, rounded to four decimal places.
+    scaled = num * 10_000 * 10_000
+    if scaled >= 0:
+        rounded = (2 * scaled + den) // (2 * den)
+    else:
+        rounded = -((2 * -scaled + den) // (2 * den))
+    return rounded / 10_000
 
 
 @dataclass(frozen=True)
