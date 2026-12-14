@@ -12,8 +12,8 @@ type: software
 version: 0.1.0
 date-released: "2026-12-14"
 license: MIT
-repository-code: "https://github.com/OWNER/execution-index"
-url: "https://github.com/OWNER/execution-index"
+repository-code: "https://github.com/aihbusiness77-pixel/execution-index"
+url: "https://github.com/aihbusiness77-pixel/execution-index"
 keywords:
   - arbitrum
   - execution quality
@@ -27,11 +27,11 @@ authors:
 references:
   - type: standard
     title: "Methodology and pre-registration"
-    url: "https://github.com/OWNER/execution-index/blob/main/METHODOLOGY.md"
+    url: "https://github.com/aihbusiness77-pixel/execution-index/blob/main/METHODOLOGY.md"
   - type: standard
     title: "Published snapshot"
-    url: "https://github.com/OWNER/execution-index/blob/main/snapshots/2026-12-14.md"
+    url: "https://github.com/aihbusiness77-pixel/execution-index/blob/main/snapshots/2026-12-14.md"
   - type: database
     title: "Raw swap dataset"
-    url: "https://github.com/OWNER/execution-index/tree/main/data/archive"
+    url: "https://github.com/aihbusiness77-pixel/execution-index/tree/main/data/archive"
     notes: "NDJSON, one file per collection window, append only. Rebuildable from a public Arbitrum endpoint. The live windows are not committed; the durable compressed archive is under data/archive."

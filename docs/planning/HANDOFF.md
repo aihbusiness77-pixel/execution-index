@@ -5,10 +5,17 @@ work. Nothing in this list is a judgement call about the measurement: the
 method, the numbers and the artifacts are done and committed. These are
 accounts, a wallet and a voice.
 
-The project is at commit `7295051` on the `main` branch, with the
-pre-registration tagged at `3f2c4ec`.
+The project is at commit `535fda2` on the `main` branch, with the
+pre-registration tagged at `3f2c4ec`. The public repository is
+`github.com/aihbusiness77-pixel/execution-index`.
 
 ## H1. Create the GitHub repository and push (blocking, about twenty minutes)
+
+**Done on 2026-12-15.** The repository exists, it is public, and the whole
+history is pushed to `main`. The owner placeholder has been replaced with
+`aihbusiness77-pixel` in `README.md`, `paper/index.md` and `CITATION.cff`.
+
+The commands below are the ones that were used, kept for the record.
 
 This is the single item that blocks the rest. The collector, the
 continuous series and the weekly snapshots all run as GitHub Actions in

@@ -10,6 +10,10 @@ publishes the method before the results.
 The product view is called **Check**: a pre-trade tool that shows what a
 given trade is likely to cost, in basis points, before it is signed.
 
+Repository: <https://github.com/aihbusiness77-pixel/execution-index>
+Dataset: [`data/archive/`](data/archive) · Method: [`METHODOLOGY.md`](METHODOLOGY.md)
+· Latest snapshot: [`snapshots/`](snapshots) · Paper: [`paper/index.md`](paper/index.md)
+
 ---
 
 ## 1. Problem
@@ -325,7 +329,7 @@ for, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to do it.
 ## 8. Reproduction
 
 ```bash
-git clone https://github.com/OWNER/execution-index.git
+git clone https://github.com/aihbusiness77-pixel/execution-index.git
 cd execution-index
 bash scripts/reproduce.sh
 ```

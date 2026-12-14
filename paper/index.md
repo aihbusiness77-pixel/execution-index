@@ -634,7 +634,7 @@ Every number in this paper can be regenerated from a public Arbitrum
 endpoint.
 
 ```bash
-git clone https://github.com/OWNER/execution-index.git
+git clone https://github.com/aihbusiness77-pixel/execution-index.git
 cd execution-index
 bash scripts/reproduce.sh --collect 20000
 ```
