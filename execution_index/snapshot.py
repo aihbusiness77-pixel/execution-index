@@ -282,9 +282,15 @@ def diff(previous: dict[str, Any], current: dict[str, Any]) -> str:
         current.get("M4", {}).get("overall", {}).get("median"),
     )
     row(
-        "Limit hit rate",
-        previous.get("M3", {}).get("hit_rate_pct"),
-        current.get("M3", {}).get("hit_rate_pct"),
+        "M3 coverage of the trader's bound",
+        previous.get("M3", {}).get("coverage", {}).get("coverage_pct"),
+        current.get("M3", {}).get("coverage", {}).get("coverage_pct"),
+        "%",
+    )
+    row(
+        "M3 share of recovered orders with no bound",
+        previous.get("M3", {}).get("unprotected_share_pct"),
+        current.get("M3", {}).get("unprotected_share_pct"),
         "%",
     )
     lines.append("")
