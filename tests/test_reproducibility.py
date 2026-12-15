@@ -16,6 +16,7 @@ not against the whole archive, which would be a different measurement.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -114,12 +115,39 @@ class TestReproducibilityContract(unittest.TestCase):
         published.pop("generated_at", None)
         result.pop("generated_at", None)
         result.pop("_rows", None)
+        # The row table is a release asset, and the published snapshot
+        # carries its digest. The digest is checked against the file
+        # itself below, not against a recomputation, because the table is
+        # not committed to the repository.
+        published.pop("rows", None)
 
         self.assertEqual(
             json.dumps(result, sort_keys=True),
             json.dumps(published, sort_keys=True),
             "the metrics computed from the archived window differ from the published ones",
         )
+
+    def test_the_published_row_table_matches_its_digest(self) -> None:
+        # The row table is not committed: it is attached to a release, so
+        # that the repository does not grow by hundreds of megabytes with
+        # every publication. The published snapshot carries its digest,
+        # and a reader who downloads the file can check it.
+        published = self.published.get("rows")
+        if not published:
+            self.skipTest("the publication carries no row table")
+        path = os.path.join(ROOT, "data", "derived", published["file"])
+        if not os.path.exists(path):
+            self.skipTest("the row table is not in the working tree")
+        digest = hashlib.sha256()
+        with open(path, "rb") as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(block)
+        self.assertEqual(
+            digest.hexdigest(),
+            published["sha256"],
+            "the row table does not match the digest in the published snapshot",
+        )
+        self.assertEqual(os.path.getsize(path), published["bytes"])
 
     def test_the_metric_tables_carry_no_timestamp(self) -> None:
         with open(os.path.join(ROOT, "data", "derived", "summary.json"), encoding="utf-8") as handle:

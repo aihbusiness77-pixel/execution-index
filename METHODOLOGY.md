@@ -308,6 +308,8 @@ reimplementation closes that gap, so the request for one stays open.
 | 2026-12-15 | The metrics are computed by a streaming reader instead of one that holds the whole series in memory | The series is collected every ten minutes and it grows without bound. The earlier implementation held every swap and every derived row in memory, which cost about 2.6 kilobytes per swap and made a series of ten million swaps impossible to compute on a free runner. The reader now holds one collection window and a fixed set of columns. No metric definition, threshold, filter, fee treatment or published number changed: every section of the published summary is byte identical before and after, and the order of the rows in the published table follows the chain instead of the pools, which is a display order and not a measurement |
 | 2026-12-15 | The position of the trader's bound is discovered on a fixed prefix of the series and validated on the sample that follows it, and a profile that does not hold on that sample is discarded | The profiles were previously derived from the whole dataset, so they changed every time the series grew, which changed the way a trader's bound was decoded and therefore the published numbers. The sample is now the first transactions of the series in block order, which never change. Two profiles were added and two were discarded; the published numbers moved and were republished |
 | 2026-12-15 | The first collection window was collected again with the endpoint that serves archive state, and the publication covers the whole collection series rather than the first window | The first window carried 898 fee readings taken at the nearest available block. The same block range was collected again with every fee read at the swap's own block, and the archive keeps both collections with the later one winning, so the improvement is visible in the record. Publishing the series rather than one window is a choice about what the published artifact is: the index over everything collected so far, not over one early sample |
+| 2026-12-15 | The published row table is compressed and attached to a release, and the published snapshot carries its digest | The series grows by about a hundred thousand rows a day. Committed, the row table would add roughly sixty megabytes to every publication and the history would keep every version. The table is rebuilt from the archive by one command, and the digest in the snapshot lets a reader check the file they downloaded. The archive itself stays in the repository, and no metric definition, threshold, filter, fee treatment or published number changed |
+| 2026-12-15 | The collection run dispatches the next one, the schedule becomes a backstop, and the window bound is raised to 50,000 blocks | GitHub delays scheduled workflows when the platform is busy, and the series was measured with gaps of more than an hour. The window bound is set well above the roughly 8,000 blocks that the chain advances in ten minutes, so that a cycle that is missed is covered by the next one. This changes when the measurement is taken, not what it measures: the gaps that the earlier schedule left are published as gaps, and the bound closes them |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count
@@ -396,3 +398,30 @@ figures and the Check page were updated to match, and the diff between the
 two publications is published with them. The independent implementation
 re-read all 25,924 events from the chain and reproduced the published
 statistics and the published rows with no differences.
+
+The ninth row changes where the artefacts live, and the tenth changes
+when the measurement is taken. Neither changes what is measured, and
+neither moved a published number. The row table is compressed and
+attached to a release, because the series grows by about a hundred
+thousand rows a day and committing the table would add hundreds of
+megabytes to the repository's history for a file that the archive rebuilds
+in one command. The published snapshot carries the digest and the size of
+the table, so the file a reader downloads can be checked against the
+numbers they read.
+
+The collection now dispatches its own next run and the schedule is the
+backstop, because GitHub delays scheduled workflows when the platform is
+busy and the series was measured with gaps of more than an hour. The
+window bound was raised to 50,000 blocks, which is well above the roughly
+8,000 blocks that the chain advances in ten minutes, so that a cycle that
+is missed is covered by the next one instead of becoming a hole in the
+series. The gaps that the earlier schedule left are published as gaps in
+the coverage section of every snapshot; the new schedule closes them.
+
+The storage rule that comes with this was fixed in advance and is
+recorded in `DECISIONS.md` D27: when the archive passes 500 megabytes,
+the transaction calldata is dropped from the windows collected after that
+date, because the decoded trader's bound is already stored with every
+record and the calldata can be fetched from the chain by transaction hash.
+The rule is a threshold decided before the measurement, not a choice made
+after seeing a result.

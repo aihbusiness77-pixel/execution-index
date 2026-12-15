@@ -11,19 +11,30 @@ name: Collect
 # neither reads nor rewrites it: it only adds a window to it. A sparse
 # checkout with a partial clone keeps the job small however large the
 # archive becomes.
+#
+# The schedule alone is not enough. GitHub delays scheduled workflows
+# when the platform is busy, and the series was measured with gaps of
+# more than an hour between windows. So every run dispatches the next
+# one, and the schedule is the backstop that restarts the chain if it
+# breaks. A dispatch made with the repository token does create a new
+# run, which is the exception the platform documents.
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # The backstop. It fires off the minute so it never collides with the
+    # chain's own dispatch, and it restarts the chain if the chain stops.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       blocks:
         description: "The largest collection window, in blocks"
         required: false
-        default: "20000"
+        default: "50000"
 
 permissions:
   contents: write
+  # The dispatch of the next run needs this.
+  actions: write
 
 concurrency:
   group: write
@@ -48,6 +59,7 @@ jobs:
             /data/venues.json
             /data/prices.json
             /data/collector_state.json
+            /data/calldata_profiles.json
             /data/archive/index.json
           sparse-checkout-cone-mode: false
 
@@ -58,16 +70,21 @@ jobs:
       - name: Collect a raw window
         run: |
           python scripts/collect.py \
-            --blocks "${{ github.event.inputs.blocks || '20000' }}" \
+            --blocks "${{ github.event.inputs.blocks || '50000' }}" \
             --out data/raw
 
       - name: Archive the raw window
-        run: python scripts/archive_raw.py --raw data/raw --archive data/archive --remove
+        run: python scripts/archive_raw.py --raw data/raw --archive data/archive --remove --no-index
 
       - name: Commit the window
         run: |
           git config user.name "execution-index-bot"
           git config user.email "bot@users.noreply.github.com"
+          # The archive index is not committed here. It is a description
+          # of the archive that grows with every window, and rewriting it
+          # on every cycle would add a copy of it to the history every
+          # ten minutes. The daily snapshot job rebuilds it from the
+          # archive and commits it once a day.
           git add --sparse data/archive data/collector_state.json data/prices.json
           if git diff --cached --quiet; then
             echo "nothing new to commit"
@@ -75,3 +92,18 @@ jobs:
             git commit -m "data: collect window $(date -u +%Y%m%dT%H%M%SZ)"
             git push
           fi
+
+      - name: Dispatch the next collection
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Wait for the next ten minute boundary, so the windows are
+          # aligned and the chain of runs does not run faster than the
+          # chain itself.
+          now=$(date -u +%s)
+          next=$(( (now / 600 + 1) * 600 ))
+          sleep $(( next - now ))
+          gh api --method POST \
+            "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" \
+            -f ref=main
+          echo "the next collection is dispatched"

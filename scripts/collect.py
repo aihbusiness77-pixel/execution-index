@@ -36,7 +36,13 @@ OVERLAP_BLOCKS = 200
 # one cycle cannot request more than the endpoint will serve, and so that
 # a backlog is caught up in several windows rather than one very large
 # one that would not finish inside the workflow timeout.
-MAX_WINDOW_BLOCKS = 20_000
+#
+# The chain advances about thirteen thousand blocks an hour, and the
+# collection cycle is ten minutes, so a cycle normally covers about eight
+# thousand blocks. The bound is set well above that, so that a cycle that
+# is missed is covered by the next one instead of becoming a hole in the
+# series.
+MAX_WINDOW_BLOCKS = 50_000
 
 
 def main() -> int:

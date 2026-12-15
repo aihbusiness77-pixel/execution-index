@@ -19,7 +19,9 @@ the same day without one destroying the other.
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
+import lzma
 import os
 import shutil
 from datetime import date, datetime, timezone
@@ -27,6 +29,11 @@ from typing import Any
 
 # The subdirectory that holds the published snapshots.
 PUBLISHED_DIRECTORY = "published"
+
+# The published row table. It is compressed because the series grows by
+# about a hundred thousand rows a day, and an uncompressed table would add
+# hundreds of megabytes to every publication.
+ROW_TABLE_NAME = "swaps.csv.xz"
 
 
 def format_stats(stats: dict[str, Any]) -> str:
@@ -152,6 +159,9 @@ def render(result: dict[str, Any], snapshot_date: str, published: bool = False) 
         lines.append(f"| Blocks covered | {dataset_info['covered_blocks']} |")
         lines.append(f"| Blocks between the first and the last | {dataset_info['span_blocks']} |")
         lines.append(f"| Missing blocks | {dataset_info['gap_blocks']} |")
+        archive_bytes = dataset_info.get("archive_bytes")
+        if archive_bytes:
+            lines.append(f"| Archive size | {archive_bytes:,} bytes |")
         gaps = dataset_info.get("gaps", [])
         if gaps:
             lines.append("")
@@ -360,6 +370,15 @@ def diff(previous: dict[str, Any], current: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _digest(path: str) -> str:
+    """The SHA-256 of a file."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def write_snapshot(
     result: dict[str, Any],
     snapshots_directory: str,
@@ -388,22 +407,14 @@ def write_snapshot(
     payload = {key: value for key, value in result.items() if key not in ("_rows", "_rows_path")}
     payload["generated_at"] = datetime.now(timezone.utc).isoformat()
 
-    derived_path = os.path.join(derived_directory, "summary.json")
-    if publish:
-        os.makedirs(derived_directory, exist_ok=True)
-        with open(derived_path, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle, indent=2, sort_keys=True)
-            handle.write("\n")
-
-    machine_path = os.path.join(target_directory, f"{snapshot_date}.json")
-    with open(machine_path, "w", encoding="utf-8") as handle:
-        json.dump(payload, handle, indent=2, sort_keys=True)
-        handle.write("\n")
-
-    rows_path = os.path.join(derived_directory, "swaps.csv")
+    # The row table is written before the snapshot that describes it, so
+    # that the snapshot can carry the digest of the table. A reader who
+    # downloads the table can check it against the snapshot.
+    rows_path = os.path.join(derived_directory, ROW_TABLE_NAME)
     rows_source = result.get("_rows_path")
     rows = result.get("_rows", [])
     if publish:
+        os.makedirs(derived_directory, exist_ok=True)
         if rows_source and os.path.exists(rows_source):
             # The rows were written while the series was being read, so
             # they never had to be held in memory.
@@ -411,7 +422,7 @@ def write_snapshot(
                 shutil.copyfile(rows_source, rows_path)
         elif rows:
             columns = list(rows[0].keys())
-            with open(rows_path, "w", encoding="utf-8", newline="") as handle:
+            with lzma.open(rows_path, "wt", encoding="utf-8", newline="") as handle:
                 handle.write(",".join(columns) + "\n")
                 for row in rows:
                     handle.write(
@@ -420,6 +431,23 @@ def write_snapshot(
                         )
                         + "\n"
                     )
+        if os.path.exists(rows_path):
+            payload["rows"] = {
+                "file": ROW_TABLE_NAME,
+                "bytes": os.path.getsize(rows_path),
+                "sha256": _digest(rows_path),
+            }
+
+    derived_path = os.path.join(derived_directory, "summary.json")
+    if publish:
+        with open(derived_path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+
+    machine_path = os.path.join(target_directory, f"{snapshot_date}.json")
+    with open(machine_path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
+        handle.write("\n")
 
     snapshot_path = os.path.join(target_directory, f"{snapshot_date}.md")
     with open(snapshot_path, "w", encoding="utf-8") as handle:

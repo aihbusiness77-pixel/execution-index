@@ -58,13 +58,18 @@ def is_compressed(path: str) -> bool:
     return path.endswith(ARCHIVE_SUFFIXES)
 
 
-def open_window(path: str):
-    """Open a window for reading, whether it is compressed or not."""
+def open_text(path: str):
+    """Open a text file for reading, whether it is compressed or not."""
     if path.endswith(".gz"):
         return gzip.open(path, "rt", encoding="utf-8")
     if path.endswith(".xz"):
         return lzma.open(path, "rt", encoding="utf-8")
     return open(path, "r", encoding="utf-8")
+
+
+def open_window(path: str):
+    """Open a window for reading, whether it is compressed or not."""
+    return open_text(path)
 
 
 def window_paths(
@@ -377,6 +382,7 @@ def window_ranges(
                     "from_block": metadata.get("from_block"),
                     "to_block": metadata.get("to_block"),
                     "records": metadata.get("records"),
+                    "bytes": os.path.getsize(path),
                     "requested": True,
                 }
             )
@@ -398,6 +404,7 @@ def window_ranges(
                 "from_block": first,
                 "to_block": last,
                 "records": records,
+                "bytes": os.path.getsize(path),
                 "requested": False,
             }
         )
@@ -459,4 +466,10 @@ def coverage(
         # The windows the snapshot was computed from. A snapshot is pinned
         # to them, so it stays reproducible while the series grows.
         "window_names": [window_stem(entry["window"]) for entry in ranges],
+        # The size of the archive, because the archive is the database and
+        # a database that cannot be cloned is not a public dataset. The
+        # growth is the measured rate of the chain, not of the schedule.
+        # It is the size of the windows the snapshot covers, so that it
+        # stays a property of the pinned measurement.
+        "archive_bytes": sum(int(entry.get("bytes") or 0) for entry in ranges),
     }

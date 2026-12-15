@@ -155,7 +155,30 @@ first numbers.
 snapshots accumulate. The purpose of the continuous series is to make the
 later windows comparable to this one.
 
-## 9. The fee is never subtracted twice, but the gross view is not a counterfactual
+## 9. The repository is the database, and the database grows
+
+**What it prevents.** The archive holds every swap in every covered block,
+and it grows with the chain rather than with the schedule: about 12.9 MB a
+day compressed at the measured rate. A repository that cannot be cloned is
+not a public dataset, so the storage is bounded by a rule that was fixed
+before the measurement rather than after it.
+
+**What it affects.** The published row table is attached to a release
+rather than committed, because the series grows by about a hundred
+thousand rows a day. The published snapshot carries the digest and the
+size of the table, so the file a reader downloads can be checked against
+the numbers the snapshot states. The archive itself stays in the
+repository.
+
+**The rule.** When the archive passes 500 megabytes, the transaction
+calldata is dropped from the windows collected after that date. The
+decoded trader's bound is already stored with every record, and the
+calldata can be fetched from the chain by transaction hash, so the
+measurement survives. The cost is that an improved decoder cannot be
+applied to those windows without fetching their calldata again. The rule
+and the measurement of its effect are in `DECISIONS.md` D27.
+
+## 10. The fee is never subtracted twice, but the gross view is not a counterfactual
 
 **What it prevents.** The gross shortfall is not "the cost without the
 fee". It is the total cost against the reference price. The excess
@@ -170,7 +193,7 @@ be separated without traces.
 **What the project does.** It publishes the components separately and does
 not name them more precisely than they are.
 
-## 10. Amounts are stored as decimal strings, and the arithmetic is exact
+## 11. Amounts are stored as decimal strings, and the arithmetic is exact
 
 **What it prevents.** Nothing, but it is worth stating because it is a
 deliberate cost.
@@ -181,7 +204,7 @@ amount in the raw records and in the derived rows is therefore stored as a
 decimal string, and the price ratios are computed with integer arithmetic
 rather than by dividing floats.
 
-## 11. The project has one author and no independent reimplementation
+## 12. The project has one author and no independent reimplementation
 
 **What it prevents.** The results have not been checked by a second
 implementation.

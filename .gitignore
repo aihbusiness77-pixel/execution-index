@@ -30,6 +30,17 @@ data/cache/
 data/_probe_*.json
 data/pools_test.json
 
+# The published row table is a release asset rather than a committed file.
+# It is about three hundred and fifty bytes a row and the series grows by
+# about a hundred thousand rows a day, so committing it would add
+# hundreds of megabytes to every publication. It is regenerated from the
+# archive by scripts/publish.py, and the digest of the published table is
+# in the published snapshot, so a reader can check the file they
+# downloaded.
+data/derived/swaps.csv
+data/derived/swaps.csv.xz
+data/derived/swaps.building.csv.xz
+
 # Working caches. They are regenerated on every collection run and would
 # only add churn to the history. The durable form is the archive.
 data/fee_schedule.json

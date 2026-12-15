@@ -418,6 +418,105 @@ Cost: a reader now has two families of snapshot to choose from. The names
 say which is which, and the publication says in its first paragraph that
 it is the one the documents quote.
 
+## D27. The storage rule is fixed in advance, with a threshold
+
+The archive is the database and it grows with the chain, not with the
+schedule: every swap in every covered block is one record, and the
+measured rate is about 12.9 MB a day compressed, about 127 bytes a
+record. At that rate the series reaches 500 MB in about five weeks and
+one gigabyte in about eleven, which is the buildathon's length.
+
+The archive is therefore given a rule now, rather than a decision later.
+When the archive passes 500 MB, the transaction calldata is dropped from
+the windows collected after that date. The threshold is fixed here, in
+advance, so that the rule cannot be chosen to flatter a result.
+
+What the rule does and does not change is measured rather than assumed.
+The decoded trader's bound is already stored with every record, and the
+calldata is about 35 percent of the compressed archive. The measurement
+was made by copying the archive, removing the calldata from every record
+of the copy and recomputing: M1, M2, M4, M5 and the fee sensitivity are
+identical, and M3 changes, because the stored decoding of the windows
+that were collected before the empirical profiles were rebuilt does not
+carry the bounds those profiles locate.
+
+So the rule is not applied to the windows that are already in the
+archive. It applies to the windows collected after the threshold is
+reached, and for those windows the stored decoding and the decoded
+decoding agree, which is checked rather than assumed. The check is a
+script: `python scripts/check_calldata_pruning.py` computes the metrics
+twice over the same windows, once with the calldata and once with it
+removed, and prints the sections that differ. It runs in continuous
+integration.
+
+The measurement also found a defect that the rule depends on. The
+collection workflow checks the repository out sparsely, and the sparse
+checkout did not include the file that holds the empirical profiles. The
+collector therefore decoded the trader's bound without them, so the
+bounds that the profiles locate were not stored with the records. The
+published numbers were never affected, because the reader decodes the
+bound again when it loads the dataset, but the stored fields and the
+decoded fields disagreed. The checkout now includes the file, and a test
+checks that every file the collector reads is in it.
+
+The cost is real: after the threshold, a decoder that improves cannot be
+applied to the old windows without fetching their calldata again. The
+collector can fetch it, by block range, from the chain, and the
+transaction hash of every record is in the archive. The cost is paid
+knowingly, and it is smaller than the alternative, which is a repository
+that cannot be cloned.
+
+The measurement behind this decision is a script, not a claim:
+`python scripts/check_calldata_pruning.py` computes the metrics twice
+over the same windows, once with the calldata and once with it removed,
+and prints the sections that differ. It runs in continuous integration.
+
+## D28. The row table is a release asset, not a committed file
+
+The row table is one line per swap, with the price the swap faced, the
+price it got, the shortfall, the fee and the trader's bound. It is about
+350 bytes a row before compression and about 75 after, and the series
+grows by about a hundred thousand rows a day. Committed, it would add
+roughly sixty megabytes to every publication, and the history keeps every
+version, so the repository would grow by hundreds of megabytes for a file
+that the archive can rebuild in one command.
+
+It is therefore attached to a release, one release per publication, and
+the published snapshot carries its SHA-256 and its size. A reader who
+downloads the file can check it against the snapshot, and a reader with
+the repository can rebuild it exactly with
+`python scripts/publish.py --date <date>`, which recomputes the metrics
+from the archive, writes the row table, redraws the figures and attaches
+the file.
+
+The archive itself stays in the repository. It is the evidence, it is
+append only, and it is what makes the claim that a fresh checkout
+rebuilds every published number true.
+
+## D29. The collection chain dispatches itself, and the schedule is the backstop
+
+GitHub delays scheduled workflows when the platform is busy. The series
+was measured with gaps of more than an hour between windows, and a gap is
+a hole in the measurement: it is published as a gap, but a hole in the
+evidence is a hole in the evidence.
+
+Every collection run now dispatches the next one, at the next ten minute
+boundary. A dispatch made with the repository token does create a new
+run, which is the exception the platform documents, so the chain needs no
+secret and no account. The schedule remains, on the half hour, as the
+backstop that restarts a chain that has stopped. A run that fails does
+not dispatch the next one, so a broken chain is a visible break rather
+than a tight loop of failures.
+
+The window bound was raised from 20,000 blocks to 50,000. The chain
+advances about 8,000 blocks in ten minutes, so the bound now covers a
+missed cycle and a backlog is caught up in a few windows instead of
+thirteen.
+
+Cost: the chain holds the shared write lock while it waits for the next
+boundary, so the daily snapshot waits for it. That is at most ten
+minutes, once a day.
+
 ## Open questions
 
 | ID | Question | Owner |

@@ -3,6 +3,16 @@ name: CI
 on:
   push:
     branches: [main]
+    # The collector commits a window every ten minutes. Those commits
+    # carry data and no code, and the daily snapshot job checks the
+    # numbers against the archive, so the test suite does not run for
+    # every window. It runs when the code changes, which is when it can
+    # catch something.
+    paths-ignore:
+      - "data/archive/**"
+      - "data/collector_state.json"
+      - "data/prices.json"
+      - "data/raw/**"
   pull_request:
   workflow_dispatch:
 
@@ -13,7 +23,7 @@ jobs:
   test:
     name: Test suite
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +42,12 @@ jobs:
 
       - name: Check that the published venue registry matches the code
         run: python scripts/build_venues.py --check
+
+      - name: Check that the published row table matches its published digest
+        run: python scripts/check_calldata_pruning.py
+
+      - name: Check that the published numbers are reproduced from the archive
+        run: python scripts/verify_published.py
 
       - name: Check that the package has no third party imports
         run: |

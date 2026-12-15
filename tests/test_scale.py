@@ -117,6 +117,23 @@ class TestScale(unittest.TestCase):
         # price, so the first measured row is the ninth swap.
         self.assertEqual(rows[0]["block_number"], "1000002")
 
+    def test_the_row_table_can_be_written_compressed(self) -> None:
+        import csv
+        import os
+        import tempfile
+
+        from execution_index.dataset import open_text
+
+        directory = tempfile.mkdtemp(prefix="execution-index-scale-")
+        path = os.path.join(directory, "swaps.csv.xz")
+        result = compute(
+            synthetic_swaps(2_000), collect_rows=False, csv_path=path
+        )
+        with open_text(path) as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(len(rows), result["coverage"]["swaps_measured"])
+        self.assertEqual(rows[0]["block_number"], "1000002")
+
     def test_a_stream_out_of_block_order_is_refused(self) -> None:
         swaps = list(synthetic_swaps(100))
         swapped = swaps[50:]

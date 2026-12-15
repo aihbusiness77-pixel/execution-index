@@ -41,13 +41,49 @@ class TestFigures(unittest.TestCase):
     def setUpClass(cls) -> None:
         with open(os.path.join(ROOT, "data", "derived", "summary.json"), "r", encoding="utf-8") as handle:
             cls.summary = json.load(handle)
+        cls.windows = cls.summary.get("dataset", {}).get("window_names") or []
 
     def regenerate(self) -> dict[str, str]:
-        """Run the figure script into a temporary directory."""
+        """Run the figure script into a temporary directory.
+
+        The row table is not committed to the repository: it is a release
+        asset, because the series grows by about a hundred thousand rows a
+        day and committing it would add hundreds of megabytes to every
+        publication. The test rebuilds it from the archive, which is the
+        same thing a reader would do, and that also checks that the
+        committed figures can be rebuilt from the archive alone.
+        """
         directory = tempfile.mkdtemp(prefix="execution-index-figures-")
         self.addCleanup(shutil.rmtree, directory, True)
+        rows = os.path.join(directory, "swaps.csv.xz")
+        computed = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(ROOT, "scripts", "compute.py"),
+                "--publish",
+                "--windows",
+                ",".join(self.windows),
+                "--derived",
+                directory,
+                "--snapshots",
+                os.path.join(directory, "snapshots"),
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(computed.returncode, 0, computed.stderr)
         result = subprocess.run(
-            [sys.executable, SCRIPT, "--out", directory],
+            [
+                sys.executable,
+                SCRIPT,
+                "--out",
+                directory,
+                "--rows",
+                rows,
+                "--summary",
+                os.path.join(directory, "summary.json"),
+            ],
             cwd=ROOT,
             capture_output=True,
             text=True,

@@ -109,7 +109,7 @@ The full definitions, the thresholds and the change log are in
 | Pool universe | 47 pools, frozen in `data/pools.json` |
 | Protocols covered | Uniswap V3, Camelot, SushiSwap V3, Ramses |
 | Selection rule | Top 40 by 24 hour volume, plus 7 low volume pools above a liquidity floor |
-| Raw format | NDJSON, one file per collection window, append only |
+| Raw format | NDJSON, one file per collection window, compressed with LZMA, append only |
 | Raw record fields | block, transaction hash, log index, pool, token amounts, decimals, fee, fee provenance, sqrt price, tick, transaction destination, transaction calldata, venue class, trader bound, USD price |
 | Integer amounts | Stored as decimal strings, never as JSON numbers |
 | Collection | Public JSON-RPC only, no paid indexer, no API key |
@@ -118,6 +118,24 @@ The full definitions, the thresholds and the change log are in
 Every number in this repository can be regenerated from a public Arbitrum
 endpoint. The collector is append only: it never deletes and never rewrites
 history, and it records the block range it covered.
+
+### Where the data lives
+
+| Artefact | Where it is | Why |
+|---|---|---|
+| The raw archive, one compressed window per collection cycle | `data/archive/`, in the repository | The repository is the database. A fresh checkout rebuilds every published number from it. |
+| The archive index | `data/archive/index.json` | A description of the archive: one line per window, with its block range, record count and size. It is rebuilt from the archive by the daily snapshot job. |
+| The published numbers | `data/derived/summary.json` and `snapshots/published/` | The snapshot is the citable artefact, and it is pinned to the windows it was computed from. |
+| The row table, one row per swap | Attached to the release [`data-2026-12-15`](https://github.com/aihbusiness77-pixel/execution-index/releases/tag/data-2026-12-15), as `swaps.csv.xz` | It is about 75 bytes a row compressed and the series grows by about a hundred thousand rows a day, so committing it would add hundreds of megabytes to every publication. It is regenerated from the archive by one command, and the published snapshot carries its SHA-256, so a reader can check the file they downloaded against the numbers they read. |
+
+The archive grows at about 12.9 MB a day at the current rate. The rule for
+what happens when it gets large was fixed in advance and is published in
+[`DECISIONS.md`](DECISIONS.md): if the archive passes 500 MB, the
+transaction calldata is dropped from the windows collected after that
+date, because the decoded trader's bound is already stored with every
+record and the calldata can be fetched from the chain by transaction hash.
+Nothing else about the record changes, and the rule is not a choice made
+after seeing a result.
 
 ## 6. Metrics and definitions
 
@@ -429,19 +447,28 @@ Design constraints that shaped it:
 
 ## 10. The collection cycle
 
-Two workflows run on a schedule, and neither needs a secret.
+Two workflows run, and neither needs a secret.
 
 | Workflow | When | What it does |
 |---|---|---|
-| Collect | every 10 minutes | Reads a fresh window from the public endpoint, archives it, commits it |
+| Collect | every 10 minutes, and again on demand | Reads a fresh window from the public endpoint, archives it, commits it, and dispatches the next run |
 | Snapshot | every day at 05:17 UTC | Rebuilds the profiles, recomputes the metrics over the whole series, redraws the figures, publishes a dated snapshot |
+
+The schedule alone was not enough. GitHub delays scheduled workflows when
+the platform is busy, and the series was measured with gaps of more than an
+hour between windows. So every collection run now dispatches the next one,
+and the schedule is the backstop that restarts the chain if it breaks. A
+dispatch made with the repository token does create a new run, which is
+the exception the platform documents.
 
 The collector state is committed with the archive. The collection runner is
 a fresh checkout every time, so without that state every window would
 start from the head of the chain and leave a gap behind it. The windows
 overlap on purpose: a cycle that was missed is collected again rather than
 skipped, and a window that could not be read completely is not published at
-all.
+all. The bound of 50,000 blocks per cycle is set well above the roughly
+8,000 blocks that the chain advances in ten minutes, so that a cycle that
+is missed is covered by the next one instead of becoming a hole.
 
 Every window records the block range that was asked for. The snapshot
 publishes the ranges that were covered and the blocks that were missed, so
@@ -456,6 +483,11 @@ exact, including for the pools whose fee tier moves.
 The archive is compressed with LZMA rather than gzip. On the collected data
 it is about a third smaller, and the archive grows by several megabytes a
 day.
+
+The archive index is not committed by every collection cycle. It describes
+the archive and it grows with every window, so rewriting it every ten
+minutes would add a copy of it to the history every ten minutes. The daily
+snapshot job rebuilds it from the archive and commits it once a day.
 
 The snapshot is the citable artifact. Each dated snapshot carries the
 metric tables, the block range, the coverage and the limitations, and each

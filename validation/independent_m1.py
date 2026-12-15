@@ -71,6 +71,15 @@ PLACES = 4
 TOLERANCE = 0.5 * 10 ** (-PLACES)
 
 
+def open_text(path: str):
+    """Open a text file for reading, whether it is compressed or not."""
+    if path.endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8")
+    if path.endswith(".xz"):
+        return lzma.open(path, "rt", encoding="utf-8")
+    return open(path, "r", encoding="utf-8", newline="")
+
+
 # --- a minimal JSON-RPC client, written from scratch ------------------------
 
 
@@ -740,12 +749,14 @@ def _row_diff(rows: list[dict]) -> dict[str, Any]:
     published digit. A row that is off by more than that is a defect in
     one of the two implementations.
     """
-    path = os.path.join("data", "derived", "swaps.csv")
+    path = os.path.join("data", "derived", "swaps.csv.xz")
+    if not os.path.exists(path):
+        path = os.path.join("data", "derived", "swaps.csv")
     if not os.path.exists(path):
         return {"compared": 0, "differences": 0, "note": "the published rows are missing"}
 
     published_rows: dict[tuple[str, str, int], dict] = {}
-    with open(path, "r", encoding="utf-8", newline="") as handle:
+    with open_text(path) as handle:
         for row in csv.DictReader(handle):
             key = (row["pool_address"], row["tx_hash"], int(row["log_index"]))
             published_rows[key] = row

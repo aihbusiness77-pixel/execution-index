@@ -23,8 +23,11 @@ from execution_index.pools import load_universe  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The envelope carries a generation time. The metric tables do not.
-ENVELOPE_KEYS = ("generated_at",)
+# The envelope carries a generation time. The metric tables do not. The
+# row table is a release asset rather than a committed file, so its digest
+# is checked against the file when the file is in the working tree and is
+# otherwise left alone.
+ENVELOPE_KEYS = ("generated_at", "rows")
 
 
 def load_json(path: str) -> dict:
@@ -66,6 +69,27 @@ def main() -> int:
         result.pop(key, None)
     result.pop("_rows", None)
 
+    # The row table is not committed: it is attached to a release. When it
+    # is in the working tree, its digest is checked against the digest the
+    # published snapshot carries.
+    rows = load_json(args.summary).get("rows")
+    rows_path = os.path.join(ROOT, "data", "derived", rows["file"]) if rows else None
+    rows_checked = "the row table is not in the working tree"
+    if rows and rows_path and os.path.exists(rows_path):
+        import hashlib
+
+        digest = hashlib.sha256()
+        with open(rows_path, "rb") as handle:
+            for block in iter(lambda: handle.read(1 << 20), b""):
+                digest.update(block)
+        if digest.hexdigest() != rows["sha256"]:
+            print(
+                "the row table does not match the digest in the published summary",
+                file=sys.stderr,
+            )
+            return 1
+        rows_checked = "the row table matches the digest in the published summary"
+
     differences = []
     for section in sorted(set(published) | set(result)):
         before = published.get(section)
@@ -80,6 +104,7 @@ def main() -> int:
                 "windows_checked": published.get("dataset", {}).get("window_names"),
                 "sections_compared": len(published),
                 "sections_that_differ": differences,
+                "row_table": rows_checked,
             },
             indent=2,
         )

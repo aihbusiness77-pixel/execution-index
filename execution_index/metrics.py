@@ -24,6 +24,7 @@ from __future__ import annotations
 import bisect
 import glob
 import json
+import lzma
 import math
 import os
 from array import array
@@ -882,7 +883,14 @@ def compute(
     handle = None
     if csv_path:
         os.makedirs(os.path.dirname(os.path.abspath(csv_path)), exist_ok=True)
-        handle = open(csv_path, "w", encoding="utf-8", newline="")
+        # The row table is compressed when the name says so. The series
+        # grows by about a hundred thousand rows a day, and an
+        # uncompressed table would add hundreds of megabytes to every
+        # publication.
+        if ".xz" in os.path.basename(csv_path):
+            handle = lzma.open(csv_path, "wt", encoding="utf-8", newline="")
+        else:
+            handle = open(csv_path, "w", encoding="utf-8", newline="")
         handle.write(",".join(ROW_COLUMNS) + "\n")
 
     pool_state: dict[str, _PoolState] = {}

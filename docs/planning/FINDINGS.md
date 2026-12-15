@@ -273,7 +273,63 @@ numbers and was republished; the streaming refactor and the compression
 did not move a single published number, and that is stated as it is
 measured.
 
-## F13: Pending
+## F13: The repository has to stay clonable, December 15, 2026
+
+### Setup
+
+- The archive grows with the chain, not with the schedule: about 12.9 MB a
+  day compressed, about 127 bytes a record, and the buildathon is eleven
+  weeks away.
+- The archive index was being rewritten and committed on every collection
+  cycle, and the row table was committed on every publication.
+- The schedule was measured with gaps of more than an hour between
+  windows.
+
+### The defects
+
+| Defect | What would have happened | Fix |
+|---|---|---|
+| The archive index was rewritten and committed every ten minutes | The index grows with the archive, so every commit added a copy of it to the history, and the history keeps every copy: about eleven gigabytes over the buildathon for a file that describes the archive | The collection job does not write the index at all. The daily snapshot job rebuilds it from the archive and commits it once a day. |
+| The row table was committed on every publication | The table is about 350 bytes a row and grows by about a hundred thousand rows a day. Committed, it would add roughly sixty megabytes to every publication, and the history keeps every version | The table is compressed and attached to a release, one release per publication, and the published snapshot carries its SHA-256 and its size. It is rebuilt from the archive by one command |
+| The schedule alone was the trigger | GitHub delays scheduled workflows when the platform is busy. The series was measured with gaps of more than an hour, and a gap is a hole in the evidence | Every collection run dispatches the next one at the next ten minute boundary. The schedule stays as the backstop, on the half hour, and restarts a chain that has stopped |
+| The window bound was 20,000 blocks | The chain advances about 8,000 blocks in ten minutes, so a cycle that was missed needed three cycles to close the gap, and the series was left open for a long time | The bound is 50,000 blocks, so a missed cycle is covered by the next one and a backlog is caught up in a few windows |
+| The sparse checkout of the collection workflow did not include the file that holds the empirical profiles | The collector decoded the trader's output bound without the profiles, so the bounds the profiles locate were not stored with the records. The published numbers were never affected, because the reader decodes the bound again when it loads the dataset, but the stored fields and the decoded fields disagreed, and the storage rule could not have been applied to those windows | The file is in the checkout, and a test checks that every file the collector reads is in it |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The archive growth, measured over six windows | 4,061,824 bytes for 99,191 unique blocks, 40.9 bytes a block, 12.9 MB a day at the chain's rate |
+| The archive with the calldata removed | 83.3 bytes a record instead of 126.6, a saving of 35 percent |
+| The archive without the calldata and without the transaction hash | 46.9 bytes a record, and the hash is the key that makes a record verifiable, so it stays |
+| The published numbers with the calldata removed from every record | M1, M2, M4, M5 and the fee sensitivity identical; M3 changes, because the stored decoding of the windows collected before the profiles were rebuilt does not carry the bounds those profiles locate |
+| The same measurement over the window collected after the fix | The stored decoding and the decoded decoding agree, so the rule is safe for the windows collected from now on |
+| The row table, compressed | 1,931,048 bytes for 25,885 rows, 74.6 bytes a row, against 9,057,194 uncompressed |
+| A dispatch made with the repository token | Creates a new run, which is the exception the platform documents |
+
+### What this changed
+
+The storage rule was fixed in advance and published in `DECISIONS.md` D27:
+when the archive passes 500 megabytes, the transaction calldata is dropped
+from the windows collected after that date, because the decoded trader's
+bound is stored with every record and the calldata can be fetched from the
+chain by transaction hash. The threshold was chosen before the measurement
+and not after it, and the measurement of what the rule would do to M3 is
+published with it.
+
+The change is recorded in `METHODOLOGY.md` section 7 and in
+`docs/limitations.md` section 9. No metric definition, threshold, filter or
+fee treatment changed, and no published number moved.
+
+One consequence is still open. The windows that were collected before the
+sparse checkout was fixed keep a stored decoding that does not carry the
+bounds the empirical profiles locate. The published numbers are unaffected,
+because the reader decodes the bound again when it loads the dataset, but
+the archive is not self-describing for those windows. The collector can
+collect a range again over the same blocks, and the later collection wins,
+so the repair is a maintenance run rather than a rewrite.
+
+## F14: Pending
 
 | Item | Expected date |
 |---|---|

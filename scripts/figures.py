@@ -1,7 +1,7 @@
 """Generate the paper's figures as SVG, from the published row table.
 
-The figures are produced from `data/derived/swaps.csv`, which is itself
-produced by the pipeline from the archived raw window. The script writes
+The figures are produced from `data/derived/swaps.csv.xz`, which is itself
+produced by the pipeline from the archived raw windows. The script writes
 plain SVG with no dependencies and no timestamps, so the output is byte
 identical for identical input and the test suite can check that.
 
@@ -27,6 +27,9 @@ import sys
 from xml.sax import saxutils
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from execution_index import dataset  # noqa: E402
 
 # A restrained palette: one accent, one secondary, greys for everything
 # that is scaffolding.
@@ -161,7 +164,7 @@ class Canvas:
 
 def load_rows(path: str) -> list[dict]:
     rows: list[dict] = []
-    with open(path, "r", encoding="utf-8", newline="") as handle:
+    with dataset.open_text(path) as handle:
         for row in csv.DictReader(handle):
             rows.append(row)
     return rows
@@ -541,7 +544,9 @@ def figure_ordering(rows: list[dict], summary: dict) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rows", default=os.path.join(ROOT, "data", "derived", "swaps.csv"))
+    parser.add_argument(
+        "--rows", default=os.path.join(ROOT, "data", "derived", "swaps.csv.xz")
+    )
     parser.add_argument("--summary", default=os.path.join(ROOT, "data", "derived", "summary.json"))
     parser.add_argument("--out", default=os.path.join(ROOT, "paper", "figures"))
     args = parser.parse_args()

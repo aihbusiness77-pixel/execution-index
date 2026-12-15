@@ -166,6 +166,14 @@ def main() -> int:
         action="store_true",
         help="rebuild the index from the archive and do nothing else",
     )
+    parser.add_argument(
+        "--no-index",
+        action="store_true",
+        help="do not write the archive index; the index is a description of "
+        "the archive that grows with every window, and the collection job "
+        "does not commit it, because rewriting it on every cycle would add "
+        "a copy of it to the history every ten minutes",
+    )
     args = parser.parse_args()
 
     if args.reindex:
@@ -196,8 +204,24 @@ def main() -> int:
             if os.path.exists(metadata):
                 os.remove(metadata)
 
-    index = update_index(args.archive, results)
+    if args.no_index:
+        windows = []
+        for name in sorted(os.listdir(args.archive)):
+            if name.endswith(".ndjson.xz") or name.endswith(".ndjson.gz"):
+                windows.append(name)
+        print(
+            json.dumps(
+                {
+                    "archive": args.archive,
+                    "windows": len(windows),
+                    "index": "not written",
+                },
+                indent=2,
+            )
+        )
+        return 0
 
+    index = update_index(args.archive, results)
     print(
         json.dumps(
             {

@@ -10,7 +10,7 @@ record of what the whole collection series measured.
 
 With `--publish` the *published* snapshot is written instead, under
 `snapshots/published/<date>.`, and the published derivation is rewritten:
-`data/derived/summary.json` and `data/derived/swaps.csv`. Those are the
+`data/derived/summary.json` and `data/derived/swaps.csv.xz`. Those are the
 artefacts the figures and the documents are built from, so they move only
 when a publication is deliberate. The daily snapshot workflow runs without
 it, and the series keeps growing around a published derivation that stays
@@ -77,7 +77,7 @@ def main() -> int:
     rows_path = None
     if args.publish:
         os.makedirs(args.derived, exist_ok=True)
-        rows_path = os.path.join(args.derived, "swaps.csv.building")
+        rows_path = os.path.join(args.derived, "swaps.building.csv.xz")
     result = metrics.compute(swaps, collect_rows=False, csv_path=rows_path)
     if not result["coverage"]["swaps_measured"]:
         print("no raw records found", file=sys.stderr)
