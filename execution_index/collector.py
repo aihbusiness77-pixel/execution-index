@@ -89,6 +89,7 @@ def collect(
     fee_probe_step: int = 500,
     head_block: int | None = None,
     head_timestamp: int | None = None,
+    keep_calldata: bool = True,
 ) -> dict[str, Any]:
     """Collect swaps for the universe over a block range into an NDJSON file."""
     os.makedirs(out_directory, exist_ok=True)
@@ -237,7 +238,13 @@ def collect(
         calldata = transaction.get("input") or ""
         record["tx_to"] = target
         record["tx_selector"] = calldata[:10].lower() if calldata else None
-        record["tx_input"] = calldata
+        # The calldata is the largest part of a record. When the archive
+        # has passed the pre-registered threshold, it is not stored, and
+        # the decoded trader's bound that was read from it stays in the
+        # record. The transaction hash stays too: it is the key that makes
+        # a record verifiable, and it is how the calldata is fetched
+        # again if a better decoder comes later.
+        record["tx_input"] = calldata if keep_calldata else None
         venue_class, venue_address = registry.classify(target, record["pool_address"])
         record["venue_class"] = venue_class
         record["venue_address"] = venue_address
@@ -281,6 +288,11 @@ def collect(
         # archive rather than assumed by it.
         "head_block": head_block,
         "head_timestamp": head_timestamp,
+        # Whether the transaction calldata was stored. The storage rule
+        # in DECISIONS.md D27 drops it from the windows collected after
+        # the archive passes 500 megabytes, and the record says which
+        # windows those are.
+        "calldata_stored": bool(keep_calldata),
         "pools": len(universe),
         "pools_failed": pools_failed,
         "records": len(records),

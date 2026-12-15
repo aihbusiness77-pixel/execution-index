@@ -484,6 +484,22 @@ The archive is compressed with LZMA rather than gzip. On the collected data
 it is about a third smaller, and the archive grows by several megabytes a
 day.
 
+Every snapshot publishes what the archive costs and what it will cost: the
+bytes it holds, the records it holds, the bytes a block of chain costs, the
+rate the chain runs at, the day the archive passes the pre-registered
+threshold and the projected size at the submission deadline. The rate is
+measured from the chain, and the collector records the head of the chain
+and its timestamp in every window, so the archive measures the rate on its
+own.
+
+The archive has a storage rule that was fixed before the measurement rather
+than after it: when the archive passes 500 megabytes, the transaction
+calldata is dropped from the windows collected after that date. The decoded
+trader's bound is already stored with every record, and the calldata can be
+fetched from the chain by transaction hash, so the measurement survives. The
+collector applies the rule itself, on the day the threshold is reached, and
+each window records whether it kept its calldata.
+
 The archive index is not committed by every collection cycle. It describes
 the archive and it grows with every window, so rewriting it every ten
 minutes would add a copy of it to the history every ten minutes. The daily

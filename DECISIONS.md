@@ -466,6 +466,14 @@ transaction hash of every record is in the archive. The cost is paid
 knowingly, and it is smaller than the alternative, which is a repository
 that cannot be cloned.
 
+The rule is applied by the collector, not by a person. The collector
+measures the archive before it collects, and when the measurement says the
+threshold has been reached, the windows it writes from that point on do
+not carry the calldata. Every window records whether it kept its calldata,
+so a reader can see which windows the rule applies to. A rule that waits
+for somebody to remember it is a rule that is applied on the day somebody
+remembers.
+
 The measurement behind this decision is a script, not a claim:
 `python scripts/check_calldata_pruning.py` computes the metrics twice
 over the same windows, once with the calldata and once with it removed,

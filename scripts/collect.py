@@ -18,6 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from execution_index.collector import collect, load_json, refresh_prices, save_json  # noqa: E402
+from execution_index.dataset import STORAGE_THRESHOLD_BYTES  # noqa: E402
 from execution_index.pools import load_universe  # noqa: E402
 from execution_index.rpc import (  # noqa: E402
     BATCH_ENDPOINT,
@@ -43,6 +44,20 @@ OVERLAP_BLOCKS = 200
 # is missed is covered by the next one instead of becoming a hole in the
 # series.
 MAX_WINDOW_BLOCKS = 50_000
+
+
+def archive_bytes(directory: str) -> int:
+    """The size of the archive, which is what the storage rule is about."""
+    total = 0
+    if not os.path.isdir(directory):
+        return total
+    for name in os.listdir(directory):
+        if name.endswith(".ndjson.xz") or name.endswith(".ndjson.gz"):
+            try:
+                total += os.path.getsize(os.path.join(directory, name))
+            except OSError:
+                continue
+    return total
 
 
 def main() -> int:
@@ -87,6 +102,17 @@ def main() -> int:
         action="store_true",
         help="do not write the collector state, for a window that is collected "
         "again over a range the series has already passed",
+    )
+    parser.add_argument(
+        "--archive",
+        default="data/archive",
+        help="the archive the storage rule is measured against",
+    )
+    parser.add_argument(
+        "--keep-calldata",
+        action="store_true",
+        help="keep the transaction calldata even when the archive has passed "
+        "the pre-registered threshold; the rule is in DECISIONS.md D27",
     )
     args = parser.parse_args()
 
@@ -142,6 +168,29 @@ def main() -> int:
     tx_rpc = JsonRpc(args.tx_rpc)
     state_rpc = JsonRpc(args.state_rpc)
 
+    # The storage rule. It was fixed in advance, in DECISIONS.md D27: when
+    # the archive passes 500 megabytes, the transaction calldata is dropped
+    # from the windows collected after that date. The decoded trader's
+    # bound is stored with every record, and the calldata can be fetched
+    # from the chain by transaction hash, so the measurement survives.
+    # The rule is applied here, by the collector, rather than by a person,
+    # so that it happens on the day the threshold is reached and not on
+    # the day somebody remembers.
+    archived = archive_bytes(args.archive)
+    keep_calldata = args.keep_calldata or archived < STORAGE_THRESHOLD_BYTES
+    if keep_calldata:
+        print(
+            f"the archive holds {archived:,} bytes, below the "
+            f"{STORAGE_THRESHOLD_BYTES:,} byte threshold, so the transaction "
+            "calldata is kept"
+        )
+    else:
+        print(
+            f"the archive holds {archived:,} bytes, at or above the "
+            f"{STORAGE_THRESHOLD_BYTES:,} byte threshold, so the transaction "
+            "calldata is dropped from this window onwards"
+        )
+
     # The head of the chain and its timestamp. The window may stop short
     # of the head, because the window is bounded, so the head is recorded
     # separately: it is what lets the archive measure the rate of the
@@ -169,6 +218,7 @@ def main() -> int:
         state_rpc=state_rpc,
         head_block=head_block,
         head_timestamp=head_timestamp,
+        keep_calldata=keep_calldata,
     )
 
     # A window with a hole in it is not published. If a pool could not be
