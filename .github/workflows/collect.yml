@@ -75,9 +75,11 @@ jobs:
         id: check
         # The collector writes the time of its last run into the state
         # file every cycle, and that file is committed with the window.
-        # A heartbeat that is older than two cycles means the chain has
-        # stopped.
-        run: python scripts/chain_heartbeat.py --max-age-minutes 20
+        # A heartbeat that is older than one cycle and a little means the
+        # chain has stopped. The threshold can be short, because a
+        # backstop that starts a second link by mistake is harmless: the
+        # claim lets only one link dispatch, and the other one dies.
+        run: python scripts/chain_heartbeat.py --max-age-minutes 12
 
   collect:
     name: Collect and publish

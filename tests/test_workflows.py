@@ -158,6 +158,21 @@ class TestTheChain(unittest.TestCase):
             "the backstop fires less often than every ten minutes",
         )
 
+    def test_the_heartbeat_threshold_is_short(self) -> None:
+        # GitHub delays scheduled workflows, and the delay was measured
+        # at up to twenty minutes. A long threshold means the chain is
+        # down for the sum of the two. The threshold can be short now,
+        # because a backstop that starts a second link by mistake is
+        # harmless: the claim lets only one link dispatch.
+        body = job_bodies(workflow_text()).get("heartbeat", "")
+        match = re.search(r"--max-age-minutes (\d+)", body)
+        self.assertIsNotNone(match)
+        self.assertLessEqual(
+            int(match.group(1)),
+            15,
+            "the heartbeat threshold is longer than the schedule's delay",
+        )
+
     def test_the_dispatch_is_claimed_before_it_is_made(self) -> None:
         # Exactly one link of the chain may dispatch the next run. The
         # claim is a push, so of two links that read the same counter

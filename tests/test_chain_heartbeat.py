@@ -42,14 +42,14 @@ class TestTheHeartbeat(unittest.TestCase):
         path = self.write_state((now - timedelta(minutes=2)).isoformat())
         age = age_minutes(path, now)
         self.assertIsNotNone(age)
-        self.assertLess(age, 25)
+        self.assertLess(age, 12)
 
     def test_a_stale_heartbeat_is_not(self) -> None:
         now = datetime.now(timezone.utc)
         path = self.write_state((now - timedelta(minutes=40)).isoformat())
         age = age_minutes(path, now)
         self.assertIsNotNone(age)
-        self.assertGreater(age, 25)
+        self.assertGreater(age, 12)
 
     def test_a_missing_state_is_no_heartbeat(self) -> None:
         now = datetime.now(timezone.utc)
