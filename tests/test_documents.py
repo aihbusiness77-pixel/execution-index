@@ -27,10 +27,12 @@ README = os.path.join(ROOT, "README.md")
 PAPER = os.path.join(ROOT, "paper", "index.md")
 DECK = os.path.join(ROOT, "DECK.md")
 
-# The documents name the snapshot their numbers come from.
+# The documents name the snapshot their numbers come from. The name is the
+# label of the publication: the date, and the time when the day carries
+# more than one publication.
 SNIPPET = re.compile(
     r"The numbers in this document are from the\s+"
-    r"\[(\d{4}-\d{2}-\d{2}) published snapshot\]"
+    r"\[(\d{4}-\d{2}-\d{2}(?:T\d{6}Z)?) published snapshot\]"
 )
 
 

@@ -16,6 +16,15 @@ it. It does four things, in order:
    read.
 4. Commits the published artefacts and pushes them.
 
+Every publication has a label. It is the date of the publication, and
+when a day carries more than one publication, the date and the time of
+the second one and of the ones after it: 2026-12-15, then
+2026-12-15T091500Z. The label is the name of the snapshot files, the tag
+of the release and the string the documents cite, so every publication
+keeps its own row table and its own digest. Nothing is ever overwritten:
+the script refuses to publish over a label that exists, and it refuses to
+replace the asset of a release that exists.
+
 Usage:
     python scripts/publish.py --date 2026-12-15
     python scripts/publish.py --date 2026-12-15 --windows a,b,c
@@ -31,9 +40,19 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from execution_index import dataset  # noqa: E402
+from execution_index.snapshot import next_publication_label  # noqa: E402
 
 # The release that carries the published row table.
 RELEASE_PREFIX = "data-"
+
+# The directory that holds the publications.
+PUBLISHED = os.path.join(ROOT, "snapshots", "published")
+
+# The archive, which is the database.
+ARCHIVE = os.path.join(ROOT, "data", "archive")
 
 
 def run(command: list[str], capture: bool = False) -> subprocess.CompletedProcess:
@@ -58,6 +77,54 @@ def windows_from_the_published_summary() -> list[str]:
     with open(path, "r", encoding="utf-8") as handle:
         summary = json.load(handle)
     return list(summary.get("dataset", {}).get("window_names") or [])
+
+
+def read_published(label: str) -> dict | None:
+    """The publication with this label, if it exists."""
+    path = os.path.join(PUBLISHED, f"{label}.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def archive_window_names() -> list[str]:
+    """Every window in the archive, oldest collection first."""
+    return [
+        dataset.window_stem(path)
+        for path in dataset.window_paths(None, ARCHIVE)
+    ]
+
+
+def same_publication(before: dict, after: dict) -> bool:
+    """Whether two payloads are the same publication.
+
+    The generation time is the only thing that is allowed to differ: it
+    says when the publication was computed, not what it says.
+    """
+    left = {key: value for key, value in before.items() if key != "generated_at"}
+    right = {key: value for key, value in after.items() if key != "generated_at"}
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
+def released_digest(tag: str) -> str | None:
+    """The digest of the row table a release carries, if it carries one."""
+    result = subprocess.run(
+        ["gh", "release", "view", tag, "--json", "assets"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        return None
+    try:
+        assets = json.loads(result.stdout).get("assets", [])
+    except json.JSONDecodeError:
+        return None
+    for asset in assets:
+        if asset.get("name") == "swaps.csv.xz":
+            return str(asset.get("digest") or "")
+    return None
 
 
 def release_notes(date: str, summary: dict) -> str:
@@ -94,7 +161,18 @@ def release_notes(date: str, summary: dict) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True, help="the date of the publication")
+    parser.add_argument(
+        "--date",
+        required=True,
+        help="the date of the publication",
+    )
+    parser.add_argument(
+        "--label",
+        default=None,
+        help="the label of the publication, which is the name of its files "
+        "and the tag of its release; by default the date, or the date and "
+        "the time when the day already carries a publication",
+    )
     parser.add_argument(
         "--windows",
         default=None,
@@ -118,11 +196,25 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    windows = args.windows
-    if windows is None:
-        windows = ",".join(windows_from_the_published_summary())
-    elif windows == "all":
-        windows = None
+    # The label is decided before anything is written, so that the
+    # snapshot, the summary, the release and the documents all name the
+    # same publication.
+    label = args.label or next_publication_label(PUBLISHED, args.date)
+    existing = read_published(label)
+
+    # The windows are resolved before anything is computed. The archive
+    # keeps growing while a publication is being made, and a publication
+    # that named a different set of windows than the one it was computed
+    # from would not be reproducible.
+    if args.windows == "all":
+        windows = archive_window_names()
+    elif args.windows:
+        windows = [name.strip() for name in args.windows.split(",") if name.strip()]
+    elif existing:
+        # A publication that is being resumed keeps the windows it names.
+        windows = list(existing.get("dataset", {}).get("window_names") or [])
+    else:
+        windows = windows_from_the_published_summary()
 
     compute = [
         sys.executable,
@@ -130,43 +222,72 @@ def main() -> int:
         "--publish",
         "--date",
         args.date,
+        "--label",
+        label,
     ]
     if windows:
-        compute.extend(["--windows", windows])
+        compute.extend(["--windows", ",".join(windows)])
     run(compute)
-    run([sys.executable, "scripts/figures.py"])
-    run([sys.executable, "scripts/sync_app.py"])
 
     rows_path = os.path.join(ROOT, "data", "derived", "swaps.csv.xz")
     summary_path = os.path.join(ROOT, "data", "derived", "summary.json")
     with open(summary_path, "r", encoding="utf-8") as handle:
         summary = json.load(handle)
+    if summary.get("publication_label") != label:
+        print(
+            "the published summary does not carry the label of the "
+            "publication, so nothing was uploaded",
+            file=sys.stderr,
+        )
+        return 1
+    if existing is not None and not same_publication(existing, summary):
+        print(
+            f"the publication {label} exists and says something else. A "
+            "publication is immutable: choose another label, or let the "
+            "script pick one.",
+            file=sys.stderr,
+        )
+        return 1
 
-    tag = f"{RELEASE_PREFIX}{args.date}"
+    run([sys.executable, "scripts/figures.py"])
+    run([sys.executable, "scripts/sync_app.py"])
+
+    tag = f"{RELEASE_PREFIX}{label}"
     if not args.no_upload and os.path.exists(rows_path):
-        notes = release_notes(args.date, summary)
+        notes = release_notes(label, summary)
         notes_path = os.path.join(
-            os.environ.get("TEMP", "."), f"execution-index-release-{args.date}.md"
+            os.environ.get("TEMP", "."), f"execution-index-release-{label}.md"
         )
         with open(notes_path, "w", encoding="utf-8") as handle:
             handle.write(notes)
-        existing = subprocess.run(
+        released = subprocess.run(
             ["gh", "release", "view", tag],
             cwd=ROOT,
             capture_output=True,
             text=True,
         )
-        if existing.returncode == 0:
-            run(
-                [
-                    "gh",
-                    "release",
-                    "upload",
-                    tag,
-                    rows_path,
-                    "--clobber",
-                ]
-            )
+        if released.returncode == 0:
+            # A release that already exists carries the row table of a
+            # publication that was already made. Replacing the file would
+            # break the promise that a published table is immutable, and
+            # the reader who downloaded it would be left with a file that
+            # no longer matches the digest in the snapshot. When the file
+            # is the one this publication names, the release is already
+            # the right one and nothing is done.
+            digest = released_digest(tag)
+            published_digest = str(summary.get("rows", {}).get("sha256") or "")
+            if digest == f"sha256:{published_digest}":
+                print(
+                    f"the release {tag} already carries the row table of "
+                    "this publication"
+                )
+            else:
+                print(
+                    f"the release {tag} already exists, so its row table is "
+                    "left alone. A publication is immutable.",
+                    file=sys.stderr,
+                )
+                return 1
         else:
             run(
                 [
@@ -175,7 +296,7 @@ def main() -> int:
                     "create",
                     tag,
                     "--title",
-                    f"Execution Index row table, {args.date}",
+                    f"Execution Index row table, {label}",
                     "--notes-file",
                     notes_path,
                     rows_path,
@@ -227,13 +348,13 @@ def main() -> int:
                 "git",
                 "commit",
                 "-m",
-                f"publish: the series as of {args.date}",
+                f"publish: the series as of {label}",
             ]
         )
         run(["git", "push", "origin", "main"])
 
     print()
-    print(f"published {args.date}")
+    print(f"published {label}")
     return 0
 
 

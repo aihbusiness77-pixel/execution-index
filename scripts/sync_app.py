@@ -48,10 +48,18 @@ def read_text(path: str) -> str:
         return handle.read()
 
 
-def published_date(summary: dict) -> str:
-    """The date of the publication the summary belongs to."""
+def published_label(summary: dict) -> str:
+    """The label of the publication the summary belongs to.
+
+    The summary carries the label, and the file it names is the
+    publication. The search by content is the fallback for a summary that
+    was written before the label existed.
+    """
     if not os.path.isdir(PUBLISHED):
         raise SystemExit("snapshots/published is missing")
+    carried = str(summary.get("publication_label") or "")
+    if carried and os.path.exists(os.path.join(PUBLISHED, carried + ".json")):
+        return carried
     names = sorted(
         name[:-5] for name in os.listdir(PUBLISHED) if name.endswith(".json")
     )
@@ -60,9 +68,19 @@ def published_date(summary: dict) -> str:
         candidate.pop("generated_at", None)
         reference = dict(summary)
         reference.pop("generated_at", None)
+        reference.pop("publication_label", None)
+        candidate.pop("publication_label", None)
         if json.dumps(candidate, sort_keys=True) == json.dumps(reference, sort_keys=True):
             return name
     raise SystemExit("no published snapshot matches data/derived/summary.json")
+
+
+def published_date(summary: dict) -> str:
+    """The date of the publication, which the commands are dated by."""
+    date = summary.get("dataset", {}).get("date")
+    if date:
+        return str(date)
+    return published_label(summary)[:10]
 
 
 def last_pool_mids(windows: list[str], archive: str) -> dict[str, tuple[int, int]]:
@@ -93,15 +111,17 @@ def replace_once(text: str, pattern: str, replacement: str, what: str) -> str:
     return updated
 
 
-def update_script(text: str, summary: dict, date: str, mids: dict[str, tuple[int, float]]) -> str:
+def update_script(
+    text: str, summary: dict, label: str, date: str, mids: dict[str, tuple[int, float]]
+) -> str:
     excess = summary["M1"]["excess_beyond_disclosed_fee"]
     generated = summary.get("generated_at", "")
 
     text = replace_once(
         text,
-        r"const SNAPSHOT_DATE = \"[0-9-]+\";",
-        f'const SNAPSHOT_DATE = "{date}";',
-        "the snapshot date",
+        r"const SNAPSHOT_DATE = \"[0-9A-Za-z\-]+\";",
+        f'const SNAPSHOT_DATE = "{label}";',
+        "the snapshot label",
     )
     for key in ("median", "p90", "p99"):
         text = replace_once(
@@ -149,7 +169,9 @@ def update_script(text: str, summary: dict, date: str, mids: dict[str, tuple[int
     return "\n".join(lines)
 
 
-def update_page(text: str, summary: dict, date: str, generated: str) -> str:
+def update_page(
+    text: str, summary: dict, label: str, date: str, generated: str
+) -> str:
     m1 = summary["M1"]
     excess = m1["excess_beyond_disclosed_fee"]
     shares = m1["excess_threshold_shares_pct"]
@@ -182,11 +204,11 @@ def update_page(text: str, summary: dict, date: str, generated: str) -> str:
     )
 
     # The profile options and their hint.
-    for key, label in (("median", "Median"), ("p90", "p90"), ("p99", "p99")):
+    for key, name in (("median", "Median"), ("p90", "p90"), ("p99", "p99")):
         text = replace_once(
             text,
-            rf'<option value="{key}">{label} — [0-9.]+ bps</option>',
-            f'<option value="{key}">{label} — {round(float(excess[key]), 3)} bps</option>',
+            rf'<option value="{key}">{name} — [0-9.]+ bps</option>',
+            f'<option value="{key}">{name} — {round(float(excess[key]), 3)} bps</option>',
             f"the {key} option",
         )
     text = replace_once(
@@ -240,10 +262,10 @@ def update_page(text: str, summary: dict, date: str, generated: str) -> str:
     )
 
     # The percentile tiles.
-    for key, label in (("median", "Median"), ("p90", "p90"), ("p99", "p99")):
+    for key, name in (("median", "Median"), ("p90", "p90"), ("p99", "p99")):
         text = replace_once(
             text,
-            rf"(<p>{label}</p>\s*<strong>)[0-9.]+(</strong>)",
+            rf"(<p>{name}</p>\s*<strong>)[0-9.]+(</strong>)",
             rf"\g<1>{round(float(excess[key]), 3)}\g<2>",
             f"the {key} tile",
         )
@@ -265,7 +287,7 @@ def update_page(text: str, summary: dict, date: str, generated: str) -> str:
         text,
         r"generated [0-9T:+\-\.Z]+\. The corresponding narrative snapshot is <code>snapshots/[0-9\-A-Za-z/]+\.md</code>",
         f"generated {generated}. The corresponding narrative snapshot is "
-        f"<code>snapshots/published/{date}.md</code>",
+        f"<code>snapshots/published/{label}.md</code>",
         "the source note",
     )
     text = replace_once(
@@ -355,6 +377,7 @@ def main() -> int:
     args = parser.parse_args()
 
     summary = read_json(args.summary)
+    label = published_label(summary)
     date = published_date(summary)
     windows = summary.get("dataset", {}).get("window_names") or []
     if not windows:
@@ -375,8 +398,10 @@ def main() -> int:
         if address in decimals
     }
 
-    script_text = update_script(read_text(args.script), summary, date, mids)
-    page_text = update_page(read_text(args.page), summary, date, summary.get("generated_at", ""))
+    script_text = update_script(read_text(args.script), summary, label, date, mids)
+    page_text = update_page(
+        read_text(args.page), summary, label, date, summary.get("generated_at", "")
+    )
     page_text = update_chain(page_text)
 
     if args.check:
@@ -395,7 +420,12 @@ def main() -> int:
         handle.write(script_text)
     with open(args.page, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(page_text)
-    print(json.dumps({"date": date, "windows": windows, "pools_quoted": len(mids)}, indent=2))
+    print(
+        json.dumps(
+            {"publication": label, "date": date, "windows": windows, "pools_quoted": len(mids)},
+            indent=2,
+        )
+    )
     return 0
 
 

@@ -31,10 +31,12 @@ from execution_index.snapshot import write_snapshot
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE = os.path.join(ROOT, "data", "archive")
 
-# The documents name the snapshot their numbers come from.
+# The documents name the snapshot their numbers come from. The name is the
+# label of the publication: the date, and the time when the day carries
+# more than one publication.
 SNIPPET = re.compile(
     r"The numbers in this document are from the\s+"
-    r"\[(\d{4}-\d{2}-\d{2}) published snapshot\]"
+    r"\[(\d{4}-\d{2}-\d{2}(?:T\d{6}Z)?) published snapshot\]"
 )
 
 

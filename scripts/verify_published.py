@@ -23,11 +23,11 @@ from execution_index.pools import load_universe  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The envelope carries a generation time. The metric tables do not. The
-# row table is a release asset rather than a committed file, so its digest
-# is checked against the file when the file is in the working tree and is
-# otherwise left alone.
-ENVELOPE_KEYS = ("generated_at", "rows")
+# The envelope carries a generation time and the label of the publication.
+# The metric tables do not. The row table is a release asset rather than a
+# committed file, so its digest is checked against the file when the file
+# is in the working tree and is otherwise left alone.
+ENVELOPE_KEYS = ("generated_at", "rows", "publication_label")
 
 
 def load_json(path: str) -> dict:

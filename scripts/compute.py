@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from execution_index import dataset, metrics  # noqa: E402
 from execution_index.pools import load_universe  # noqa: E402
-from execution_index.snapshot import write_snapshot  # noqa: E402
+from execution_index.snapshot import next_publication_label, write_snapshot  # noqa: E402
 
 
 def main() -> int:
@@ -40,6 +40,13 @@ def main() -> int:
     parser.add_argument("--snapshots", default="snapshots")
     parser.add_argument("--pools", default="data/pools.json")
     parser.add_argument("--date", default=None)
+    parser.add_argument(
+        "--label",
+        default=None,
+        help="the label of the publication, which is the name of its files "
+        "and the tag of its release; by default the date, or the date and "
+        "the time when the day already carries a publication",
+    )
     parser.add_argument(
         "--publish",
         action="store_true",
@@ -86,8 +93,21 @@ def main() -> int:
     result["dataset"] = dataset.coverage(
         args.raw, args.archive, windows, args.date or datetime.date.today().isoformat()
     )
+
+    label = args.label
+    if label is None and args.publish:
+        published_directory = os.path.join(args.snapshots, "published")
+        label = next_publication_label(
+            published_directory, result["dataset"].get("date", "")
+        )
+
     paths = write_snapshot(
-        result, args.snapshots, args.derived, args.date, publish=args.publish
+        result,
+        args.snapshots,
+        args.derived,
+        args.date,
+        publish=args.publish,
+        label=label,
     )
     if rows_path and os.path.exists(rows_path):
         os.remove(rows_path)

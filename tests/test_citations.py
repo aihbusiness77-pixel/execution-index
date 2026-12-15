@@ -16,9 +16,13 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from execution_index.snapshot import publication_labels  # noqa: E402
 
 # The documents a judge reads, and what they have to carry.
 JUDGE_DOCUMENTS = (
@@ -134,12 +138,10 @@ class TestTheDocumentsQuoteThePublication(unittest.TestCase):
     def previous_publication(self) -> dict | None:
         """The publication before the current one."""
         directory = os.path.join(ROOT, "snapshots", "published")
-        names = sorted(
-            name for name in os.listdir(directory) if name.endswith(".json")
-        )
-        if len(names) < 2:
+        labels = publication_labels(directory)
+        if len(labels) < 2:
             return None
-        return load_json(os.path.join(directory, names[-2]))
+        return load_json(os.path.join(directory, f"{labels[-2]}.json"))
 
     def test_the_check_page_is_in_sync(self) -> None:
         # The page is written by a script, so it is checked by that script.

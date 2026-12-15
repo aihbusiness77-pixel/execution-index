@@ -87,10 +87,20 @@ def load_wallet(path: str) -> tuple[int, str]:
 
 
 def published_date(summary: dict) -> str:
+    """The label of the publication.
+
+    It is the label rather than the date, because the contract carries
+    the publication itself: a day may carry more than one publication,
+    and each of them is a different set of numbers with a different
+    digest.
+    """
+    label = str(summary.get("publication_label") or "")
+    if label:
+        return label
     generated = str(summary.get("generated_at", ""))
     if len(generated) >= 10:
         return generated[:10]
-    raise SystemExit("the summary carries no generation time")
+    raise SystemExit("the summary carries no publication label")
 
 
 def publication_time(summary: dict) -> int:

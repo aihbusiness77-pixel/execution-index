@@ -18,13 +18,13 @@ the same day without one destroying the other.
 
 from __future__ import annotations
 
-import glob
 import hashlib
 import json
 import lzma
 import os
+import re
 import shutil
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 # The subdirectory that holds the published snapshots.
@@ -34,6 +34,66 @@ PUBLISHED_DIRECTORY = "published"
 # about a hundred thousand rows a day, and an uncompressed table would add
 # hundreds of megabytes to every publication.
 ROW_TABLE_NAME = "swaps.csv.xz"
+
+# A publication is addressed by a label. The label is the calendar date of
+# the publication, and when one day carries more than one publication, the
+# time of the second and of the ones after it: 2026-12-15, then
+# 2026-12-15T091500Z.
+#
+# The label is the name of the snapshot files, the tag of the release that
+# carries the row table, and the string the documents cite. It is what
+# makes every publication addressable and every row table immutable: a
+# second publication on the same day is a second release, and the first
+# one keeps the file it was published with.
+PUBLICATION_LABEL = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:T(\d{6})Z)?$")
+
+
+def publication_key(label: str) -> tuple[str, str]:
+    """The sort key of a publication label.
+
+    The key is the date and the time, so that the publications come out in
+    the order they were made, whatever the files are called.
+    """
+    match = PUBLICATION_LABEL.match(label)
+    if match is None:
+        raise ValueError(f"not a publication label: {label}")
+    return (match.group(1), match.group(2) or "")
+
+
+def publication_labels(directory: str) -> list[str]:
+    """The labels in a directory, in the order the publications were made."""
+    labels: list[str] = []
+    if not os.path.isdir(directory):
+        return labels
+    for name in os.listdir(directory):
+        if not name.endswith(".json"):
+            continue
+        label = name[:-5]
+        if PUBLICATION_LABEL.match(label):
+            labels.append(label)
+    return sorted(labels, key=publication_key)
+
+
+def next_publication_label(
+    directory: str, day: str, now: datetime | None = None
+) -> str:
+    """The label of the next publication on a given day.
+
+    The first publication of a day carries the date. The ones after it
+    carry the time, so that two publications on the same day never collide
+    and never overwrite each other.
+    """
+    existing = set(publication_labels(directory))
+    if day not in existing:
+        return day
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    candidate = f"{day}T{moment.strftime('%H%M%S')}Z"
+    while candidate in existing:
+        moment += timedelta(seconds=1)
+        candidate = f"{day}T{moment.strftime('%H%M%S')}Z"
+    return candidate
 
 
 def format_stats(stats: dict[str, Any]) -> str:
@@ -457,18 +517,24 @@ def write_snapshot(
     derived_directory: str,
     snapshot_date: str | None = None,
     publish: bool = True,
+    label: str | None = None,
 ) -> dict[str, str]:
     """Write a dated snapshot.
 
     The published family is written when ``publish`` is true: the snapshot
-    goes to ``snapshots/published/<date>`` and the derived artefacts under
+    goes to ``snapshots/published/<label>`` and the derived artefacts under
     ``data/derived`` are rewritten. The series family is written otherwise:
     the snapshot goes to ``snapshots/<date>`` and the derived artefacts are
     left exactly as they were, so that a daily snapshot does not silently
     move the numbers that the README quotes.
+
+    The label is the name of the files and the tag of the release. It
+    defaults to the date, which is right for the first publication of a
+    day, and it carries the time when the day already has one.
     """
     os.makedirs(snapshots_directory, exist_ok=True)
     snapshot_date = snapshot_date or date.today().isoformat()
+    label = label or snapshot_date
     target_directory = (
         os.path.join(snapshots_directory, PUBLISHED_DIRECTORY)
         if publish
@@ -478,6 +544,13 @@ def write_snapshot(
 
     payload = {key: value for key, value in result.items() if key not in ("_rows", "_rows_path")}
     payload["generated_at"] = datetime.now(timezone.utc).isoformat()
+
+    # The label of the publication is carried by the publication itself, so
+    # that a reader of the summary knows which release and which snapshot
+    # the numbers came from without having to guess. A series snapshot is
+    # not a publication, so it does not carry one.
+    if publish:
+        payload["publication_label"] = label
 
     # The date of the snapshot belongs to the dataset it describes, so
     # that the published derivation carries it and the storage projection
@@ -523,28 +596,30 @@ def write_snapshot(
             json.dump(payload, handle, indent=2, sort_keys=True)
             handle.write("\n")
 
-    machine_path = os.path.join(target_directory, f"{snapshot_date}.json")
+    machine_path = os.path.join(target_directory, f"{label}.json")
     with open(machine_path, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
         handle.write("\n")
 
-    snapshot_path = os.path.join(target_directory, f"{snapshot_date}.md")
+    snapshot_path = os.path.join(target_directory, f"{label}.md")
     with open(snapshot_path, "w", encoding="utf-8") as handle:
-        handle.write(render(result, snapshot_date, published=publish))
+        handle.write(render(result, label, published=publish))
 
     # The diff is against the snapshot that came before this one in time,
-    # in the same family.
-    existing = sorted(
-        path
-        for path in glob.glob(os.path.join(target_directory, "*.json"))
-        if os.path.basename(path) < f"{snapshot_date}.json"
-    )
+    # in the same family. The order is the order of the labels, so a
+    # second publication on the same day is diffed against the first one
+    # and not against the one before the day.
+    earlier = [
+        name
+        for name in publication_labels(target_directory)
+        if publication_key(name) < publication_key(label)
+    ]
     diff_path = ""
-    if existing:
-        previous_path = existing[-1]
+    if earlier:
+        previous_path = os.path.join(target_directory, f"{earlier[-1]}.json")
         with open(previous_path, "r", encoding="utf-8") as handle:
             previous_result = json.load(handle)
-        diff_path = os.path.join(target_directory, f"{snapshot_date}.diff.md")
+        diff_path = os.path.join(target_directory, f"{label}.diff.md")
         with open(diff_path, "w", encoding="utf-8") as handle:
             handle.write(diff(previous_result, result))
 
@@ -554,4 +629,5 @@ def write_snapshot(
         "derived": derived_path,
         "rows": rows_path,
         "diff": diff_path,
+        "label": label,
     }
