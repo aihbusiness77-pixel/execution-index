@@ -72,7 +72,7 @@ Speaker notes:
 - p99: 4.8266 bps
 - Worst ordinary trade: 44.9082 bps
 - 18.027% pay over one basis point
-- Gross, including the pool fee: median 5.3427 bps
+- Gross median: 5.3427 bps
 
 Series: 2026-12-15, 79,393 blocks with no gap, 39 pools, 17,685 swaps
 above the pre-registered 100 USD floor.
