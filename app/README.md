@@ -18,9 +18,19 @@ python -m http.server 8000
 
 Then open `http://localhost:8000/app/`.
 
-The page also works when opened directly as a file, with `file://`. The only
-difference is that the relative links to the methodology and the data will
-open from the local file system.
+The page also works when opened directly as a file, with `file://`.
+
+## The published page
+
+The page is published from the repository:
+
+**https://aihbusiness77-pixel.github.io/execution-index/**
+
+The publication is a GitHub Actions workflow, `.github/workflows/pages.yml`.
+The artifact is this directory as it is: no build, no dependency, no
+bundler and no runtime request. The workflow checks that the page still
+carries the published numbers before it uploads it, so a page that has
+drifted away from the data is not published.
 
 ## What each file does
 

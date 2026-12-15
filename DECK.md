@@ -166,7 +166,7 @@ Speaker notes:
 **Daily snapshots, open data, one tool.**
 
 - Daily public snapshot, automated
-- `Check`: pre-trade cost estimate
+- `Check`: pre-trade cost estimate, live
 - Published index on chain, testnets
 - Every publication kept on chain
 - External reimplementation wanted
@@ -181,7 +181,8 @@ Speaker notes:
 > Check is the tool: a static page that shows what a trade is likely to
 > cost, in basis points, before it is signed. No backend, no account, no
 > custody. It reads the published distribution, so it cannot drift away
-> from the measurement.
+> from the measurement. It is published on GitHub Pages, so the address in
+> this deck opens the tool rather than a screenshot of it.
 >
 > The publication also goes on chain. A contract carries the numbers, the
 > digest of the snapshot they came from and the pool table, and every
@@ -193,6 +194,8 @@ Speaker notes:
 > else writing the metric a third time, in another language, and diffing
 > the outputs against ours. That is open, and it is the first thing we ask
 > for in the contribution guide.
+
+**The live page:** <https://aihbusiness77-pixel.github.io/execution-index/>
 
 ---
 

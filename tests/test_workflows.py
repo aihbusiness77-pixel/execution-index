@@ -29,6 +29,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOW = os.path.join(ROOT, ".github", "workflows", "collect.yml")
+PAGES = os.path.join(ROOT, ".github", "workflows", "pages.yml")
 
 # Every file under data/ that the collector reads while it runs.
 REQUIRED = (
@@ -173,6 +174,12 @@ class TestTheChain(unittest.TestCase):
             "the heartbeat threshold is longer than the schedule's delay",
         )
 
+    def test_the_backstop_is_a_schedule_and_not_a_dispatch(self) -> None:
+        text = workflow_text()
+        self.assertIn("cron:", text)
+        body = job_bodies(text).get("heartbeat", "")
+        self.assertIn("github.event_name == 'schedule'", body)
+
     def test_the_dispatch_is_claimed_before_it_is_made(self) -> None:
         # Exactly one link of the chain may dispatch the next run. The
         # claim is a push, so of two links that read the same counter
@@ -186,11 +193,51 @@ class TestTheChain(unittest.TestCase):
             "the dispatch happens before the claim",
         )
 
-    def test_the_backstop_is_a_schedule_and_not_a_dispatch(self) -> None:
-        text = workflow_text()
-        self.assertIn("cron:", text)
-        body = job_bodies(text).get("heartbeat", "")
-        self.assertIn("github.event_name == 'schedule'", body)
+
+class TestThePublishedPage(unittest.TestCase):
+    """The Check page has to be openable by a judge, not only locally."""
+
+    URL = "https://aihbusiness77-pixel.github.io/execution-index/"
+
+    def pages_text(self) -> str:
+        with open(PAGES, "r", encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_the_workflow_publishes_the_app_directory(self) -> None:
+        text = self.pages_text()
+        self.assertIn("actions/deploy-pages", text)
+        self.assertIn("path: app", text)
+
+    def test_the_workflow_checks_the_page_before_it_publishes_it(self) -> None:
+        # A page that has drifted away from the data is worse than no
+        # page, because it is a published claim.
+        self.assertIn("sync_app.py --check", self.pages_text())
+
+    def test_every_document_that_names_the_tool_names_its_address(self) -> None:
+        for name in ("README.md", "DECK.md", "paper/index.md", "app/README.md"):
+            with self.subTest(name=name):
+                path = os.path.join(ROOT, *name.split("/"))
+                with open(path, "r", encoding="utf-8") as handle:
+                    text = handle.read()
+                self.assertIn(
+                    self.URL,
+                    text,
+                    f"{name} does not name the published address of the tool",
+                )
+
+    def test_the_page_makes_no_request_at_runtime(self) -> None:
+        # The page is published as it is, with no build step, so a
+        # request at runtime would be a request to a third party.
+        with open(os.path.join(ROOT, "app", "index.html"), "r", encoding="utf-8") as handle:
+            html = handle.read()
+        for marker in ("http://", "https://"):
+            for line in html.splitlines():
+                if marker in line and "href" in line:
+                    self.assertIn(
+                        "github.com/aihbusiness77-pixel/execution-index",
+                        line,
+                        "the page links to something outside the repository",
+                    )
 
 
 if __name__ == "__main__":

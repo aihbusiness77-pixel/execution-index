@@ -68,7 +68,8 @@ on Arbitrum One. The contribution has four parts.
   no paid service and no private data.
 - **A tool.** `Check` turns the published size curve into a pre-trade
   estimate, with no backend, no account, no wallet connection and no
-  custody.
+  custody. It is published on GitHub Pages from the repository:
+  <https://aihbusiness77-pixel.github.io/execution-index/>
 
 The paper reports one window in detail. The window is a bootstrap: the
 collector has been running since December 2026, and the purpose of this

@@ -533,12 +533,19 @@ slippage tolerance, and returns the expected execution shortfall in basis
 points, decomposed into the fee component, a price impact component and the
 expected headroom.
 
+**Live:** <https://aihbusiness77-pixel.github.io/execution-index/>
+
 It has no backend, no account, no wallet connection and no custody. Its
 model is stated on the page itself: the selected pool's fee tier, a
 constant-product size impact term, and the published excess percentile from
 M1 that the user selects. Every number it shows is checked against the
 published artifacts by the test suite, so the page cannot drift away from
 the measurement.
+
+The page is published from the repository by GitHub Pages, with no build
+step and no dependency: the artifact is the `app` directory as it is. The
+same directory runs from a clone with `python -m http.server 8000`, and the
+page makes no request at runtime.
 
 It exists because M3 showed that a trader cannot rely on their own bound
 being visible anywhere. If the market's execution quality is not published,
