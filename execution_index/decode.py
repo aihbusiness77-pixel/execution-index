@@ -156,6 +156,34 @@ def realized_price(amount0: int, amount1: int, decimals0: int, decimals1: int) -
     return numerator, denominator
 
 
+def shortfall_exact(
+    realized: tuple[int, int], reference: tuple[int, int], direction: str
+) -> tuple[int, int]:
+    """The execution shortfall in basis points, as an exact rational.
+
+    Returns the numerator and the denominator of the shortfall, so that a
+    comparison against a threshold is made on the exact value rather than
+    on a rounded one. A swap whose exact excess is 1.00004 basis points
+    is worse than one basis point, even though the published value of
+    1.0 is not.
+    """
+    r_num, r_den = realized
+    f_num, f_den = reference
+    if r_den == 0 or f_num == 0:
+        return (0, 1)
+    # ratio = (r_num / r_den) / (f_num / f_den); num / den is ratio - 1.
+    num = r_num * f_den - f_num * r_den
+    den = f_num * r_den
+    if den == 0:
+        return (0, 1)
+    if direction == "token0_in":
+        # The trader sold token0 and received token1, so a realized price
+        # below the reference is worse.
+        num = -num
+    # The shortfall in basis points is num / den * 10_000.
+    return (num * 10_000, den)
+
+
 def shortfall_bps(
     realized: tuple[int, int], reference: tuple[int, int], direction: str
 ) -> float:
@@ -175,21 +203,11 @@ def shortfall_bps(
     found by the independent reimplementation in `validation/`, and the
     method change log in `METHODOLOGY.md` records the fix.
     """
-    r_num, r_den = realized
-    f_num, f_den = reference
-    if r_den == 0 or f_num == 0:
-        return 0.0
-    # ratio = (r_num / r_den) / (f_num / f_den); num / den is ratio - 1.
-    num = r_num * f_den - f_num * r_den
-    den = f_num * r_den
+    num, den = shortfall_exact(realized, reference, direction)
     if den == 0:
         return 0.0
-    if direction == "token0_in":
-        # The trader sold token0 and received token1, so a realized price
-        # below the reference is worse.
-        num = -num
-    # value_bps = num / den * 10_000, rounded to four decimal places.
-    scaled = num * 10_000 * 10_000
+    # value_bps = num / den, rounded to four decimal places.
+    scaled = num * 10_000
     if scaled >= 0:
         rounded = (2 * scaled + den) // (2 * den)
     else:

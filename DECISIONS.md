@@ -650,6 +650,84 @@ The cost of not doing it is that the archive cannot be read exactly by
 half of the readers who might try, which is the thing the policy exists
 to prevent.
 
+That cost was paid on December 15, 2026 and then paid back.
+`scripts/normalize_archive_amounts.py` converted the early windows, and
+the conversion is checked rather than asserted: every record is read as
+an integer, the rewritten record is read again, and the two are compared
+field by field before the window is put in place. The published
+measurement did not move by a single digit: the row table of the
+publication is byte identical before and after, with the same SHA-256.
+
+The archive is one series now, in one form, and the reader accepts
+both forms anyway, because a reader who has an old checkout should not
+be locked out of it.
+
+## D33. The threshold shares are counted on the exact values, not on the published ones
+
+A shortfall is published rounded once, to four decimal places, because a
+published number should be a number a reader can check. The threshold
+shares were derived from those rounded values, which means the
+comparison against a threshold was made on a rounded number.
+
+A swap whose exact excess is 1.00004 basis points is worse than one basis
+point. Its published value is 1.0, and 1.0 is not worse than one basis
+point. The published share therefore disagreed with the definition by
+whatever the boundary swaps were worth, and it disagreed with the
+independent implementation, which compares exact rational numbers and
+rounds nothing before the comparison.
+
+The share is now counted on the exact value: the rational number of basis
+points is compared with the threshold as a rational number, and the count
+is what the published share is built from. The published values still
+round once, at the end, and the row table still carries the rounded
+value, because that is what a reader compares against.
+
+The change moves one published figure: the share of swaps worse than one
+basis point, from 22.507 percent to 22.509 percent over 114,125 headline
+swaps. Three swaps sit within half of the last published digit of the
+threshold. No definition, threshold, filter or fee treatment changed, and
+the change log in `METHODOLOGY.md` records it.
+
+The lesson is worth keeping: rounding once at the end is a promise about
+the output, and every comparison inside the computation has to be made
+before that rounding, or the promise is broken in the place where it
+matters most.
+
+## D34. Every publication carries a label, and a published row table is immutable
+
+The first publications were addressed by their date. The series grows
+every ten minutes, and a second publication on the same day overwrote
+the first one: the snapshot files, the release tag and the row table all
+carried the same name, so a reader who downloaded the row table of the
+morning and came back in the evening found a different file under the
+same address, and the digest in the snapshot no longer matched it.
+
+A publication that can be overwritten is not evidence. So a publication
+is addressed by a label: the calendar date for the first publication of
+a day, and the date with the time, `YYYY-MM-DDTHHMMSSZ`, for every
+publication after it. The label is the name of the snapshot files, the
+tag of the release that carries the row table, and the string that the
+documents quote. It sorts lexicographically in the order the
+publications were made, which is what lets the diff of a publication be
+against the one before it.
+
+The publication is pinned to the windows it was computed from. The
+series keeps growing around it, so the publication names its windows and
+the reader recomputes it from exactly those windows. A publication is
+therefore reproducible while the archive moves.
+
+And a publication is immutable. `scripts/publish.py` refuses to publish
+over an existing label when the result would differ from what that label
+already carries, and it refuses to replace a release asset unless its
+digest is the one the publication records. The first publication of
+December 15, 2026 keeps the file it was published with, and the second
+publication of the same day is a second release with a second file.
+
+The cost is a label that is longer than a date and a reader who has to
+copy it rather than type it. The benefit is that every number the
+project has ever published is addressable, and that the promise "run it
+yourself" has a meaning that does not change under the reader's feet.
+
 ## Open questions
 
 | ID | Question | Owner |

@@ -217,6 +217,53 @@ class TestAmountRepresentation(unittest.TestCase):
         self.assertEqual(as_number.liquidity, as_string.liquidity)
 
 
+class TestExactThresholdCounts(unittest.TestCase):
+    """The threshold shares are counted on the exact values.
+
+    A published shortfall is rounded once, to four decimal places. A swap
+    whose exact excess is 1.00004 basis points is worse than one basis
+    point, and its published value of 1.0 is not. The comparison is
+    therefore made on the exact rational value, which is what the
+    definition says.
+    """
+
+    def build(self) -> dict:
+        # The first swap sets the reference price of the pool. The second
+        # is 1.00004 basis points worse than it, with no fee, so the
+        # excess is the gross.
+        baseline = make_swap(POOL_A, 9, 0, 10**18, 0)
+        amount_in = 10**18
+        # The realized price is amount_out * 10^6 / (amount_in * 10^18),
+        # and the reference price of a pool at sqrt = Q96 is 10^-12.
+        amount_out = 999_899_996_000_000_000
+        boundary = make_swap(
+            POOL_A,
+            10,
+            1,
+            amount_in,
+            0,
+            amount1=-amount_out,
+            price_token_in_usd=1000.0,
+        )
+        return compute([baseline, boundary])
+
+    def test_the_published_value_rounds_to_the_threshold(self) -> None:
+        result = self.build()
+        row = result["_rows"][0]
+        self.assertEqual(row["excess_bps"], 1.0)
+
+    def test_the_exact_value_is_above_the_threshold_and_is_counted(self) -> None:
+        result = self.build()
+        shares = result["M1"]["excess_threshold_shares_pct"]
+        self.assertEqual(shares["worse_than_1bps"], 100.0)
+        self.assertEqual(shares["worse_than_5bps"], 0.0)
+
+    def test_the_unfiltered_share_is_counted_the_same_way(self) -> None:
+        result = self.build()
+        shares = result["M1"]["unfiltered_excess_threshold_shares_pct"]
+        self.assertEqual(shares["worse_than_1bps"], 100.0)
+
+
 class TestFeeSensitivity(unittest.TestCase):
     def test_moving_fee_pool_changes_the_scenario_medians(self) -> None:
         rows = [

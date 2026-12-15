@@ -1,61 +1,69 @@
 {
   "block_range": [
     533063429,
-    533142813
+    533502551
   ],
   "chain_id": 42161,
   "comparison_tolerance_bps": 5e-05,
   "derived_swap_topic0": "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",
   "description": "A second implementation of M1 by the same author, written to disagree with the production code. It re-reads the Swap events from the chain and uses exact rational arithmetic. An external reimplementation is still wanted; see CONTRIBUTING.md.",
   "diff_against_the_published_numbers": {
-    "detail": [],
-    "differences": 0,
-    "headline_rows_independent": 17685,
-    "headline_rows_published": 17685
+    "detail": [
+      {
+        "difference": 0.002,
+        "independent": 22.509,
+        "published": 22.507,
+        "statistic": "worse_than_1bps",
+        "view": "excess_threshold_shares_pct"
+      }
+    ],
+    "differences": 1,
+    "headline_rows_independent": 114125,
+    "headline_rows_published": 114125
   },
   "event_recheck": {
-    "events_checked": 25924,
+    "events_checked": 174069,
     "events_on_chain_but_absent_from_the_archive": 0,
     "field_mismatches": 0,
     "mismatches": []
   },
   "independent_m1": {
     "excess_beyond_disclosed_fee": {
-      "max": 44.9082,
-      "mean": 0.7019,
-      "median": 0.4349,
-      "min": -4.636,
-      "n": 17685,
-      "p10": 0.078,
-      "p90": 1.409,
-      "p99": 4.8266
+      "max": 53380.7357,
+      "mean": 1.345,
+      "median": 0.4634,
+      "min": -10.3244,
+      "n": 114125,
+      "p10": 0.0942,
+      "p90": 1.7922,
+      "p99": 7.0071
     },
     "excess_threshold_shares_pct": {
-      "worse_than_100bps": 0.0,
-      "worse_than_10bps": 0.237,
-      "worse_than_1bps": 18.027,
-      "worse_than_50bps": 0.0,
-      "worse_than_5bps": 0.91
+      "worse_than_100bps": 0.003,
+      "worse_than_10bps": 0.469,
+      "worse_than_1bps": 22.509,
+      "worse_than_50bps": 0.011,
+      "worse_than_5bps": 1.942
     },
     "gross": {
-      "max": 64.1782,
-      "mean": 6.2226,
-      "median": 5.3427,
-      "min": 0.0902,
-      "n": 17685,
-      "p10": 3.3437,
-      "p90": 6.3173,
-      "p99": 32.2317
+      "max": 53385.7357,
+      "mean": 6.9057,
+      "median": 5.3804,
+      "min": 0.0901,
+      "n": 114125,
+      "p10": 4.0229,
+      "p90": 6.6602,
+      "p99": 32.988
     },
     "gross_threshold_shares_pct": {
-      "worse_than_100bps": 0.0,
-      "worse_than_10bps": 4.563,
-      "worse_than_1bps": 99.355,
-      "worse_than_50bps": 0.074,
-      "worse_than_5bps": 82.477
+      "worse_than_100bps": 0.004,
+      "worse_than_10bps": 4.818,
+      "worse_than_1bps": 99.588,
+      "worse_than_50bps": 0.084,
+      "worse_than_5bps": 85.741
     },
-    "headline": 17685,
-    "rows": 25885
+    "headline": 114125,
+    "rows": 174030
   },
   "pool_metadata_recheck": {
     "detail": [],
@@ -65,10 +73,10 @@
   "pools": 39,
   "published_precision_places": 4,
   "row_diff": {
-    "compared": 25885,
+    "compared": 174030,
     "differences": 0,
     "sample": [],
     "tolerance_bps": 5e-05,
-    "worst_difference_bps": 4.9998e-05
+    "worst_difference_bps": 4.9999e-05
   }
 }

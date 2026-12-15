@@ -32,7 +32,12 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable, Iterator
 
 from . import dataset
-from .decode import pool_price_from_sqrt, realized_price, shortfall_bps
+from .decode import (
+    pool_price_from_sqrt,
+    realized_price,
+    shortfall_bps,
+    shortfall_exact,
+)
 
 # Pre-registered reporting thresholds, in basis points.
 SHORTHAND_THRESHOLDS_BPS = (1, 5, 10, 50, 100)
@@ -378,6 +383,24 @@ def threshold_shares_column(values: array) -> dict[str, float]:
     return threshold_shares_ordered(sorted(values))
 
 
+def _exact_shares(
+    counts: dict[int, int], total: int, fallback: dict[str, float]
+) -> dict[str, float]:
+    """The threshold shares from exact counts.
+
+    The counts are the number of swaps whose exact value is above each
+    threshold. When there are no exact counts, the shares that were
+    computed from the published values are kept. Every threshold is
+    reported, including the ones that no swap reached.
+    """
+    if not counts or not total:
+        return fallback
+    return {
+        f"worse_than_{threshold}bps": round(100.0 * counts.get(threshold, 0) / total, 3)
+        for threshold in SHORTHAND_THRESHOLDS_BPS
+    }
+
+
 def describe_and_shares_column(
     values: array,
 ) -> tuple[dict[str, Any], dict[str, float]]:
@@ -603,6 +626,18 @@ class _Accumulator:
         self.m3_valid = 0
         self.m3_exhausted = 0
         self.m3_violated = 0
+        # The threshold counts are kept exactly, as integers, rather than
+        # derived from the published values. A swap whose exact excess is
+        # 1.00004 basis points is worse than one basis point, even though
+        # the published value of 1.0 is not. The share is computed from
+        # these counts, so the published share is the share of the exact
+        # measurement and not the share of the rounded one.
+        self.exact_counts: dict[str, dict[int, int]] = {
+            "head_gross": {},
+            "head_excess": {},
+            "all_gross": {},
+            "all_excess": {},
+        }
 
     def add(self, row: dict[str, Any]) -> None:
         """Fold one measured swap into the aggregates."""
@@ -612,6 +647,24 @@ class _Accumulator:
         impact = row["excess_impact_bps"]
         pool = row["pool_address"]
         fee = int(row["fee_ppm"])
+
+        # The exact rational values of the gross and the excess shortfall,
+        # when the row carries them. They are used for the threshold
+        # counts, which are a comparison and not a rounding.
+        exact_gross = row.get("_exact_gross")
+        exact_excess = row.get("_exact_excess")
+        if exact_gross is not None:
+            for threshold in SHORTHAND_THRESHOLDS_BPS:
+                if exact_gross[0] > threshold * exact_gross[1]:
+                    self.exact_counts["all_gross"][threshold] = (
+                        self.exact_counts["all_gross"].get(threshold, 0) + 1
+                    )
+        if exact_excess is not None:
+            for threshold in SHORTHAND_THRESHOLDS_BPS:
+                if exact_excess[0] > threshold * exact_excess[1]:
+                    self.exact_counts["all_excess"][threshold] = (
+                        self.exact_counts["all_excess"].get(threshold, 0) + 1
+                    )
 
         self.all_gross.append(gross)
         self.all_excess.append(excess)
@@ -666,6 +719,19 @@ class _Accumulator:
         self.head_ordering.append(ordering)
         self.head_impact.append(impact)
         self.head_count += 1
+
+        if exact_gross is not None:
+            for threshold in SHORTHAND_THRESHOLDS_BPS:
+                if exact_gross[0] > threshold * exact_gross[1]:
+                    self.exact_counts["head_gross"][threshold] = (
+                        self.exact_counts["head_gross"].get(threshold, 0) + 1
+                    )
+        if exact_excess is not None:
+            for threshold in SHORTHAND_THRESHOLDS_BPS:
+                if exact_excess[0] > threshold * exact_excess[1]:
+                    self.exact_counts["head_excess"][threshold] = (
+                        self.exact_counts["head_excess"].get(threshold, 0) + 1
+                    )
 
         venue = row["venue_class"]
         self.venue_gross.setdefault(venue, array("d")).append(gross)
@@ -722,6 +788,20 @@ def _assemble(acc: _Accumulator, rows: list[dict[str, Any]]) -> dict[str, Any]:
     head_excess_stats, head_excess_shares = describe_and_shares_column(acc.head_excess)
     all_excess_stats, all_excess_shares = describe_and_shares_column(acc.all_excess)
     head_ordering_stats, adverse_count = describe_with_count_above(acc.head_ordering, 5.0)
+
+    # The threshold shares are computed from the exact counts when they are
+    # there, and from the published values otherwise. The two agree except
+    # for the swaps whose exact value sits within half of the last
+    # published digit of a threshold, which is what the exact count is for.
+    head_gross_shares = _exact_shares(
+        acc.exact_counts["head_gross"], acc.head_count, head_gross_shares
+    )
+    head_excess_shares = _exact_shares(
+        acc.exact_counts["head_excess"], acc.head_count, head_excess_shares
+    )
+    all_excess_shares = _exact_shares(
+        acc.exact_counts["all_excess"], acc.row_count, all_excess_shares
+    )
 
     m1: dict[str, Any] = {
         "definition": "realized price against the pre-swap mid price",
@@ -984,6 +1064,13 @@ def compute(
                 swap.amount0, swap.amount1, swap.decimals0, swap.decimals1
             )
             gross = shortfall_bps(realized, reference, swap.direction)
+            # The exact value of the gross shortfall, as a rational number
+            # of basis points. It is kept for the threshold counts, which
+            # compare the measurement with a threshold and do not round
+            # it first.
+            gross_num, gross_den = shortfall_exact(
+                realized, reference, swap.direction
+            )
             if state.block_start_sqrt is not None:
                 block_reference = pool_price_from_sqrt(
                     state.block_start_sqrt, swap.decimals0, swap.decimals1
@@ -995,6 +1082,10 @@ def compute(
             else:
                 ordering = 0.0
             excess = gross - swap.fee_bps
+            # The exact value of the excess: the gross shortfall minus the
+            # disclosed fee, which is fee_ppm parts per million.
+            excess_num = gross_num * 100 - int(swap.fee_ppm) * gross_den
+            excess_den = gross_den * 100
             notional = swap.notional_usd
             row = {
                 "block_number": swap.block_number,
@@ -1029,6 +1120,10 @@ def compute(
                 ),
                 "price_token_in_usd": swap.price_token_in_usd,
             }
+            # The exact values are carried beside the row, not in it: they
+            # are not published, and they are not written to the row table.
+            row["_exact_gross"] = (gross_num, gross_den)
+            row["_exact_excess"] = (excess_num, excess_den)
             if handle is not None:
                 handle.write(
                     ",".join(

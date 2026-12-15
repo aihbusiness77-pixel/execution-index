@@ -59,8 +59,13 @@ def compute_from_the_archive(
     return result
 
 
-def published_date() -> str:
-    """The date of the publication the documents quote."""
+def published_label() -> str:
+    """The label of the publication the documents quote.
+
+    The label is the name of the snapshot files, the tag of the release and
+    the string the documents cite. It is the date of the publication, and
+    the time as well when the day carries more than one publication.
+    """
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
         readme = handle.read()
     match = SNIPPET.search(readme)
@@ -73,16 +78,23 @@ def published_date() -> str:
 
 def published_snapshot() -> dict:
     """The snapshot that the documents quote."""
-    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
-        readme = handle.read()
-    match = SNIPPET.search(readme)
-    if match is None:
-        raise AssertionError(
-            "the README does not name the snapshot its numbers come from"
-        )
-    path = os.path.join(ROOT, "snapshots", "published", f"{published_date()}.json")
+    path = os.path.join(ROOT, "snapshots", "published", f"{published_label()}.json")
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def published_calendar_date() -> str:
+    """The calendar date of the publication, without the time.
+
+    The label carries the time of a second publication on the same day.
+    The storage projection is anchored on the calendar date, because a
+    projection to the submission deadline is a projection from a day, not
+    from a moment.
+    """
+    date = published_snapshot().get("dataset", {}).get("date")
+    if not date:
+        raise AssertionError("the published snapshot does not carry its date")
+    return date
 
 
 class TestReproducibilityContract(unittest.TestCase):
@@ -125,6 +137,10 @@ class TestReproducibilityContract(unittest.TestCase):
         # itself below, not against a recomputation, because the table is
         # not committed to the repository.
         published.pop("rows", None)
+        # The label is the name of the publication: the name of the files,
+        # the tag of the release and the string the documents cite. It is
+        # an envelope field, not a measurement.
+        published.pop("publication_label", None)
 
         self.assertEqual(
             json.dumps(result, sort_keys=True),
@@ -168,20 +184,21 @@ class TestReproducibilityContract(unittest.TestCase):
 
     def test_the_snapshot_is_stable_across_runs(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
-        date = published_date()
+        label = published_label()
+        date = published_calendar_date()
         result = compute_from_the_archive(windows, date)
 
         first = tempfile.mkdtemp(prefix="execution-index-check-")
         second = tempfile.mkdtemp(prefix="execution-index-check-")
         try:
             for directory in (first, second):
-                write_snapshot(result, directory, directory, date)
+                write_snapshot(result, directory, directory, label)
             with open(
-                os.path.join(first, "published", f"{date}.md"), encoding="utf-8"
+                os.path.join(first, "published", f"{label}.md"), encoding="utf-8"
             ) as handle:
                 first_markdown = handle.read()
             with open(
-                os.path.join(second, "published", f"{date}.md"), encoding="utf-8"
+                os.path.join(second, "published", f"{label}.md"), encoding="utf-8"
             ) as handle:
                 second_markdown = handle.read()
             self.assertEqual(first_markdown, second_markdown)
@@ -191,18 +208,19 @@ class TestReproducibilityContract(unittest.TestCase):
 
     def test_the_published_snapshot_matches_the_recomputed_one(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
-        date = published_date()
+        label = published_label()
+        date = published_calendar_date()
         result = compute_from_the_archive(windows, date)
 
         output = tempfile.mkdtemp(prefix="execution-index-check-")
         try:
-            write_snapshot(result, output, output, date)
+            write_snapshot(result, output, output, label)
             with open(
-                os.path.join(output, "published", f"{date}.md"), encoding="utf-8"
+                os.path.join(output, "published", f"{label}.md"), encoding="utf-8"
             ) as handle:
                 recomputed = handle.read()
             with open(
-                os.path.join(ROOT, "snapshots", "published", f"{date}.md"),
+                os.path.join(ROOT, "snapshots", "published", f"{label}.md"),
                 encoding="utf-8",
             ) as handle:
                 published = handle.read()

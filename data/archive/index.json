@@ -2,7 +2,7 @@
   "compressor": "xz",
   "windows": [
     {
-      "archived_bytes": 607140,
+      "archived_bytes": 607252,
       "blocks": 19992,
       "collected_at": "2026-12-14T00:11:15Z",
       "file": "swaps_20261214T001115Z.ndjson.xz",
@@ -13,7 +13,7 @@
       "window": "swaps_20261214T001115Z.ndjson"
     },
     {
-      "archived_bytes": 848824,
+      "archived_bytes": 848820,
       "blocks": 20000,
       "collected_at": "2026-12-14T23:27:12.792337+00:00",
       "file": "swaps_20261214T232520Z.ndjson.xz",
@@ -24,7 +24,7 @@
       "window": "swaps_20261214T232520Z.ndjson"
     },
     {
-      "archived_bytes": 1127692,
+      "archived_bytes": 1127664,
       "blocks": 20000,
       "collected_at": "2026-12-14T23:43:28.103569+00:00",
       "file": "swaps_20261214T234110Z.ndjson.xz",
@@ -35,7 +35,7 @@
       "window": "swaps_20261214T234110Z.ndjson"
     },
     {
-      "archived_bytes": 695660,
+      "archived_bytes": 695528,
       "blocks": 20000,
       "collected_at": "2026-12-15T00:57:05.918820+00:00",
       "file": "swaps_20261215T005459Z.ndjson.xz",
@@ -46,7 +46,7 @@
       "window": "swaps_20261215T005459Z.ndjson"
     },
     {
-      "archived_bytes": 606620,
+      "archived_bytes": 606684,
       "blocks": 19992,
       "collected_at": "2026-12-15T02:05:35.952900+00:00",
       "file": "swaps_20261215T020227Z.ndjson.xz",
@@ -57,7 +57,7 @@
       "window": "swaps_20261215T020227Z.ndjson"
     },
     {
-      "archived_bytes": 782508,
+      "archived_bytes": 782600,
       "blocks": 20000,
       "collected_at": "2026-12-15T02:37:17.907321+00:00",
       "file": "swaps_20261215T023502Z.ndjson.xz",
@@ -68,7 +68,7 @@
       "window": "swaps_20261215T023502Z.ndjson"
     },
     {
-      "archived_bytes": 814552,
+      "archived_bytes": 814748,
       "blocks": 20000,
       "collected_at": "2026-12-15T04:13:41.147742+00:00",
       "file": "swaps_20261215T041130Z.ndjson.xz",
@@ -79,7 +79,7 @@
       "window": "swaps_20261215T041130Z.ndjson"
     },
     {
-      "archived_bytes": 1849404,
+      "archived_bytes": 1849348,
       "blocks": 50000,
       "collected_at": "2026-12-15T04:34:42.427679+00:00",
       "file": "swaps_20261215T043038Z.ndjson.xz",
@@ -90,7 +90,7 @@
       "window": "swaps_20261215T043038Z.ndjson"
     },
     {
-      "archived_bytes": 2611308,
+      "archived_bytes": 2612000,
       "blocks": 50000,
       "collected_at": "2026-12-15T04:44:42.019677+00:00",
       "file": "swaps_20261215T044007Z.ndjson.xz",
@@ -101,7 +101,7 @@
       "window": "swaps_20261215T044007Z.ndjson"
     },
     {
-      "archived_bytes": 2087444,
+      "archived_bytes": 2087632,
       "blocks": 50000,
       "collected_at": "2026-12-15T05:47:02.105307+00:00",
       "file": "swaps_20261215T054159Z.ndjson.xz",
@@ -112,7 +112,7 @@
       "window": "swaps_20261215T054159Z.ndjson"
     },
     {
-      "archived_bytes": 3973612,
+      "archived_bytes": 3974156,
       "blocks": 50000,
       "collected_at": "2026-12-15T05:54:49.895104+00:00",
       "file": "swaps_20261215T055019Z.ndjson.xz",
@@ -123,7 +123,7 @@
       "window": "swaps_20261215T055019Z.ndjson"
     },
     {
-      "archived_bytes": 2314076,
+      "archived_bytes": 2314172,
       "blocks": 50000,
       "collected_at": "2026-12-15T06:04:46.814277+00:00",
       "file": "swaps_20261215T060023Z.ndjson.xz",
@@ -134,7 +134,7 @@
       "window": "swaps_20261215T060023Z.ndjson"
     },
     {
-      "archived_bytes": 1240372,
+      "archived_bytes": 1240456,
       "blocks": 23719,
       "collected_at": "2026-12-15T06:12:50.961955+00:00",
       "file": "swaps_20261215T061010Z.ndjson.xz",
@@ -145,7 +145,7 @@
       "window": "swaps_20261215T061010Z.ndjson"
     },
     {
-      "archived_bytes": 129044,
+      "archived_bytes": 129024,
       "blocks": 2314,
       "collected_at": "2026-12-15T06:20:48.021914+00:00",
       "file": "swaps_20261215T062010Z.ndjson.xz",
@@ -156,7 +156,7 @@
       "window": "swaps_20261215T062010Z.ndjson"
     },
     {
-      "archived_bytes": 149744,
+      "archived_bytes": 149820,
       "blocks": 2359,
       "collected_at": "2026-12-15T06:30:47.290963+00:00",
       "file": "swaps_20261215T063011Z.ndjson.xz",
@@ -167,7 +167,7 @@
       "window": "swaps_20261215T063011Z.ndjson"
     },
     {
-      "archived_bytes": 165148,
+      "archived_bytes": 165192,
       "blocks": 2399,
       "collected_at": "2026-12-15T06:40:45.023857+00:00",
       "file": "swaps_20261215T064012Z.ndjson.xz",
@@ -178,7 +178,7 @@
       "window": "swaps_20261215T064012Z.ndjson"
     },
     {
-      "archived_bytes": 432628,
+      "archived_bytes": 432768,
       "blocks": 2535,
       "collected_at": "2026-12-15T06:50:54.780731+00:00",
       "file": "swaps_20261215T065015Z.ndjson.xz",
@@ -189,7 +189,7 @@
       "window": "swaps_20261215T065015Z.ndjson"
     },
     {
-      "archived_bytes": 156236,
+      "archived_bytes": 156284,
       "blocks": 2488,
       "collected_at": "2026-12-15T07:00:46.813634+00:00",
       "file": "swaps_20261215T070017Z.ndjson.xz",
@@ -200,7 +200,7 @@
       "window": "swaps_20261215T070017Z.ndjson"
     },
     {
-      "archived_bytes": 248760,
+      "archived_bytes": 248868,
       "blocks": 2453,
       "collected_at": "2026-12-15T07:10:47.942895+00:00",
       "file": "swaps_20261215T071011Z.ndjson.xz",
@@ -231,6 +231,248 @@
       "records": 1003,
       "to_block": 533472636,
       "window": "swaps_20261215T073013Z.ndjson"
+    },
+    {
+      "archived_bytes": 109424,
+      "blocks": 2283,
+      "collected_at": "2026-12-15T07:40:45.237216+00:00",
+      "file": "swaps_20261215T074011Z.ndjson.xz",
+      "from_block": 533472436,
+      "pools": 47,
+      "records": 788,
+      "to_block": 533474718,
+      "window": "swaps_20261215T074011Z.ndjson"
+    },
+    {
+      "archived_bytes": 86164,
+      "blocks": 2269,
+      "collected_at": "2026-12-15T07:50:43.115199+00:00",
+      "file": "swaps_20261215T075008Z.ndjson.xz",
+      "from_block": 533474518,
+      "pools": 47,
+      "records": 627,
+      "to_block": 533476786,
+      "window": "swaps_20261215T075008Z.ndjson"
+    },
+    {
+      "archived_bytes": 86888,
+      "blocks": 2264,
+      "collected_at": "2026-12-15T08:00:45.439069+00:00",
+      "file": "swaps_20261215T080013Z.ndjson.xz",
+      "from_block": 533476586,
+      "pools": 47,
+      "records": 606,
+      "to_block": 533478849,
+      "window": "swaps_20261215T080013Z.ndjson"
+    },
+    {
+      "archived_bytes": 89104,
+      "blocks": 2300,
+      "collected_at": "2026-12-15T08:10:46.050779+00:00",
+      "file": "swaps_20261215T081010Z.ndjson.xz",
+      "from_block": 533478649,
+      "pools": 47,
+      "records": 663,
+      "to_block": 533480948,
+      "window": "swaps_20261215T081010Z.ndjson"
+    },
+    {
+      "archived_bytes": 102052,
+      "blocks": 2318,
+      "collected_at": "2026-12-15T08:20:54.546394+00:00",
+      "file": "swaps_20261215T082018Z.ndjson.xz",
+      "from_block": 533480748,
+      "pools": 47,
+      "records": 741,
+      "to_block": 533483065,
+      "window": "swaps_20261215T082018Z.ndjson"
+    },
+    {
+      "archived_bytes": 191812,
+      "blocks": 2398,
+      "collected_at": "2026-12-15T08:30:51.476082+00:00",
+      "file": "swaps_20261215T083011Z.ndjson.xz",
+      "from_block": 533482865,
+      "pools": 47,
+      "records": 1415,
+      "to_block": 533485262,
+      "window": "swaps_20261215T083011Z.ndjson"
+    },
+    {
+      "archived_bytes": 222484,
+      "blocks": 2410,
+      "collected_at": "2026-12-15T08:40:49.995304+00:00",
+      "file": "swaps_20261215T084013Z.ndjson.xz",
+      "from_block": 533485062,
+      "pools": 47,
+      "records": 1790,
+      "to_block": 533487471,
+      "window": "swaps_20261215T084013Z.ndjson"
+    },
+    {
+      "archived_bytes": 33060,
+      "blocks": 423,
+      "collected_at": "2026-12-15T08:41:40.397316+00:00",
+      "file": "swaps_20261215T084117Z.ndjson.xz",
+      "from_block": 533487271,
+      "pools": 47,
+      "records": 203,
+      "to_block": 533487693,
+      "window": "swaps_20261215T084117Z.ndjson"
+    },
+    {
+      "archived_bytes": 228556,
+      "blocks": 2158,
+      "collected_at": "2026-12-15T08:50:43.250395+00:00",
+      "file": "swaps_20261215T085007Z.ndjson.xz",
+      "from_block": 533487493,
+      "pools": 47,
+      "records": 1644,
+      "to_block": 533489650,
+      "window": "swaps_20261215T085007Z.ndjson"
+    },
+    {
+      "archived_bytes": 26444,
+      "blocks": 363,
+      "collected_at": "2026-12-15T08:51:17.187487+00:00",
+      "file": "swaps_20261215T085053Z.ndjson.xz",
+      "from_block": 533489450,
+      "pools": 47,
+      "records": 203,
+      "to_block": 533489812,
+      "window": "swaps_20261215T085053Z.ndjson"
+    },
+    {
+      "archived_bytes": 119496,
+      "blocks": 2214,
+      "collected_at": "2026-12-15T09:00:54.226587+00:00",
+      "file": "swaps_20261215T090016Z.ndjson.xz",
+      "from_block": 533489612,
+      "pools": 47,
+      "records": 858,
+      "to_block": 533491825,
+      "window": "swaps_20261215T090016Z.ndjson"
+    },
+    {
+      "archived_bytes": 42444,
+      "blocks": 391,
+      "collected_at": "2026-12-15T09:01:35.223474+00:00",
+      "file": "swaps_20261215T090106Z.ndjson.xz",
+      "from_block": 533491625,
+      "pools": 47,
+      "records": 286,
+      "to_block": 533492015,
+      "window": "swaps_20261215T090106Z.ndjson"
+    },
+    {
+      "archived_bytes": 152880,
+      "blocks": 2151,
+      "collected_at": "2026-12-15T09:10:40.978098+00:00",
+      "file": "swaps_20261215T091007Z.ndjson.xz",
+      "from_block": 533491815,
+      "pools": 47,
+      "records": 1111,
+      "to_block": 533493965,
+      "window": "swaps_20261215T091007Z.ndjson"
+    },
+    {
+      "archived_bytes": 29300,
+      "blocks": 352,
+      "collected_at": "2026-12-15T09:11:15.051594+00:00",
+      "file": "swaps_20261215T091050Z.ndjson.xz",
+      "from_block": 533493765,
+      "pools": 47,
+      "records": 224,
+      "to_block": 533494116,
+      "window": "swaps_20261215T091050Z.ndjson"
+    },
+    {
+      "archived_bytes": 148260,
+      "blocks": 2170,
+      "collected_at": "2026-12-15T09:20:46.247510+00:00",
+      "file": "swaps_20261215T092010Z.ndjson.xz",
+      "from_block": 533493916,
+      "pools": 47,
+      "records": 1114,
+      "to_block": 533496085,
+      "window": "swaps_20261215T092010Z.ndjson"
+    },
+    {
+      "archived_bytes": 21084,
+      "blocks": 365,
+      "collected_at": "2026-12-15T09:21:24.441987+00:00",
+      "file": "swaps_20261215T092058Z.ndjson.xz",
+      "from_block": 533495885,
+      "pools": 47,
+      "records": 133,
+      "to_block": 533496249,
+      "window": "swaps_20261215T092058Z.ndjson"
+    },
+    {
+      "archived_bytes": 88756,
+      "blocks": 2110,
+      "collected_at": "2026-12-15T09:30:54.047668+00:00",
+      "file": "swaps_20261215T093017Z.ndjson.xz",
+      "from_block": 533496049,
+      "pools": 47,
+      "records": 637,
+      "to_block": 533498158,
+      "window": "swaps_20261215T093017Z.ndjson"
+    },
+    {
+      "archived_bytes": 22028,
+      "blocks": 364,
+      "collected_at": "2026-12-15T09:31:32.428597+00:00",
+      "file": "swaps_20261215T093106Z.ndjson.xz",
+      "from_block": 533497958,
+      "pools": 47,
+      "records": 155,
+      "to_block": 533498321,
+      "window": "swaps_20261215T093106Z.ndjson"
+    },
+    {
+      "archived_bytes": 127468,
+      "blocks": 2084,
+      "collected_at": "2026-12-15T09:40:46.798655+00:00",
+      "file": "swaps_20261215T094010Z.ndjson.xz",
+      "from_block": 533498121,
+      "pools": 47,
+      "records": 929,
+      "to_block": 533500204,
+      "window": "swaps_20261215T094010Z.ndjson"
+    },
+    {
+      "archived_bytes": 30280,
+      "blocks": 364,
+      "collected_at": "2026-12-15T09:41:21.185849+00:00",
+      "file": "swaps_20261215T094056Z.ndjson.xz",
+      "from_block": 533500004,
+      "pools": 47,
+      "records": 167,
+      "to_block": 533500367,
+      "window": "swaps_20261215T094056Z.ndjson"
+    },
+    {
+      "archived_bytes": 144724,
+      "blocks": 2184,
+      "collected_at": "2026-12-15T09:50:46.523487+00:00",
+      "file": "swaps_20261215T095009Z.ndjson.xz",
+      "from_block": 533500167,
+      "pools": 47,
+      "records": 993,
+      "to_block": 533502350,
+      "window": "swaps_20261215T095009Z.ndjson"
+    },
+    {
+      "archived_bytes": 24280,
+      "blocks": 403,
+      "collected_at": "2026-12-15T09:51:26.897990+00:00",
+      "file": "swaps_20261215T095103Z.ndjson.xz",
+      "from_block": 533502150,
+      "pools": 47,
+      "records": 150,
+      "to_block": 533502552,
+      "window": "swaps_20261215T095103Z.ndjson"
     }
   ]
 }

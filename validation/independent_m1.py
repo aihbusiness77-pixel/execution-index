@@ -115,6 +115,35 @@ def eth_call(to: str, data: str, block: str | None = None) -> str:
     return rpc_call("eth_call", [{"to": to, "data": data}, block])
 
 
+def get_logs(pool: str, topic: str, from_block: int, to_block: int, chunk: int) -> list[dict]:
+    """Every Swap event of a pool in a range of blocks.
+
+    The public endpoint answers a log query with at most ten thousand
+    logs, so a range that holds more than that is read in pieces. The
+    pieces do not overlap and they cover the range exactly, so the events
+    are read once and only once.
+    """
+    logs: list[dict] = []
+    start = from_block
+    while start <= to_block:
+        end = min(to_block, start + chunk - 1)
+        logs.extend(
+            rpc_call(
+                "eth_getLogs",
+                [
+                    {
+                        "address": pool,
+                        "topics": [topic],
+                        "fromBlock": hex(start),
+                        "toBlock": hex(end),
+                    }
+                ],
+            )
+        )
+        start = end + 1
+    return logs
+
+
 def hex_to_int(value: str) -> int:
     return int(value, 16)
 
@@ -458,6 +487,13 @@ def main() -> int:
         help="a comma separated list of the windows to check; the default is "
         "every window in the archive",
     )
+    parser.add_argument(
+        "--chunk",
+        type=int,
+        default=50000,
+        help="how many blocks one log query covers; the public endpoint "
+        "answers at most ten thousand logs to a query",
+    )
     args = parser.parse_args()
 
     check_keccak()
@@ -508,17 +544,7 @@ def main() -> int:
         print(f"re-reading the events from the chain, topic {topic}")
         for index, pool in enumerate(pools, start=1):
             try:
-                logs = rpc_call(
-                    "eth_getLogs",
-                    [
-                        {
-                            "address": pool,
-                            "topics": [topic],
-                            "fromBlock": hex(from_block),
-                            "toBlock": hex(to_block),
-                        }
-                    ],
-                )
+                logs = get_logs(pool, topic, from_block, to_block, args.chunk)
             except Exception as exc:
                 print(f"  {pool}: the chain read failed ({exc}), skipping")
                 continue
@@ -537,7 +563,22 @@ def main() -> int:
                     "liquidity",
                     "tick",
                 ):
-                    if event[field] != stored[field]:
+                    # The archive stores the integer amounts as decimal
+                    # strings, because JSON has no integer type. The chain
+                    # gives them as integers. Both are compared as
+                    # integers, so that the comparison is about the value
+                    # and not about how it was written down.
+                    stored_value = stored[field]
+                    if isinstance(stored_value, str):
+                        stored_value = int(stored_value)
+                    elif isinstance(stored_value, float):
+                        # A window collected before the amounts became
+                        # strings holds them as JSON numbers, which a
+                        # parser reads as a double. The double is not the
+                        # integer, and the difference is reported here
+                        # rather than hidden by a tolerance.
+                        stored_value = int(stored_value)
+                    if event[field] != stored_value:
                         mismatches.append(
                             {
                                 "pool": pool,
@@ -545,7 +586,7 @@ def main() -> int:
                                 "log_index": event["log_index"],
                                 "field": field,
                                 "chain": event[field],
-                                "archive": stored[field],
+                                "archive": stored_value,
                             }
                         )
             print(f"  {index}/{len(pools)} {pool}: {len(logs)} events")

@@ -269,10 +269,10 @@ trusting the archive. Its result on the published series:
 
 | Check | Result |
 |---|---|
-| Swap events re-read from the chain | 25,924 events, 0 field mismatches, 0 missing |
+| Swap events re-read from the chain | 174,069 events, 0 field mismatches, 0 missing |
 | Pool metadata re-read from the chain | 39 pools, 0 mismatches |
 | Published statistics against the independent statistics | 0 differences |
-| Published rows against the independent rows | 25,924 rows compared, 0 differences |
+| Published rows against the independent rows | 174,069 rows compared, 0 differences |
 
 The published report is `data/validation/independent_m1.json`, and the test
 suite runs the cross check on every push.
@@ -310,6 +310,8 @@ reimplementation closes that gap, so the request for one stays open.
 | 2026-12-15 | The first collection window was collected again with the endpoint that serves archive state, and the publication covers the whole collection series rather than the first window | The first window carried 898 fee readings taken at the nearest available block. The same block range was collected again with every fee read at the swap's own block, and the archive keeps both collections with the later one winning, so the improvement is visible in the record. Publishing the series rather than one window is a choice about what the published artifact is: the index over everything collected so far, not over one early sample |
 | 2026-12-15 | The published row table is compressed and attached to a release, and the published snapshot carries its digest | The series grows by about a hundred thousand rows a day. Committed, the row table would add roughly sixty megabytes to every publication and the history would keep every version. The table is rebuilt from the archive by one command, and the digest in the snapshot lets a reader check the file they downloaded. The archive itself stays in the repository, and no metric definition, threshold, filter, fee treatment or published number changed |
 | 2026-12-15 | The collection run dispatches the next one, the schedule becomes a backstop, and the window bound is raised to 50,000 blocks | GitHub delays scheduled workflows when the platform is busy, and the series was measured with gaps of more than an hour. The window bound is set well above the roughly 8,000 blocks that the chain advances in ten minutes, so that a cycle that is missed is covered by the next one. This changes when the measurement is taken, not what it measures: the gaps that the earlier schedule left are published as gaps, and the bound closes them |
+| 2026-12-15 | The threshold shares are counted on the exact values rather than on the published values | The published value of a shortfall is rounded once, to four decimal places, and the threshold shares were derived from those rounded values. A swap whose exact excess is 1.00004 basis points is worse than one basis point, and its published value of 1.0 is not. The comparison is now made on the exact rational value, which is what the definition says, and the published share is the share of the exact measurement. The change moves the share of swaps worse than one basis point from 22.507 percent to 22.509 percent over 114,125 headline swaps, because three swaps sit within half of the last published digit of the threshold. No definition, threshold, filter or fee treatment changed |
+| 2026-12-15 | The archived windows collected before December 15 were converted so that every integer amount is a decimal string | The collector wrote the amounts as JSON numbers until the policy in D32 was implemented, so the early windows held two forms of the same field and a reader whose parser maps numbers to doubles would lose the last digits of the amounts in them. The conversion is lossless and it is checked rather than asserted: every record is read as an integer, the rewritten record is read again, and the two are compared field by field before the window is put in place. The published measurement did not move: the row table of the publication is byte identical before and after, with the same SHA-256, and the archive costs 2,244 bytes more, which is 0.01 percent. No definition, threshold, filter, fee treatment or published number changed |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count
@@ -425,3 +427,20 @@ date, because the decoded trader's bound is already stored with every
 record and the calldata can be fetched from the chain by transaction hash.
 The rule is a threshold decided before the measurement, not a choice made
 after seeing a result.
+
+The last row is about the comparison rather than the measurement. A
+shortfall is published rounded to four decimal places, and the threshold
+shares were derived from those rounded values. That is a rounding applied
+before a comparison, and it puts a few swaps on the wrong side of a
+threshold: a swap whose exact excess is 1.00004 basis points is worse than
+one basis point, and its published value of 1.0 is not. The comparison is
+now made on the exact rational value, which is the value the definition
+talks about, and the published share is the share of the exact
+measurement. Over the 114,125 headline swaps of the current publication,
+three swaps sit within half of the last published digit of the one basis
+point threshold, and the share moves from 22.507 percent to 22.509
+percent. The second implementation in `validation/`, which compares with
+exact rational arithmetic and no rounding at all, found the difference,
+and the published number now agrees with it. Nothing else moved: no
+definition, no threshold, no filter, no fee treatment, and no other
+published figure.

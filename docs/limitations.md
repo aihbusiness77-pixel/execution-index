@@ -23,14 +23,14 @@ it measures rather than for what it is suspected of.
 
 It also affects the fee reads. The collector reads `fee()` on chain at
 several points inside each window, from an endpoint that serves archive
-state. In the series reported on 2026-12-15 every one of the 25,885 swaps
+state. In the series reported on 2026-12-15 every one of the 174,030 swaps
 carries the fee that was in force at its own block, and none of them falls
 back on a nearby reading.
 
 **What the project does.** The fee approximation is bounded rather than
 assumed away. The excess shortfall is recomputed with every moving pool
 charging its lowest observed fee, and then with every moving pool charging
-its highest observed fee. The median moves by at most 0.1777 basis points.
+its highest observed fee. The median moves by at most 0.1893 basis points.
 The bound is published in every snapshot.
 
 ## 2. The reference price assumes the pool price only changes on swaps
@@ -53,7 +53,7 @@ is smaller than the collected count.
 traders set, because the information is not public.
 
 **What it affects.** The reach of M3, entirely. In the series reported on
-2026-12-15, 1.973 percent of swaps have a recoverable order type.
+2026-12-15, 1.441 percent of swaps have a recoverable order type.
 
 **Why it is not a decoder limitation.** The project implements interface
 decoders for every public router on the network, including the Uniswap V3
@@ -61,7 +61,7 @@ routers in both their flat and struct forms, the Uniswap Universal Router,
 the 1inch routers and the Uniswap V2 style routers. For functions without
 a published interface, it locates the bound empirically, discovers the
 position on a fixed prefix of the series and validates it on the disjoint
-sample that follows it. The coverage figure still stands at 1.973 percent.
+sample that follows it. The coverage figure still stands at 1.441 percent.
 The absence of the bound is a property of the market.
 
 **What the project does.** It publishes the coverage figure as the headline
@@ -103,8 +103,8 @@ destination is not a published router, and a destination that forwards to
 another router hides the venue that actually executed.
 
 **What it affects.** M5's named rows. In the series reported on
-2026-12-15, 84.427 percent of swaps are attributed to a registered
-destination and 15.573 percent are not. One hundred and thirty distinct
+2026-12-15, 85.434 percent of swaps are attributed to a registered
+destination and 14.56 percent are not. Four hundred and eleven distinct
 unregistered destinations are observed; the twenty five largest are
 published by address in every snapshot, with the function selectors they
 carry.
@@ -139,7 +139,7 @@ mistaken for a change in execution quality.
 **The deliberate omission.** The tail group exists because execution
 quality is expected to degrade there, and a benchmark that only covers the
 head of the market is not a benchmark of the market. It is small by
-construction: seven pools, of which thirteen swaps above ten thousand
+construction: seven pools, of which 609 swaps above ten thousand
 dollars were observed in the reported window.
 
 ## 8. One window, starting in December 2026
@@ -158,9 +158,9 @@ later windows comparable to this one.
 ## 9. The repository is the database, and the database grows
 
 **What it prevents.** The archive holds every swap in every covered block,
-and it grows with the chain rather than with the schedule: about 11.5 MB a
-day compressed at the measured rate, which is about 125.7 bytes a record
-and about 40.7 bytes a block of chain. A repository that cannot be cloned
+and it grows with the chain rather than with the schedule: about 17.9 MB a
+day compressed at the measured rate, which is about 128.0 bytes a record
+and about 49.9 bytes a block of chain. A repository that cannot be cloned
 is not a public dataset, so the storage is bounded by a rule that was
 fixed before the measurement rather than after it.
 
@@ -189,7 +189,7 @@ there, and they move every day.
 
 **What the calldata is worth.** Over the archive as it stands, removing
 the calldata from every record changes no published section: M3 recovers
-the same 1,185 trader's bounds either way, and the medians are
+the same 1,257 trader's bounds either way, and the medians are
 identical. That was not true when the rule was fixed: one window had
 been collected with a sparse checkout that did not carry the empirical
 profiles, so its bounds had never been stored with its records, and the
@@ -226,16 +226,34 @@ amount in the raw records and in the derived rows is therefore stored as
 a decimal string, and the price ratios are computed with integer
 arithmetic rather than by dividing floats.
 
-**The exception, stated plainly.** The policy was stated before the
+**The exception, and how it was closed.** The policy was stated before the
 implementation caught up with it: the collector wrote the integer
-amounts as JSON numbers, and the windows collected before December 15,
-2026 still hold them that way. A reader in a language whose JSON parser
-uses doubles will lose the last digits of the amounts in those windows.
-The collector writes them as strings from December 15, 2026 onwards, the
-golden fixtures were converted, and the reader accepts both forms, so the
-archive is one series rather than two. The published numbers do not
-depend on it: the arithmetic was exact either way, because the reader
-converts to integers before it computes anything.
+amounts as JSON numbers, and the windows collected before the change was
+made on December 15, 2026 still held them that way. A reader in a
+language whose JSON parser uses doubles would have lost the last digits
+of the amounts in those windows. The collector writes them as strings
+from December 15, 2026 onwards, the golden fixtures were converted, and
+the reader accepts both forms, so the archive is one series rather than
+two.
+
+On December 15, 2026 the early windows were converted as well, by
+`scripts/normalize_archive_amounts.py`. The conversion is lossless and
+it is checked rather than asserted: every record is read as an integer,
+the rewritten record is read again, and the two are compared field by
+field before the window is put in place. The published measurement did
+not move: the row table of the publication is byte identical before and
+after the conversion, digest
+`cec71910d076a8ad194e435fb22ccc155420b4327ca7ccc7392d18a7db853bed`.
+Every archived window now holds the same fields in the same form, and
+the archive costs 2,244 bytes more than it did, which is 0.01 percent.
+
+**Why the amounts are integers in the first place.** The `Swap` event
+carries `uint256` amounts. A JSON number that a parser maps to a double
+loses the last digits of a value such as 1000000000000000000000, and the
+reader would then compute a price that was never on chain. Storing the
+amount as a decimal string removes the parser from the question. The
+amounts in the row table are derived from the raw records and are
+published in the same way.
 
 ## 12. The project has one author and no independent reimplementation
 
