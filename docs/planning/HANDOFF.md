@@ -32,6 +32,11 @@ Buildathon (H2), and ask the four questions in the Arbitrum Discord (H3).
 The third, funding the testnet wallet (H4), takes two faucet claims and
 unlocks the on-chain deployments.
 
+The order that unblocks the most work is H4 first, then H2, then H3. The
+deployment is the only one of the three that changes what the project
+can show a judge on the day, and the faucet is the only one of the three
+that can fail for a reason outside the project.
+
 ## H1. Create the GitHub repository and push (blocking, about twenty minutes)
 
 **Done on 2026-12-15.** The repository exists, it is public, and the whole
@@ -166,6 +171,27 @@ If a wallet is needed for a submission form, use a burner.
 
 Record the public address, never the key, in the README when the
 deployments go live.
+
+**The balance can be checked without a faucet page.** The faucet on the
+Arbitrum Sepolia host did not resolve from the build machine, and the
+Robinhood faucet refused an automated request with a rate limit, so the
+claim has to be made in a browser. The balance can be read from the
+command line, and this is the check that says whether the claim landed:
+
+```bash
+python scripts/deploy.py --network arbitrum-sepolia --dry-run
+```
+
+The dry run builds every call and sends nothing, and it prints the
+balance of the wallet on that network. It aborts with the address of the
+faucet when the balance is zero. It was last run on 2026-12-15 and both
+networks were at zero.
+
+If the official Arbitrum Sepolia faucet refuses the claim, the claim can
+be made on a mirror such as `https://www.alchemy.com/faucets/arbitrum-sepolia`
+or `https://sepoliafaucet.com`, which ask for a GitHub login and ask for
+nothing else. Any source of testnet ETH is acceptable: the deployment
+costs a fraction of a cent and the contract is the same contract.
 
 ## H5. Record the demo (ninety seconds, twice)
 
