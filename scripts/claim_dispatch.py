@@ -53,6 +53,24 @@ def git(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
     )
 
 
+def ensure_identity() -> None:
+    """A name for the commit, if the checkout does not have one.
+
+    The collection job sets the identity before it commits its window.
+    The dispatch job did not, and a commit without a name is refused by
+    git, which stopped the chain on the first cycle of the claim. The
+    identity is only set when it is missing, so a checkout that has one
+    keeps it.
+    """
+    for key, value in (
+        ("user.name", "execution-index-bot"),
+        ("user.email", "bot@users.noreply.github.com"),
+    ):
+        existing = git(["config", key], check=False)
+        if existing.returncode != 0 or not existing.stdout.strip():
+            git(["config", key, value])
+
+
 def read_record(path: str) -> dict:
     """The claim record, or an empty one when it is not there yet."""
     try:
@@ -91,6 +109,7 @@ def claim(
 ) -> tuple[bool, dict]:
     """Claim the dispatch, or report that another link claimed it."""
     base = generation_of(read_record(path))
+    ensure_identity()
     for _ in range(max(1, attempts)):
         record = {
             "generation": base + 1,

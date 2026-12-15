@@ -515,7 +515,34 @@ The rule for the chain is in `docs/planning/HANDOFF.md` and in the
 workflow itself, and a test reads the workflow and checks it, because a
 fork is invisible in the numbers and obvious in the history.
 
-## F18: Pending
+## F18: The official page, read on December 15, 2026
+
+The page `https://openhouse.arbitrum.io/` was read directly, because
+three of the five open questions depend on what it says and the questions
+have been open since the project started.
+
+| Fact | Where it says it | What it settles |
+|---|---|---|
+| "ONE PROGRAM, TWO INDEPENDENT PHASES. APPLY FOR THE ONLINE BUILDATHON, THE IN-PERSON FOUNDER HOUSE IN SÃO PAULO, OR BOTH." | The opening section | O1, in part: the two phases are independent and a project may apply to either or to both. Whether a buildathon entry may sit in two categories at once is still open. |
+| "Yes. Existing projects are welcome, and teams with a working product or prototype are especially encouraged to apply for Founder House São Paulo in collaboration with Robinhood Chain. The Buildathon is open to both existing projects and teams that are still validating an idea or building towards an MVP." | The FAQ, "Can I bring an existing project?" | The measurement already existing before the window opens is not a disqualification. The project is not a "new idea" and does not have to pretend to be. |
+| "Yes. The Buildathon is a fully online, three-week program open to participants globally." | The FAQ, "Is the Buildathon fully online?" | There is no travel requirement for the $100,000 buildathon, which is the path the project can actually reach. |
+| Buildathon prizes: General Category $30K / $15K / $10K, Promising Products $7K / $5K / $3K, Grants $30K | The prize table | The target is unchanged: the General category is the largest prize in the phase the project can enter. |
+| Founder House prizes: Champions $40K / $30K / $20K, Robinhood Chain Founder-in-Residence $30K, Robinhood Chain Innovation Award $25K, Promising Products $10K / $6K / $4K, Grants $70K | The prize table | The Founder House is $235,000 and it is in person, so it stays out of reach without an answer on travel. |
+| "A percentage of each prize is awarded when winners are announced; the remainder is distributed as teams complete milestones (technical development, product roadmap, go-to-market, user growth) agreed with the Arbitrum ecosystem team." | The prize section | The cash is staged, so the ranking argument is about the percentage that is paid on announcement. |
+| "BUILDATHON WINNERS GET A CONFIRMED SPOT" | The buildathon section | A buildathon win is a route into the Founder House, which raises the value of the online phase even for someone who cannot travel. |
+| Registration is a HackQuest account: "Continue with Google", or an email and a password | The registration page | The registration needs a person and an account. The link is `https://arbitrum-saopaulo.hackquest.io/?redirect=%2Fbuildathon%2F39c0c303-d485-4d36-ada0-356b988f0618%2Fregister`. |
+| The contact address is `openhouse@arbitrum.foundation` | The footer, twice | O1 to O4 can be asked by email, which is more likely than a Discord message to produce a written answer that can be quoted. |
+| Nothing on the page mentions travel, flights, hotels or accommodation for the Founder House | The whole page | O4 is not answered by the page. It has to be asked. |
+
+The page also confirms the dates that the project has been working to:
+the buildathon runs from February 8 to February 28, 2027, the
+registration is open, and the Founder House applications are "to be
+announced".
+
+The next thing to do is the one thing the page cannot do: the
+registration, the two faucet claims and the four questions.
+
+## F19: Pending
 
 | Item | Expected date |
 |---|---|

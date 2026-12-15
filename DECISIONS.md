@@ -771,10 +771,14 @@ that is collected once, by one link, and a history that says so.
 
 ## Open questions
 
-| ID | Question | Owner |
-|---|---|---|
-| O1 | May a project enter more than one category, and does that affect the ranking? | Needs an answer from the Buildathon organisers. |
-| O2 | Does one submission win one prize, or can it win several? | Needs an answer from the Buildathon organisers. |
-| O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Needs an answer from the Buildathon organisers. |
-| O4 | Are travel costs covered for the Founder House award? | Needs an answer from the Buildathon organisers. |
-| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. |
+| ID | Question | Owner | State on December 15, 2026 |
+|---|---|---|---|
+| O1 | May a project enter more than one category, and does that affect the ranking? | Needs an answer from the Buildathon organisers. | The official page says the two phases are independent and that a project may apply to the online buildathon, the in-person founder house, or both. Whether one buildathon entry may sit in two categories at once is still open. |
+| O2 | Does one submission win one prize, or can it win several? | Needs an answer from the Buildathon organisers. | Open. The page lists a general category, a promising products category and a grants pool for the buildathon, and does not say whether they are exclusive. |
+| O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Needs an answer from the Buildathon organisers. | Open. |
+| O4 | Are travel costs covered for the Founder House award? | Needs an answer from the Buildathon organisers. | Open. The page says nothing about travel, flights, hotels or accommodation. The founder house is $235,000 and it is in person, so this decides whether it is reachable at all. |
+| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. | Open. |
+
+The contact address for O1 to O4 is `openhouse@arbitrum.foundation`, and
+the questions can also be asked in the Arbitrum Discord. The page and
+what it settles is recorded in `docs/planning/FINDINGS.md` F18.

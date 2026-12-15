@@ -103,7 +103,22 @@ The registration opened on November 2, 2026. The build window is February
 
 Register as an individual. Solo participation is explicitly allowed and
 existing projects are allowed, which matters because the measurement
-already exists before the window opens.
+already exists before the window opens. The official page says it in
+words: "Yes. Existing projects are welcome, and teams with a working
+product or prototype are especially encouraged to apply."
+
+The registration is a HackQuest account and it needs a person:
+
+```
+https://arbitrum-saopaulo.hackquest.io/?redirect=%2Fbuildathon%2F39c0c303-d485-4d36-ada0-356b988f0618%2Fregister
+```
+
+"Continue with Google" is the shortest path, and the email and password
+form is the alternative. The page was read on December 15, 2026 and the
+sign-in dialog is the first thing it shows.
+
+The official page is `https://openhouse.arbitrum.io/`, and the contact
+address for the questions of H3 is `openhouse@arbitrum.foundation`.
 
 Record the registration confirmation in `docs/planning/FINDINGS.md`.
 

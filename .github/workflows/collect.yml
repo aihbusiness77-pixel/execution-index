@@ -188,7 +188,10 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Start from the latest main
-        run: git pull --rebase origin main
+        run: |
+          git config user.name "execution-index-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull --rebase origin main
 
       - uses: actions/setup-python@v5
         with:

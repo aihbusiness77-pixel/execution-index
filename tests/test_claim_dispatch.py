@@ -129,6 +129,16 @@ class TestTheClaim(unittest.TestCase):
         self.assertEqual(record["generation"], 1)
         self.assertEqual(record["run"], "run-1")
 
+    def test_a_checkout_without_a_name_can_still_claim(self) -> None:
+        # The dispatch job in the workflow did not set a name for the
+        # commit, and git refuses a commit without one. The claim stopped
+        # the chain on its first cycle because of it.
+        git(["config", "--unset", "user.name"], self.first)
+        git(["config", "--unset", "user.email"], self.first)
+        claimed, record = self.claim_in(self.first, "run-1")
+        self.assertTrue(claimed)
+        self.assertEqual(record["generation"], 1)
+
 
 class TestTheRecord(unittest.TestCase):
     def test_a_missing_file_is_no_record(self) -> None:
