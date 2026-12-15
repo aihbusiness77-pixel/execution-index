@@ -19,6 +19,7 @@ copied number goes stale the moment the collector commits a window.
 | The measurement, the method, the pre-registration | Done and committed | Nothing |
 | The collector, the archive, the daily snapshots | Running in the public repository | Nothing |
 | The published snapshot, the row table, the release asset | Published and checked | Nothing |
+| The publication of the whole series | Published as `2026-12-15T095811Z`, 43 windows, 439,124 blocks, 174,030 swaps, its own release and an immutable row table | Nothing |
 | The paper, the deck, the figures, the `Check` page | Written, and every number in them is checked by the test suite | Nothing |
 | The contract, the signer, the deployment | Compiled, tested on a local chain, ready to deploy | Testnet funds, which need a browser (H4) |
 | The Buildathon registration | Not done | An account (H2) |

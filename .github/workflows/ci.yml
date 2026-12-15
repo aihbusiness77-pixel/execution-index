@@ -46,15 +46,26 @@ jobs:
           # publication that has not been released yet simply skips those
           # checks, and the digest in the published snapshot is checked
           # whenever the file is there.
-          date=$(python - <<'PY'
+          #
+          # The release is named after the publication label, not after
+          # the calendar date. A day can carry more than one publication,
+          # and each one has its own immutable row table, so the label is
+          # the only name that identifies the right file. The calendar
+          # date is the fallback for a summary written before the labels
+          # existed.
+          label=$(python - <<'PY'
           import json
           with open("data/derived/summary.json", encoding="utf-8") as handle:
-              print(json.load(handle).get("dataset", {}).get("date", ""))
+              summary = json.load(handle)
+          print(
+              summary.get("publication_label")
+              or summary.get("dataset", {}).get("date", "")
+          )
           PY
           )
-          if [ -n "$date" ]; then
-            gh release download "data-$date" --pattern "swaps.csv.xz" --dir data/derived \
-              || echo "the release data-$date does not carry the row table yet"
+          if [ -n "$label" ]; then
+            gh release download "data-$label" --pattern "swaps.csv.xz" --dir data/derived \
+              || echo "the release data-$label does not carry the row table yet"
           fi
           ls -l data/derived/ || true
 

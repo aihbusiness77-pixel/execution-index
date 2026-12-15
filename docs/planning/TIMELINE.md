@@ -29,7 +29,8 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Dec 15 | GitHub repository created and pushed | The collector can run on a schedule | Founder action | **Done** |
 | Dec 15 | The collection workflows run on the real chain | A window is collected, archived and committed by the workflow itself | P0.2, P1.1 | Done |
 | Dec 15 | The series published as an index over everything collected | Five windows, 79,393 blocks, no gap, the diff between the publications published beside them | P1.5 | Done, label `2026-12-15` |
-| Dec 15 | The series published again, over forty three windows | 439,124 blocks, no gap, a label with the time, an immutable row table per publication | P1.5 | Done, label `2026-12-15T095811Z` |
+| Dec 15 | The series published again, over forty three windows | 439,124 blocks, no gap, a label with the time, an immutable row table per publication | P1.5 | Done, label `2026-12-15T095811Z`, release `data-2026-12-15T095811Z` |
+| Dec 15 | The archive holds decimal strings everywhere | Every integer amount in every window is a string, the conversion is verified field by field, the published row table is byte identical before and after | P1.6 | Done, `DECISIONS.md` D32 |
 | Dec 15 | The storage rule fixed in advance | The archive passes 500 MB, the calldata is dropped from the new windows, the row table moves to a release | P1.6 | Done, `DECISIONS.md` D27 to D29 |
 | Dec 15 | The index published on chain | The contract is compiled, tested on a local chain and ready to deploy | P3.6 | Done, the deployment waits for testnet funds, which need a browser |
 | Dec 15 | The archive publishes what it costs | The size, the bytes a record costs, the rate of the chain and the day the threshold arrives are in every snapshot | P1.6 | Done, `DECISIONS.md` D31 |
