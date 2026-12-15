@@ -728,6 +728,47 @@ copy it rather than type it. The benefit is that every number the
 project has ever published is addressable, and that the promise "run it
 yourself" has a meaning that does not change under the reader's feet.
 
+## D35. Exactly one link of the collection chain may dispatch the next run
+
+The collector runs in a chain: every run dispatches the next one at the
+next ten minute boundary, and a schedule is the backstop that restarts
+the chain when it breaks. The chain forked. Every scheduled run also
+dispatched a successor, every successor dispatched another one, and four
+lines collected the same blocks at every boundary. One line collected the
+window and the other three were cancelled by the concurrency group.
+
+The series was not wrong. A window that is collected twice is
+de-duplicated by the archive, and the later collection wins, so the
+published numbers were the numbers of one series. The cost was elsewhere:
+the minutes were spent four times over, the history carried duplicate
+windows, and the storage rule was measured against an archive that grew
+faster than the chain.
+
+Cancelling the extra links by hand does not work, and that was the part
+that was not obvious. The dispatch of a run happens at the end of a step
+that waits for the ten minute boundary, and a cancelled run still
+finishes the step it is in. The four cancelled links went on dispatching
+their successors.
+
+So the rule is in the run. The dispatch is claimed: the claim is a
+counter in `data/dispatch.json`, and the claim is pushed to the branch.
+A push is the compare and swap. Of two links that read the same counter
+and write the same next value, exactly one push is accepted, because the
+other one is not a fast forward; the link whose push was refused pulls,
+reads the counter again, sees that another link has claimed the dispatch,
+and does not dispatch. The chain collapses to one line by itself, and
+the counter is published with every cycle, so the history of the chain is
+in the repository rather than in the Actions tab.
+
+The schedule is the backstop and not a second chain. It reads the
+heartbeat of the chain first, which is the time of the last collection,
+and it does nothing at all while the chain is alive. It fires every ten
+minutes, off the minute, because GitHub delays scheduled workflows when
+the platform is busy and the delay was measured at up to twenty minutes.
+
+The cost is a file and a push in every cycle. The benefit is a series
+that is collected once, by one link, and a history that says so.
+
 ## Open questions
 
 | ID | Question | Owner |

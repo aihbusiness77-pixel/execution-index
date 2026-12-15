@@ -465,7 +465,57 @@ reads the chain rather than the archive: it is the only part of the
 project that can disagree with the production code about something that
 is not a coding error.
 
-## F17: Pending
+## F17: The check read the wrong row table, and the chain forked, December 15, 2026
+
+### Setup
+
+- The publication of `2026-12-15T095811Z` was committed, and the release
+  `data-2026-12-15T095811Z` was created with the row table of that
+  publication attached to it.
+- The first CI run of the publication failed with three failures: the
+  digest of the row table, the independent implementation against the
+  published rows, and the exact value of every published row.
+- The collection chain had been running for hours with four runs starting
+  at every ten minute boundary. One collected the window and the other
+  three were cancelled by the concurrency group.
+
+### The defects
+
+| Defect | What would have happened | Fix |
+|---|---|---|
+| The CI downloaded the row table of the calendar date, not of the publication | A day can carry more than one publication, and each one has its own immutable row table, so `data-2026-12-15` was not the file that carries the published rows. The CI compared the publication against a row table that belonged to an earlier publication of the same day, and three checks failed for a reason that had nothing to do with the publication. A reader who did the same would have concluded that the numbers do not reproduce. | The workflow reads the publication label from the published summary and downloads `data-<label>`. The calendar date is the fallback for a summary written before the labels existed. |
+| Every scheduled run dispatched a successor, and every successor did the same | The chain forked. Four lines ran at every boundary, two of them collected the same window, and the series carried duplicate windows that the archive de-duplicated. The minutes were spent four times over and the history was noisy. | The backstop asks whether the chain is alive before it does anything. The collector writes the time of its last run into the state file every cycle, and that file is committed with the window, so the time of the last collection is the heartbeat of the chain. A scheduled run whose heartbeat is fresh does nothing at all. |
+| A collection that was cancelled still dispatched a successor | A collection is cancelled when another line of the chain holds the write lock. The cancelled line dispatched a successor anyway, and the successor dispatched another one, so the fork grew even after the backstop was fixed. | The link that collects dispatches the successor. The link that was cancelled waits for it. |
+| The extra lines could not be killed by cancelling them | The dispatch of a run happens at the end of a step that waits for the ten minute boundary, and a cancelled run still finishes the step it is in. The four extra links went on dispatching their successors after they were cancelled, so cancelling them by hand only removed their collections, not their links. | The dispatch is claimed. The claim is a counter in `data/dispatch.json` and the claim is pushed, so of two links that read the same counter exactly one push is accepted: the other one is not a fast forward. The link whose push was refused pulls, reads the counter again, sees that another link claimed it, and does not dispatch. The chain collapses to one line by itself, and the counter is published with every cycle, so the history of the chain is in the repository. |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The CI run of the publication before the fix | 3 failures: the row table digest, 13 row differences against the independent implementation, and a row off by 2.27 basis points |
+| The row table the CI had actually downloaded | The one of the publication `2026-12-15`, five windows, 1,931,048 bytes, digest `563090b5...` |
+| The row table of the publication | 43 windows, 13,065,348 bytes, digest `cec71910...`, byte identical to the file in the release |
+| The CI run after the fix | Success |
+| The chain after the fix | One link, one window every ten minutes, the other links cancelled by the concurrency group without dispatching |
+| The backstop while the chain is alive | The heartbeat job runs, the collection and the dispatch do not |
+| The backstop when the chain has stopped | It collects a window and dispatches a successor, which restarts the chain |
+| Two links competing for the dispatch | The first push is accepted, the second is refused, the second link reads the counter and does not dispatch: one dispatch out of two |
+| The chain after the claim | One link, one window every ten minutes |
+| The published numbers after all of this | Unchanged: 174,030 swaps, 114,125 above the floor, the row table digest unchanged |
+
+### What this changed
+
+Neither defect touched the measurement. The published numbers are the
+same numbers, the row table is the same file, and the archive still
+covers the same blocks. What changed is the machinery around the
+measurement: the check now reads the file that belongs to the
+publication it checks, and the chain is a chain again.
+
+The rule for the chain is in `docs/planning/HANDOFF.md` and in the
+workflow itself, and a test reads the workflow and checks it, because a
+fork is invisible in the numbers and obvious in the history.
+
+## F18: Pending
 
 | Item | Expected date |
 |---|---|

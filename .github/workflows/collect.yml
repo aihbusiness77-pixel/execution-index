@@ -176,6 +176,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/
+            /data/dispatch.json
+          sparse-checkout-cone-mode: false
+
+      - name: Start from the latest main
+        run: git pull --rebase origin main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Wait for the next ten minute boundary
         run: |
           # Wait for the next ten minute boundary, so the windows are
@@ -187,7 +205,18 @@ jobs:
           next=$(( (now / 600 + 1) * 600 ))
           sleep $(( next - now ))
 
+      - name: Claim the dispatch
+        id: claim
+        # Exactly one link of the chain may dispatch the next run. The
+        # claim is a counter in the repository, and the claim is pushed:
+        # of two links that read the same counter, exactly one push is
+        # accepted, because the other one is not a fast forward. The link
+        # whose push was refused does not dispatch, so the chain stays a
+        # chain however many links are running.
+        run: python scripts/claim_dispatch.py
+
       - name: Dispatch the next collection
+        if: steps.claim.outputs.claimed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

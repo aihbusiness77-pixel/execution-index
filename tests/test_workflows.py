@@ -158,6 +158,19 @@ class TestTheChain(unittest.TestCase):
             "the backstop fires less often than every ten minutes",
         )
 
+    def test_the_dispatch_is_claimed_before_it_is_made(self) -> None:
+        # Exactly one link of the chain may dispatch the next run. The
+        # claim is a push, so of two links that read the same counter
+        # exactly one push is accepted.
+        body = job_bodies(workflow_text()).get("dispatch", "")
+        self.assertIn("claim_dispatch.py", body)
+        self.assertIn("steps.claim.outputs.claimed == 'true'", body)
+        self.assertLess(
+            body.index("claim_dispatch.py"),
+            body.index("actions/workflows/collect.yml/dispatches"),
+            "the dispatch happens before the claim",
+        )
+
     def test_the_backstop_is_a_schedule_and_not_a_dispatch(self) -> None:
         text = workflow_text()
         self.assertIn("cron:", text)
