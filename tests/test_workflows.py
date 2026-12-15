@@ -137,6 +137,27 @@ class TestTheChain(unittest.TestCase):
         body = job_bodies(workflow_text()).get("dispatch", "")
         self.assertIn("needs.heartbeat.outputs.alive != 'true'", body)
 
+    def test_a_cancelled_collection_dispatches_nothing(self) -> None:
+        # A collection is cancelled when another link of the chain is
+        # collecting at the same time. That link dispatches its own
+        # successor, so dispatching here as well forks the chain.
+        body = job_bodies(workflow_text()).get("dispatch", "")
+        self.assertIn("needs.collect.result != 'cancelled'", body)
+
+    def test_the_backstop_fires_more_than_twice_an_hour(self) -> None:
+        # The backstop is the only thing that restarts a broken chain,
+        # and a broken chain is a hole in the series. It fires every ten
+        # minutes, and it does nothing at all while the chain is alive.
+        text = workflow_text()
+        match = re.search(r'cron:\s*"([^"]+)"', text)
+        self.assertIsNotNone(match)
+        minutes = [part for part in match.group(1).split()[0].split(",") if part.isdigit()]
+        self.assertGreaterEqual(
+            len(minutes),
+            6,
+            "the backstop fires less often than every ten minutes",
+        )
+
     def test_the_backstop_is_a_schedule_and_not_a_dispatch(self) -> None:
         text = workflow_text()
         self.assertIn("cron:", text)

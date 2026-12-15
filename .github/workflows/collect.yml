@@ -29,9 +29,12 @@ name: Collect
 
 on:
   schedule:
-    # The backstop. It fires off the minute so it never collides with the
-    # chain's own dispatch, and it restarts the chain if the chain stops.
-    - cron: "7,37 * * * *"
+    # The backstop. It fires every ten minutes, off the minute so it
+    # never collides with the chain's own dispatch and never lands on
+    # the hour, when the platform is busiest and delays scheduled
+    # workflows the most. It does nothing at all while the chain is
+    # alive, and it restarts the chain when the chain has stopped.
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
     inputs:
       blocks:
@@ -72,9 +75,9 @@ jobs:
         id: check
         # The collector writes the time of its last run into the state
         # file every cycle, and that file is committed with the window.
-        # A heartbeat that is older than a cycle and a half means the
-        # chain has stopped.
-        run: python scripts/chain_heartbeat.py --max-age-minutes 25
+        # A heartbeat that is older than two cycles means the chain has
+        # stopped.
+        run: python scripts/chain_heartbeat.py --max-age-minutes 20
 
   collect:
     name: Collect and publish
@@ -161,9 +164,15 @@ jobs:
     needs: [heartbeat, collect]
     # The successor of a link of the chain is dispatched even when the
     # collection failed, because a window that failed is collected again
-    # by the next cycle. A scheduled run that found the chain alive
-    # dispatches nothing: that is what keeps the chain from forking.
-    if: always() && (github.event_name == 'workflow_dispatch' || needs.heartbeat.outputs.alive != 'true')
+    # by the next cycle. A collection that was cancelled is a different
+    # case: it was cancelled because another link of the chain was
+    # collecting at the same time, and that link dispatches its own
+    # successor. Dispatching here as well is what forked the chain into
+    # four lines that duplicated every window.
+    #
+    # A scheduled run that found the chain alive dispatches nothing:
+    # that is the other half of what keeps the chain from forking.
+    if: always() && needs.collect.result != 'cancelled' && (github.event_name == 'workflow_dispatch' || needs.heartbeat.outputs.alive != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
