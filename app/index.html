@@ -391,24 +391,25 @@
         <div>
           <p class="eyebrow">Public inputs</p>
           <h2 id="reproduce-title">Reproduce</h2>
-          <p>From the repository root, with Python 3.11, run the full public-chain pipeline:</p>
+          <p>From the repository root, with Python 3.11. The archive is the database: the published numbers are rebuilt from it offline, with no network access, no paid service and no private data.</p>
         </div>
-        <div class="command-block" aria-label="Full reproduction command">
+        <div class="command-block" aria-label="Reproduction command">
           <span class="command-label">One command</span>
-          <code>python scripts/pipeline.py --blocks 20000 --date 2026-12-15</code>
+          <code>python scripts/verify_published.py</code>
         </div>
       </div>
 
       <div class="reproduce-grid">
-        <div class="command-block" aria-label="Metric reproduction commands">
-          <span class="command-label">Recompute metrics from the committed raw window</span>
-          <code>python scripts/build_calldata_profiles.py --raw data/raw --split</code>
-          <code>python scripts/redecode.py --raw data/raw</code>
-          <code>python scripts/compute.py --raw data/raw --date 2026-12-15</code>
+        <div class="command-block" aria-label="Measurement commands">
+          <span class="command-label">Measure the chain yourself, any time</span>
+          <code>python scripts/pipeline.py --blocks 20000</code>
+          <code>python scripts/collect.py --blocks 20000</code>
+          <code>python scripts/compute.py --archive data/archive</code>
         </div>
         <div class="reproduce-notes">
           <h3>What the commands use</h3>
           <ul>
+            <li>The committed archive, for the check: every published number is recomputed from the same windows the publication names.</li>
             <li>Arbitrum One public JSON-RPC for Swap logs, pool metadata, and transactions.</li>
             <li>GeckoTerminal’s public token-price endpoint for USD notional and reference quotes.</li>
             <li>Only the Python standard library; no paid service, account, or private data.</li>

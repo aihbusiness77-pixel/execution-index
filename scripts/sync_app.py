@@ -290,17 +290,15 @@ def update_page(
         f"<code>snapshots/published/{label}.md</code>",
         "the source note",
     )
+    # The reproduction commands carry no date. The check reads the archive
+    # and compares it with the publication, and the measurement commands
+    # read the chain, so a date in the command would only say which day
+    # the reader happened to run it.
     text = replace_once(
         text,
-        r"python scripts/pipeline\.py --blocks 20000 --date [0-9-]+",
-        f"python scripts/pipeline.py --blocks 20000 --date {date}",
-        "the pipeline command",
-    )
-    text = replace_once(
-        text,
-        r"python scripts/compute\.py --raw data/raw --date [0-9-]+",
-        f"python scripts/compute.py --raw data/raw --date {date}",
-        "the compute command",
+        r"python scripts/verify_published\.py",
+        "python scripts/verify_published.py",
+        "the check command",
     )
     return text
 
