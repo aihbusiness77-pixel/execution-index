@@ -44,6 +44,17 @@
       "records": 5303,
       "to_block": 533142821,
       "window": "swaps_20261215T005459Z.ndjson"
+    },
+    {
+      "archived_bytes": 782508,
+      "blocks": 20000,
+      "collected_at": "2026-12-15T02:37:17.907321+00:00",
+      "file": "swaps_20261215T023502Z.ndjson.xz",
+      "from_block": 533142621,
+      "pools": 47,
+      "records": 6182,
+      "to_block": 533162620,
+      "window": "swaps_20261215T023502Z.ndjson"
     }
   ]
 }
