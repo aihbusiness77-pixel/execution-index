@@ -1,0 +1,15 @@
+{
+  "blocks": 20000,
+  "collected_at": "2026-12-15T00:57:05.918820+00:00",
+  "endpoint": "https://arb1.arbitrum.io/rpc",
+  "file": "swaps_20261215T005459Z.ndjson",
+  "from_block": 533122822,
+  "pools": 47,
+  "pools_failed": [],
+  "pools_with_fee_change": 5,
+  "records": 5303,
+  "state_endpoint": "https://arbitrum.gateway.tenderly.co",
+  "to_block": 533142821,
+  "transactions_decoded": 5303,
+  "transactions_requested": 4927
+}
