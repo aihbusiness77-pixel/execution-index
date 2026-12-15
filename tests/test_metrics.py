@@ -9,6 +9,7 @@ from execution_index.metrics import (
     describe,
     fee_sensitivity,
     percentile,
+    swap_from_record,
     threshold_shares,
 )
 
@@ -160,6 +161,60 @@ class TestCompute(unittest.TestCase):
         self.assertEqual(m3["coverage"]["swaps_with_recovered_order"], 1)
         self.assertEqual(m3["coverage"]["swaps_total"], 2)
         self.assertEqual(m3["unprotected_share_pct"], 100.0)
+
+
+class TestAmountRepresentation(unittest.TestCase):
+    """The integer amounts are read as integers, in either representation.
+
+    The collector writes them as decimal strings, because a JSON number
+    has no integer type and a parser that maps it to a double loses the
+    last digits of a large amount. The windows that were collected before
+    that change hold them as numbers, and the reader accepts both, so the
+    archive is one series rather than two.
+    """
+
+    def record(self, amount: object) -> dict:
+        return {
+            "block_number": 100,
+            "log_index": 0,
+            "tx_hash": "0x" + "11" * 32,
+            "pool_address": POOL_A,
+            "token0": TOKEN0,
+            "token1": TOKEN1,
+            "decimals0": 6,
+            "decimals1": 18,
+            "amount0": amount,
+            "amount1": -1_000_000_000_000_000_000_000_000,
+            "sqrt_price_x96": str(Q96),
+            "liquidity": "1000000000000000000000000",
+            "tick": 0,
+            "fee_ppm": 500,
+            "fee_source": "on_chain",
+            "variable_fee": False,
+            "pool_protocol": "uniswap_v3",
+            "venue_class": "pool_direct",
+            "venue_address": POOL_A,
+            "tx_to": None,
+            "tx_selector": None,
+            "tx_input": None,
+            "amount_out_min_raw": None,
+            "amount_out_exact_raw": None,
+            "min_output_source": None,
+            "order_type": None,
+            "limit_validated": None,
+            "price_token_in_usd": 1.0,
+            "price_fetched_at": None,
+        }
+
+    def test_the_two_representations_read_the_same(self) -> None:
+        amount = 1_234_567_890_123_456_789_012_345
+        as_number = swap_from_record(self.record(amount))
+        as_string = swap_from_record(self.record(str(amount)))
+        self.assertEqual(as_number.amount0, amount)
+        self.assertEqual(as_string.amount0, amount)
+        self.assertEqual(as_number.amount1, as_string.amount1)
+        self.assertEqual(as_number.sqrt_price_x96, as_string.sqrt_price_x96)
+        self.assertEqual(as_number.liquidity, as_string.liquidity)
 
 
 class TestFeeSensitivity(unittest.TestCase):

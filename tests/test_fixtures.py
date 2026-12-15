@@ -7,6 +7,17 @@ from execution_index.decode import SWAP_TOPIC0, decode_swap_log
 
 FIXTURE_PATH = Path(__file__).resolve().parents[1] / "data" / "fixtures" / "swaps_arbitrum_one.json"
 
+# The fields that are integers and are stored as decimal strings, so that
+# a reader in any language keeps every digit of them.
+INTEGER_FIELDS = (
+    "amount0",
+    "amount1",
+    "sqrt_price_x96",
+    "liquidity",
+    "amount_in_raw",
+    "amount_out_raw",
+)
+
 
 def encode_signed_word(value: int) -> str:
     return (value & ((1 << 256) - 1)).to_bytes(32, "big").hex()
@@ -83,7 +94,12 @@ class TestGoldenFixture(unittest.TestCase):
                 }
                 for field, actual in actual_fields.items():
                     with self.subTest(field=field):
-                        self.assertEqual(actual, expected[field])
+                        # The integer amounts are stored as decimal
+                        # strings, so they are compared as integers.
+                        wanted = expected[field]
+                        if field in INTEGER_FIELDS and isinstance(wanted, str):
+                            wanted = int(wanted)
+                        self.assertEqual(actual, wanted)
 
 
 if __name__ == "__main__":

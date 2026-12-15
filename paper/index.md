@@ -141,7 +141,10 @@ one per swap, carrying:
 
 Integer amounts are stored as decimal strings, never as JSON numbers,
 because JSON numbers are IEEE doubles and would silently lose the low
-digits of a `uint256`.
+digits of a `uint256`. The windows collected before December 15, 2026
+hold them as numbers, and the reader accepts both forms; the arithmetic
+was exact either way, because the reader converts to integers before it
+computes anything.
 
 The collector is append only. It never deletes and never rewrites history,
 and each window overlaps the previous one so that a missed cycle does not

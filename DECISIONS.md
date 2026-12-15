@@ -555,6 +555,93 @@ cannot be updated without a new publication, and a reader who wants the
 latest has to look for the highest publication number. That is the point.
 The index is dated, and the date is part of the claim.
 
+## D31. The calldata stays until the threshold, and the archive says what it costs
+
+D27 fixes the rule: when the archive passes 500 megabytes, the transaction
+calldata is dropped from the windows collected after that date. D31 fixes
+what happens before that, and it is the opposite of what is convenient:
+the calldata stays.
+
+The measurement is in the archive itself, and it is now published with
+every snapshot. The archive holds about 125.6 bytes a record, the chain
+runs at a measured 0.306 seconds a block, and the archive therefore grows
+by about 9.8 megabytes a day for the published set of windows. At that
+rate the published set reaches the 500 megabyte threshold in about
+fifty-three days from the publication, and the whole archive, which is
+already larger, reaches it sooner.
+
+The question this decision answers is what the rule would cost if it were
+applied early. It was measured, by computing the metrics twice over the
+same windows, once with the calldata and once with it removed:
+
+| What the calldata is worth | With it | Without it |
+|---|---|---|
+| Recoverable trader bounds (M3), published set | 305 | 305 |
+| Recoverable trader bounds (M3), whole archive | 1,185 | 1,185 |
+| M1, M2, M4, M5 and the fee sensitivity | unchanged | unchanged |
+
+The bounds do not disappear from the measurement when the calldata is
+removed: the reader uses the decoding that is stored with the record when
+there is no calldata to decode. The measurement over the archive as it
+stood before the first window was collected again showed the opposite:
+389 recoverable bounds with the calldata and 58 without, because that one
+window had been collected with a sparse checkout that did not carry the
+empirical profiles, so the bounds those profiles locate had never been
+stored with its records. The window was collected again, the later
+collection won, and the difference is gone. The check that found it is
+still in the test suite, because a window collected in the future with a
+broken checkout would bring it back.
+
+What the calldata still buys is the ability to ask a new question later.
+A decoder that improves in February cannot be applied to a window whose
+calldata was dropped in January, unless the calldata is fetched again
+from the chain.
+
+Fetching it again is possible, because every record carries its
+transaction hash, and the collector can read a transaction by hash. It
+is not free: it is one request per transaction, on a public endpoint, for
+every window that was collected without its calldata.
+
+So the rule stands as it was fixed, and the archive publishes the number
+that will trigger it. The decision is not "the calldata is worth keeping
+forever" and it is not "the calldata is worth nothing". It is: the
+calldata is kept while it is cheap relative to the threshold, and the
+point at which it stops being cheap is a number that a reader can check.
+
+One more consequence, which is the reason the cost is published with
+every snapshot rather than once in a decision log. A reader who wants to
+know whether the series is still clonable can read the size of the
+archive, the rate it grows at, and the day it will pass the threshold.
+The answer is a measurement, and the measurement moves every day.
+
+## D32. The integer amounts are written as decimal strings, from December 15, 2026
+
+The project has said since the beginning that the integer amounts are
+stored as decimal strings, because JSON has no integer type and a parser
+that maps a number to a double loses the last digits of an amount of a
+hundred thousand dollars in eighteen decimals. The policy was right and
+the implementation was not: the collector wrote the amounts as JSON
+numbers, and the windows collected before December 15, 2026 still hold
+them that way.
+
+The reader was never affected, because it converts to integers before it
+computes anything, so no published number moves. What is affected is the
+reader of the raw archive who is not using this project: a parser that
+uses doubles will lose the last digits of the amounts in the early
+windows.
+
+So the collector writes them as strings from now on, the golden fixtures
+were converted to the same form, and the reader accepts both, so the
+archive is one series rather than two. The conversion of the fixtures is
+lossless and was checked: the values did not change, only their type,
+and the replay against the chain still passes.
+
+The cost of doing it now rather than at the start is that the archive
+holds two forms of the same field, and the reader has to know about both.
+The cost of not doing it is that the archive cannot be read exactly by
+half of the readers who might try, which is the thing the policy exists
+to prevent.
+
 ## Open questions
 
 | ID | Question | Owner |

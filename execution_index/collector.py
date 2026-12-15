@@ -165,13 +165,18 @@ def collect(
                     "token1": swap.token1,
                     "decimals0": swap.decimals0,
                     "decimals1": swap.decimals1,
-                    "amount0": swap.amount0,
-                    "amount1": swap.amount1,
+                    # The integer amounts are written as decimal strings.
+                    # JSON has no integer type, and a parser that maps a
+                    # number to a double loses the last digits of an
+                    # amount of a hundred thousand dollars in eighteen
+                    # decimals. A string is exact everywhere.
+                    "amount0": str(swap.amount0),
+                    "amount1": str(swap.amount1),
                     "fee_ppm": fee_ppm,
                     "fee_source": fee_source,
                     "variable_fee": bool(pool.get("variable_fee", False)),
-                    "sqrt_price_x96": swap.sqrt_price_x96,
-                    "liquidity": swap.liquidity,
+                    "sqrt_price_x96": str(swap.sqrt_price_x96),
+                    "liquidity": str(swap.liquidity),
                     "tick": swap.tick,
                     "tx_to": None,
                     "tx_selector": None,
@@ -237,7 +242,9 @@ def collect(
         record["venue_class"] = venue_class
         record["venue_address"] = venue_address
         realised_out = (
-            abs(record["amount1"]) if record["amount0"] > 0 else abs(record["amount0"])
+            abs(int(record["amount1"]))
+            if int(record["amount0"]) > 0
+            else abs(int(record["amount0"]))
         )
         limit = decode_limit(
             calldata,
@@ -248,8 +255,16 @@ def collect(
             swaps_in_transaction=swaps_per_transaction.get(record["tx_hash"], 1),
         )
         if limit is not None:
-            record["amount_out_min_raw"] = limit.amount_out_min_raw
-            record["amount_out_exact_raw"] = limit.amount_out_exact_raw
+            record["amount_out_min_raw"] = (
+                str(limit.amount_out_min_raw)
+                if limit.amount_out_min_raw is not None
+                else None
+            )
+            record["amount_out_exact_raw"] = (
+                str(limit.amount_out_exact_raw)
+                if limit.amount_out_exact_raw is not None
+                else None
+            )
             record["min_output_source"] = limit.source
             record["order_type"] = limit.order_type
             record["limit_validated"] = limit.validated

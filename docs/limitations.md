@@ -158,10 +158,11 @@ later windows comparable to this one.
 ## 9. The repository is the database, and the database grows
 
 **What it prevents.** The archive holds every swap in every covered block,
-and it grows with the chain rather than with the schedule: about 12.9 MB a
-day compressed at the measured rate. A repository that cannot be cloned is
-not a public dataset, so the storage is bounded by a rule that was fixed
-before the measurement rather than after it.
+and it grows with the chain rather than with the schedule: about 11.5 MB a
+day compressed at the measured rate, which is about 125.7 bytes a record
+and about 40.7 bytes a block of chain. A repository that cannot be cloned
+is not a public dataset, so the storage is bounded by a rule that was
+fixed before the measurement rather than after it.
 
 **What it affects.** The published row table is attached to a release
 rather than committed, because the series grows by about a hundred
@@ -176,7 +177,26 @@ decoded trader's bound is already stored with every record, and the
 calldata can be fetched from the chain by transaction hash, so the
 measurement survives. The cost is that an improved decoder cannot be
 applied to those windows without fetching their calldata again. The rule
-and the measurement of its effect are in `DECISIONS.md` D27.
+and the measurement of its effect are in `DECISIONS.md` D27 and D31.
+
+**The measurement is published with every snapshot.** The archive size,
+the bytes a record costs, the rate the chain runs at, the growth a day,
+the day the archive passes the threshold and the projected size at the
+submission deadline are all in the dataset coverage section of the
+snapshot. A reader who wants to know whether the series is still
+clonable does not have to take the project's word for it: the numbers are
+there, and they move every day.
+
+**What the calldata is worth.** Over the archive as it stands, removing
+the calldata from every record changes no published section: M3 recovers
+the same 1,185 trader's bounds either way, and the medians are
+identical. That was not true when the rule was fixed: one window had
+been collected with a sparse checkout that did not carry the empirical
+profiles, so its bounds had never been stored with its records, and the
+recoverable count fell from 389 to 58 without the calldata. The window
+was collected again and the difference is gone. What the calldata still
+buys is the ability to apply a better decoder to an old window later,
+which is a real cost and is paid knowingly.
 
 ## 10. The fee is never subtracted twice, but the gross view is not a counterfactual
 
@@ -199,10 +219,23 @@ not name them more precisely than they are.
 deliberate cost.
 
 **The cost.** JSON has no integer type. A `uint256` written as a JSON
-number would be silently rounded by any conforming parser. Every integer
-amount in the raw records and in the derived rows is therefore stored as a
-decimal string, and the price ratios are computed with integer arithmetic
-rather than by dividing floats.
+number would be silently rounded by any conforming parser that maps
+numbers to doubles, and a hundred thousand dollars in eighteen decimals
+is well past the point where a double keeps every digit. Every integer
+amount in the raw records and in the derived rows is therefore stored as
+a decimal string, and the price ratios are computed with integer
+arithmetic rather than by dividing floats.
+
+**The exception, stated plainly.** The policy was stated before the
+implementation caught up with it: the collector wrote the integer
+amounts as JSON numbers, and the windows collected before December 15,
+2026 still hold them that way. A reader in a language whose JSON parser
+uses doubles will lose the last digits of the amounts in those windows.
+The collector writes them as strings from December 15, 2026 onwards, the
+golden fixtures were converted, and the reader accepts both forms, so the
+archive is one series rather than two. The published numbers do not
+depend on it: the arithmetic was exact either way, because the reader
+converts to integers before it computes anything.
 
 ## 12. The project has one author and no independent reimplementation
 
@@ -219,3 +252,30 @@ implementation can be diffed against it without re-deriving the fixture
 format. An independent reimplementation of M1 on one pool over one day is
 the highest value contribution the project asks for, and it is listed as
 open in `METHODOLOGY.md` and in `CONTRIBUTING.md`.
+
+## 13. The contract on a testnet is an attestation, not a deployment
+
+**What it prevents.** The published index is written to Arbitrum Sepolia
+and to the Robinhood Chain testnet, both at zero cost. It is not written
+to Arbitrum One, because a mainnet deployment costs money and the
+project has none, and because a contract on a testnet cannot be read as a
+claim about the mainnet.
+
+**What it affects.** The strength of the on-chain claim. A testnet
+attestation says that the publication was made deliberately, that the
+numbers in the contract are the published ones, and that the publisher is
+one key. It does not make the measurement mainnet-native, and it is not
+offered as if it did.
+
+**What the project does.** It says so in the same place as the addresses:
+the `Check` page names the network next to every contract, the README
+states the deployment targets in the same table as the method, and the
+contract itself carries the method line and the digest of the snapshot,
+so a reader can check the chain against the paper instead of trusting
+either.
+
+**The cost, stated plainly.** A contract is a frozen copy of a
+publication. It cannot be updated without a new publication, and a reader
+who wants the latest has to look for the highest publication number. That
+is the intent rather than a defect: the index is dated, and the date is
+part of the claim.

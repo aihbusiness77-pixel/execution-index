@@ -41,6 +41,17 @@ FIELDS = (
     "amount_out_raw",
 )
 
+# The fields that are integers and are stored as decimal strings, so that
+# a reader in any language keeps every digit of them.
+INTEGER_FIELDS = (
+    "amount0",
+    "amount1",
+    "sqrt_price_x96",
+    "liquidity",
+    "amount_in_raw",
+    "amount_out_raw",
+)
+
 
 def verify(path: str) -> dict:
     if not os.path.exists(path):
@@ -76,6 +87,11 @@ def verify(path: str) -> dict:
         for field in FIELDS:
             recovered = getattr(swap, field)
             wanted = expected.get(field)
+            # The integer amounts are stored as decimal strings, so they
+            # are compared as integers. A fixture written before that
+            # change holds them as numbers, and those are accepted too.
+            if isinstance(wanted, str) and field in INTEGER_FIELDS:
+                wanted = int(wanted)
             if recovered != wanted:
                 failures.append(
                     f"entry {index} field {field}: expected {wanted!r}, got {recovered!r}"

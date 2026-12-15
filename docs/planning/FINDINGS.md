@@ -329,7 +329,103 @@ the archive is not self-describing for those windows. The collector can
 collect a range again over the same blocks, and the later collection wins,
 so the repair is a maintenance run rather than a rewrite.
 
-## F14: Pending
+## F14: The published index is also a contract, December 15, 2026
+
+### Setup
+
+- A measurement that exists only in one repository can be argued with, and
+  the argument is always about whether the numbers were produced honestly.
+- The contract was written to carry a dated publication: the numbers, the
+  SHA-256 of the snapshot they came from, the method in one line, and the
+  pool table, with every publication kept.
+- The deployment had to work with no budget, no build step and no
+  dependencies, so the transaction is signed by the standard library and
+  the ABI is encoded by the standard library.
+
+### What was built
+
+| Piece | Where | What it does |
+|---|---|---|
+| The contract | `contracts/ExecutionIndex.sol` | Stores a publication, keeps the history, answers `check(pool, notional)` and `estimate(pool, notional)` |
+| The compiled artifact | `contracts/build/ExecutionIndex.json` | The ABI and the bytecode, compiled with solc 0.8.24, committed and recompared in CI |
+| The signer | `execution_index/tx.py` | secp256k1 and RFC 6979, RLP, EIP-1559 and legacy transactions, in the standard library |
+| The ABI encoder | `execution_index/abi.py` | The subset of encoding and decoding the deployment needs, in the standard library |
+| The deployment | `scripts/deploy.py` | Computes the tables from the archive, deploys, publishes, reads back, compares, records |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The contract compiles with solc 0.8.24, evmVersion paris, optimizer 200 | Bytecode 8,410 bytes, SHA-256 `4a425b148a31ea06c22a6c17bcc32662ea5339bc04281a5697c46603eed82e97` |
+| The signer against the published EIP-155 vector | Byte for byte identical |
+| The signer against a reference implementation | Byte for byte identical |
+| The ABI encoder against a reference implementation | Identical encoding and decoding |
+| The contract on a local chain | Deployed, the publication written, every pool bucket read back and compared with the published ones |
+| The fallback of the estimate | Falls back to the market figure when the pool has no bucket |
+| A write from another address | Rejected |
+| The published numbers against the contract | Identical, or the deployment is not recorded |
+
+### What this changed
+
+The index is now something a reader can check against a chain rather than
+against the project that made it. The deployment is one command per
+network, it is free on both testnets, and it refuses to record a
+deployment that does not carry the published numbers.
+
+What is still missing is not code: both faucets need a browser and a
+person, so the wallet has to be funded before the contract can be
+deployed. The address is in `docs/planning/HANDOFF.md` and the key is in
+a file that git ignores.
+
+## F15: The archive says what it costs, December 15, 2026
+
+### Setup
+
+- The storage rule in D27 has a trigger, and a trigger that is not
+  measured is a guess. The archive grows with the chain, and the chain's
+  rate was an assumption rather than a measurement.
+- The snapshot was supposed to publish the size of the archive and the
+  rate it grows at. It published the size and nothing else.
+
+### The defects
+
+| Defect | What would have happened | Fix |
+|---|---|---|
+| The rate of the chain was assumed | The projection would have been a number nobody could check | The rate is measured from the chain, with `scripts/measure_chain.py`, and the measurement is committed in `data/chain.json` |
+| The rate was derived from the window names and the last block of each window | The windows are capped at 50,000 blocks, so the last block of a capped window is the cap and not the head of the chain. The rate came out at twenty blocks a second, which is five times the real one | The collector records the head of the chain and its timestamp in every window, so the rate is measured by the archive itself. The committed measurement is the fallback for the windows collected before that field existed |
+| The projection needed a "now" | The published derivation would have stopped being reproducible from the archive, because a recomputation a day later would give a different answer | The projection is anchored on the date of the snapshot and on the chain's rate, so it is a function of the archive alone |
+| The records carry no block timestamp | The chain's clock could not be read from the records | The clock is read from the heads the windows record, and from the chain itself |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The rate of the chain, measured over 79,392 blocks | 0.306 seconds a block, 282,097 blocks a day |
+| The cost of the archive, published set | 3,885,936 bytes, 30,929 records, 125.6 bytes a record |
+| The cost of the archive, whole archive | 16,004,764 bytes, 127,325 records, 125.7 bytes a record |
+| The marginal cost, what a new window costs | 34.8 bytes a block for the published set, 40.7 for the whole archive |
+| The growth at the measured rate | 9.8 MB a day for the published set, 11.5 MB a day for the whole archive |
+| The day the published set passes the 500 MB threshold | 53 days from the publication |
+| The projected size at the submission deadline | 750 MB for the published set, 889 MB for the whole archive |
+| The metrics with the calldata removed, whole archive | 0 of 8 sections differ, 1,185 recoverable bounds either way |
+
+### What this changed
+
+The snapshot now publishes what the archive costs and what it will cost,
+and the numbers are measured rather than assumed. The published
+derivation was re-rendered to carry the section; its numbers did not move,
+and the row table kept its digest.
+
+The pruning measurement also changed, and the change is in the record
+rather than hidden. When the rule was fixed, the recoverable bounds fell
+from 389 to 58 without the calldata, because one window had been
+collected with a sparse checkout that did not carry the empirical
+profiles. That window was collected again, the later collection won, and
+the difference is gone: over the whole archive, no published section
+changes when the calldata is removed. The rule stands as it was fixed,
+and the check that found the problem stays in the test suite.
+
+## F16: Pending
 
 | Item | Expected date |
 |---|---|

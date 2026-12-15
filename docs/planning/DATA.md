@@ -66,47 +66,68 @@ Raw swap record, NDJSON, one object per line:
 ```
 {
   "block_number": 533049055,
-  "block_timestamp": 1765651200,
   "tx_hash": "0x...",
   "log_index": 3,
   "pool_address": "0xc696...",
+  "pool_name": "USDC / WETH 0.05%",
+  "pool_protocol": "uniswap_v3",
   "token0": "0x82af...",
   "token1": "0xaf88...",
-  "dec0": 18,
-  "dec1": 6,
-  "amount0_raw": "115792089237316195423570985008687907853269984665640564039457564790876057765062",
-  "amount1_raw": "28395497",
+  "decimals0": 18,
+  "decimals1": 6,
+  "amount0": "-115792089237316195423570985008687907853269984665640564039457564790876057765062",
+  "amount1": "28395497",
   "sqrt_price_x96": "12345678901234567890",
   "liquidity": "123456789",
   "tick": -12345,
-  "venue_class": "uniswap_v3_pool",
-  "tx_to": "0xc696...",
+  "fee_ppm": 500,
+  "fee_source": "on_chain",
+  "variable_fee": false,
+  "venue_class": "unlabeled_router",
+  "venue_address": "0x...",
+  "tx_to": "0x...",
+  "tx_selector": "0x90d37470",
+  "tx_input": "0x...",
   "amount_out_min_raw": null,
-  "collected_at": "2026-12-14T03:10:00Z"
+  "amount_out_exact_raw": null,
+  "min_output_source": null,
+  "order_type": null,
+  "limit_validated": null,
+  "price_token_in_usd": 1.0001765974,
+  "price_fetched_at": null
 }
 ```
 
-Derived record, one per swap, produced by `scripts/metrics.py`:
+The window metadata is written next to the window, in a file of the same
+name with a `.json` suffix, and it carries the block range that was asked
+for, the head of the chain at the moment the window was planned and the
+timestamp of that head, the number of records and the endpoint that was
+used. The head is what lets the archive measure the rate of the chain
+instead of assuming it.
+
+Amount fields are stored as decimal strings, never as JSON numbers,
+because int256 values exceed double precision. The windows that were
+collected before December 15, 2026 hold the amounts as numbers, and the
+reader accepts both forms.
+
+Derived record, one per swap, produced by `execution_index/metrics.py`:
 
 ```
 {
   "block_number": 533049055,
   "tx_hash": "0x...",
   "pool_address": "0xc696...",
-  "venue_class": "uniswap_v3_pool",
+  "venue_class": "unlabeled_router",
   "direction": "token0_in",
   "notional_usd": 812.74,
-  "reference_price": 1472.09,
-  "realized_price": 1472.83,
   "shortfall_bps": 0.05,
   "ordering_bps": 0.0,
-  "impact_bps": 0.05,
+  "excess_impact_bps": 0.05,
   "size_bucket": "100_1k",
-  "limit_hit": false
+  "limit_out_raw": null,
+  "limit_hit": null
 }
 ```
-
-Amount fields are stored as decimal strings, never as JSON numbers, because int256 values exceed double precision.
 
 ## 6. Provenance and licensing
 

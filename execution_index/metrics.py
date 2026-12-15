@@ -200,39 +200,97 @@ def load_raw(
                 order_type = limit.order_type
                 limit_validated = limit.validated
 
-        yield Swap(
-            block_number=int(record["block_number"]),
-            log_index=int(record["log_index"]),
-            tx_hash=record["tx_hash"],
-            pool_address=pool_address,
-            token0=record["token0"],
-            token1=record["token1"],
-            decimals0=int(record["decimals0"]),
-            decimals1=int(record["decimals1"]),
-            amount0=int(record["amount0"]),
-            amount1=int(record["amount1"]),
-            sqrt_price_x96=int(record["sqrt_price_x96"]),
-            liquidity=int(record["liquidity"]),
-            tick=int(record["tick"]),
-            fee_ppm=fee_ppm,
-            fee_source=record.get("fee_source", "frozen"),
-            variable_fee=bool(record.get("variable_fee", False)),
-            pool_protocol=record.get("pool_protocol", ""),
-            tx_to=record.get("tx_to"),
-            tx_selector=record.get("tx_selector"),
-            venue_class=record.get("venue_class", "unknown"),
-            venue_address=record.get("venue_address"),
-            amount_out_min_raw=(
-                int(amount_out_min_raw) if amount_out_min_raw is not None else None
-            ),
-            amount_out_exact_raw=(
-                int(amount_out_exact_raw) if amount_out_exact_raw is not None else None
-            ),
-            min_output_source=min_output_source,
-            order_type=order_type,
-            limit_validated=limit_validated,
-            price_token_in_usd=record.get("price_token_in_usd"),
+        yield swap_from_record(
+            record,
+            swaps_in_transaction=swaps_in_transaction,
+            fee_map=fee_map,
+            profiles=profiles,
         )
+
+
+def swap_from_record(
+    record: dict[str, Any],
+    swaps_in_transaction: int = 1,
+    fee_map: dict[str, int] | None = None,
+    profiles: dict[str, Any] | None = None,
+) -> Swap:
+    """One raw record, read as a swap.
+
+    The integer amounts are read as integers. The collector writes them
+    as decimal strings, because a JSON number has no integer type and a
+    parser that maps it to a double loses the last digits of a large
+    amount, and the windows that were collected before that change hold
+    them as numbers. Both are read here, so the archive is one series.
+    """
+    from .calldata import decode_limit, load_profiles
+
+    fee_map = fee_map or {}
+    if profiles is None:
+        profiles = load_profiles()
+
+    pool_address = record["pool_address"]
+    fee_ppm = int(record.get("fee_ppm", fee_map.get(pool_address, 0)))
+
+    amount_out_min_raw = record.get("amount_out_min_raw")
+    amount_out_exact_raw = record.get("amount_out_exact_raw")
+    min_output_source = record.get("min_output_source")
+    order_type = record.get("order_type")
+    limit_validated = record.get("limit_validated")
+
+    calldata = record.get("tx_input")
+    if calldata:
+        amount0 = int(record["amount0"])
+        amount1 = int(record["amount1"])
+        realised = abs(amount1) if amount0 > 0 else abs(amount0)
+        limit = decode_limit(
+            calldata,
+            record["token0"],
+            record["token1"],
+            fee_ppm,
+            realised_out=realised,
+            swaps_in_transaction=swaps_in_transaction,
+            profiles=profiles,
+        )
+        if limit is not None:
+            amount_out_min_raw = limit.amount_out_min_raw
+            amount_out_exact_raw = limit.amount_out_exact_raw
+            min_output_source = limit.source
+            order_type = limit.order_type
+            limit_validated = limit.validated
+
+    return Swap(
+        block_number=int(record["block_number"]),
+        log_index=int(record["log_index"]),
+        tx_hash=record["tx_hash"],
+        pool_address=pool_address,
+        token0=record["token0"],
+        token1=record["token1"],
+        decimals0=int(record["decimals0"]),
+        decimals1=int(record["decimals1"]),
+        amount0=int(record["amount0"]),
+        amount1=int(record["amount1"]),
+        sqrt_price_x96=int(record["sqrt_price_x96"]),
+        liquidity=int(record["liquidity"]),
+        tick=int(record["tick"]),
+        fee_ppm=fee_ppm,
+        fee_source=record.get("fee_source", "frozen"),
+        variable_fee=bool(record.get("variable_fee", False)),
+        pool_protocol=record.get("pool_protocol", ""),
+        tx_to=record.get("tx_to"),
+        tx_selector=record.get("tx_selector"),
+        venue_class=record.get("venue_class", "unknown"),
+        venue_address=record.get("venue_address"),
+        amount_out_min_raw=(
+            int(amount_out_min_raw) if amount_out_min_raw is not None else None
+        ),
+        amount_out_exact_raw=(
+            int(amount_out_exact_raw) if amount_out_exact_raw is not None else None
+        ),
+        min_output_source=min_output_source,
+        order_type=order_type,
+        limit_validated=limit_validated,
+        price_token_in_usd=record.get("price_token_in_usd"),
+    )
 
 
 def percentile(values: list[float], fraction: float) -> float:

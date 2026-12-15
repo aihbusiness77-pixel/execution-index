@@ -111,7 +111,7 @@ The full definitions, the thresholds and the change log are in
 | Selection rule | Top 40 by 24 hour volume, plus 7 low volume pools above a liquidity floor |
 | Raw format | NDJSON, one file per collection window, compressed with LZMA, append only |
 | Raw record fields | block, transaction hash, log index, pool, token amounts, decimals, fee, fee provenance, sqrt price, tick, transaction destination, transaction calldata, venue class, trader bound, USD price |
-| Integer amounts | Stored as decimal strings, never as JSON numbers |
+| Integer amounts | Stored as decimal strings, never as JSON numbers. The windows collected before December 15, 2026 hold them as numbers, and the reader accepts both |
 | Collection | Public JSON-RPC only, no paid indexer, no API key |
 | Fixtures | Real blocks in `data/fixtures/`, replayed by CI on every push |
 

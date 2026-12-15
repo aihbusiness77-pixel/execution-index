@@ -76,16 +76,19 @@ def capture(
                         "block_number": swap.block_number,
                         "log_index": swap.log_index,
                         "tx_hash": swap.tx_hash,
-                        "amount0": swap.amount0,
-                        "amount1": swap.amount1,
-                        "sqrt_price_x96": swap.sqrt_price_x96,
-                        "liquidity": swap.liquidity,
+                        # The integer amounts are written as decimal
+                        # strings, so that a reader in any language keeps
+                        # every digit of them.
+                        "amount0": str(swap.amount0),
+                        "amount1": str(swap.amount1),
+                        "sqrt_price_x96": str(swap.sqrt_price_x96),
+                        "liquidity": str(swap.liquidity),
                         "tick": swap.tick,
                         "token_in": swap.token_in,
                         "token_out": swap.token_out,
                         "direction": swap.direction,
-                        "amount_in_raw": swap.amount_in_raw,
-                        "amount_out_raw": swap.amount_out_raw,
+                        "amount_in_raw": str(swap.amount_in_raw),
+                        "amount_out_raw": str(swap.amount_out_raw),
                     },
                 }
             )
