@@ -779,6 +779,9 @@ compares it against every row of the expected table. A disagreement is
 treated as a defect in this paper's method, not as a failure by whoever
 reports it.
 
+The task is open as issue 1 in the project's repository, so the
+contribution has a place to arrive.
+
 ## 7.2 The publication on chain
 
 A measurement that exists only in one repository can be argued with, and the

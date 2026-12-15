@@ -28,6 +28,9 @@ universe, and the change has to be visible.
   expected output and every precision rule: see
   [`docs/REPRODUCE-M1.md`](docs/REPRODUCE-M1.md). Clone the repository and
   run it; nothing needs an account, a paid service or a private key. The
+  task is open as [issue
+  1](https://github.com/aihbusiness77-pixel/execution-index/issues/1), so
+  a comment with the output and the diff is enough to contribute. The
   repository already contains a second implementation written by the same
   author, in `validation/independent_m1.py`; it caught a real arithmetic
   defect, and the test suite runs it on every push. It is labelled as an

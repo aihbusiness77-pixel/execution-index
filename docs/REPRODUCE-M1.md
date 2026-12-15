@@ -209,7 +209,10 @@ are the same numbers the pipeline produces for this pool over this range.
 
 ## How to report
 
-Open a pull request that adds your implementation and a note with:
+The task is open as issue 1 in this repository,
+[Independent M1 reimplementation](https://github.com/aihbusiness77-pixel/execution-index/issues/1).
+Comment there, or open a pull request that adds your implementation and
+a note with:
 
 1. your per-swap output, in the same column format as the expected file,
    or the summary alone if you prefer;

@@ -436,10 +436,11 @@ python scripts/make_repro_task.py --verify
 The task is one pool over one block range on Arbitrum One: 2,740 rows of
 chain data in `data/repro/`, the expected per-swap output, and the
 expected summary. The specification is
-[`docs/REPRODUCE-M1.md`](docs/REPRODUCE-M1.md). A pull request whose diff
-is not zero is worth more than one whose diff is zero: a disagreement is
-a defect in this repository's method or arithmetic, and the smallest one
-is worth more than the largest.
+[`docs/REPRODUCE-M1.md`](docs/REPRODUCE-M1.md), and the task is open as
+[issue 1](https://github.com/aihbusiness77-pixel/execution-index/issues/1).
+A pull request whose diff is not zero is worth more than one whose diff
+is zero: a disagreement is a defect in this repository's method or
+arithmetic, and the smallest one is worth more than the largest.
 
 ## 9. Architecture
 
