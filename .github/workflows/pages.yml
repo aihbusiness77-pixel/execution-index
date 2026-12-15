@@ -1,0 +1,51 @@
+name: Pages
+
+# The Check page is the product view of the project, and a product that
+# can only be opened from a file:// URL is not a product a judge can
+# open. GitHub Pages publishes it from the repository, for free, with no
+# build step: the artifact is the `app` directory as it is.
+#
+# The site has no build, no dependency and no runtime request. The page
+# carries the published numbers, and they are written into it by
+# `scripts/sync_app.py` from the published summary, so the page and the
+# data cannot drift apart.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Publish the Check page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the page carries the published numbers
+        run: python scripts/sync_app.py --check
+
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+      - name: Publish it
+        id: deployment
+        uses: actions/deploy-pages@v4
