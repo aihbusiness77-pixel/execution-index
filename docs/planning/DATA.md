@@ -55,7 +55,7 @@ Inclusion criteria are part of the pre-registration. The universe is not re-sele
 | Fee reads | `fee()` at the swap's own block, from the archive state endpoint, single reads only |
 | On failure | The run writes a marker file with the error; gaps are visible in the snapshot |
 | Endpoint rotation | A list of public Arbitrum endpoints, rotated on rate limit errors |
-| Storage growth estimate | Measured at about 12.9 MB a day compressed, about 127 bytes a record, dominated by the stored transaction calldata, which is about 35 percent of it |
+| Storage growth estimate | Measured at about 17.9 MB a day compressed, about 128 bytes a record, dominated by the stored transaction calldata, which is about 35 percent of it |
 
 No state, no database, no cache service. The repository is the database.
 
@@ -143,14 +143,17 @@ Derived record, one per swap, produced by `execution_index/metrics.py`:
   for USD notional, and is attributed in the README.
 
 The archive growth is bounded by a rule that was fixed before the
-measurement, not after it. At the measured rate of about 12.9 MB a day
-compressed, the eleven weeks of the buildathon are about 1 GB, and the
+measurement, not after it. At the measured rate of about 17.9 MB a day
+compressed, the eleven weeks of the buildathon are about 1.4 GB, and the
 transaction calldata is about 35 percent of it. The rule is in
 `DECISIONS.md` D27: when the archive passes 500 MB, the transaction
 calldata is dropped from the windows collected after that date, because the
 decoded trader's bound is stored with every record and the calldata can be
 fetched from the chain by transaction hash. The measurement behind the rule
-is `scripts/check_calldata_pruning.py`, and it runs in CI.
+is `scripts/check_calldata_pruning.py`, and it runs in CI. The archive's
+size, the rate it grows at, the day it passes the threshold and the size it
+is projected to reach on the submission deadline are published in the
+dataset coverage section of every snapshot.
 
 The published row table is not committed. It is one row per swap, about
 350 bytes a row before compression and about 75 after, and the series grows

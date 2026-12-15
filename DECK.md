@@ -38,7 +38,7 @@ Speaker notes:
 
 ## Slide 2. What we did
 
-**25,885 swaps, measured against the price they faced.**
+**174,030 swaps, measured against the price they faced.**
 
 - Reference price: previous Swap event
 - Realized price: the Swap event amounts
@@ -67,33 +67,36 @@ Speaker notes:
 
 **The cost beyond the published fee.**
 
-- Median: 0.4349 bps
-- p90: 1.409 bps
-- p99: 4.8266 bps
-- Worst ordinary trade: 44.9082 bps
-- 18.027% pay over one basis point
-- Gross median: 5.3427 bps
+- Median: 0.4634 bps
+- p90: 1.7922 bps
+- p99: 7.0071 bps
+- Worst ordinary trade: 128.4183 bps
+- Worst swap measured: 53380.7357 bps
+- 22.509% pay over one basis point
+- Gross median: 5.3804 bps
 
-Series: 2026-12-15, 79,393 blocks with no gap, 39 pools, 17,685 swaps
-above the pre-registered 100 USD floor.
+Series: 2026-12-15T095811Z, 439,124 blocks with no gap, 39 pools, 114,125
+swaps above the pre-registered 100 USD floor.
+
+Blocks 533063508 to 533502551.
 
 Speaker notes:
 
-> Five collection windows on Arbitrum One, one day of continuous
-> collection: twenty five thousand eight hundred and eighty five swaps,
-> thirty nine pools, seventy nine thousand three hundred and ninety three
-> blocks, no missing blocks.
+> Forty three collection windows on Arbitrum One, a day and a half of
+> continuous collection: one hundred and seventy four thousand and thirty
+> swaps, thirty nine pools, four hundred and thirty nine thousand one
+> hundred and twenty four blocks, no missing blocks.
 >
-> The median swap costs 0.4349 basis points more than the quoted price,
-> beyond the fee the pool publishes. The p90 is 1.409. The p99 is 4.8266.
-> The worst trade in an ordinary size bucket is 44.9082 basis points, which
-> is more than the median trade pays in total. In gross terms the median
-> swap costs 5.3427 basis points, and five of those are the fee.
+> The median swap costs 0.4634 basis points more than the quoted price,
+> beyond the fee the pool publishes. The p90 is 1.7922. The p99 is 7.0071.
+> The worst trade in an ordinary size bucket is 128.4183 basis points,
+> which is more than the median trade pays in total. In gross terms the
+> median swap costs 5.3804 basis points, and five of those are the fee.
 >
-> The distribution is the finding, not the median. One swap in five costs
-> more than a basis point beyond the published fee. One in a hundred costs
+> The distribution is the finding, not the median. One swap in four costs
+> more than a basis point beyond the published fee. One in fifty costs
 > more than five. A trader whose cost model assumes "fee plus a tenth of a
-> basis point" is wrong for roughly one trade in five.
+> basis point" is wrong for roughly one trade in four.
 
 ---
 
@@ -105,7 +108,7 @@ Speaker notes:
 - Tag: `pre-registration`, commit `3f2c4ec`
 - Five thresholds, always all reported
 - Second implementation: 0 differences
-- Chain re-read: 25,924 events, 0 mismatches
+- Chain re-read: 174,069 events, 0 mismatches
 
 Speaker notes:
 
@@ -115,14 +118,16 @@ Speaker notes:
 > all five are always published, including the ones that flatter nobody.
 >
 > The metric is implemented twice, in two files that share no code. The
-> second implementation re-reads the series from the chain: twenty five
-> thousand nine hundred and twenty four events, thirty nine pools, no
+> second implementation re-reads the series from the chain: one hundred
+> and seventy four thousand and sixty nine events, thirty nine pools, no
 > mismatches, and no differences against the published summary or the
 > published rows. It runs in continuous integration on every push.
 >
 > And it paid for itself. It found a truncation in our arithmetic that
 > biased every shortfall downwards. One swap of 3,323 was counted on the
 > wrong side of the one basis point threshold. We fixed it and republished.
+> It then found that we were counting the threshold shares on the rounded
+> published values rather than on the exact ones. We fixed that too.
 
 ---
 
@@ -130,28 +135,28 @@ Speaker notes:
 
 **Protection is mostly not a number.**
 
-- 1.973% have a recoverable bound
+- 1.441% have a recoverable bound
 - The rest: private executors
-- 69.508% used their entire headroom
-- Size curve: 0.4389, 0.4209 bps
-- 84.427% reaches known venues
+- 69.482% used their entire headroom
+- Size curve: 0.4531, 0.4983 bps
+- 85.434% reaches known venues
 
 Speaker notes:
 
 > We tried to read the slippage bound each trader set. We could recover it
-> for one point nine seven three percent of swaps. That is not a decoder
+> for one point four four one percent of swaps. That is not a decoder
 > failure. We decode every public router on the network by its interface,
 > and for functions with no published interface we locate the bound
 > empirically and validate it on a held-out sample. The rest of Arbitrum
 > routes through private executors that publish nothing.
 >
-> Where we could read the bound, an eighth set none at all, and of those
+> Where we could read the bound, a fifth set none at all, and of those
 > that did, sixty nine percent received essentially exactly the floor they
 > asked for. Traders who protect themselves do not accept a tolerance.
 >
 > The second result is the size curve. Between one hundred and ten
 > thousand dollars the median excess shortfall barely moves: zero point
-> four three eight nine, then zero point four two zero nine. The cost of
+> four five three one, then zero point four nine eight three. The cost of
 > an ordinary trade is dominated by the fee, not by the size of the trade.
 
 ---
@@ -212,12 +217,13 @@ Speaker notes:
 
 | Number | Source |
 |---|---|
-| 25,885 swaps, 17,685 above the floor, 39 pools, 24,690 transactions | `data/derived/summary.json`, `coverage` |
-| Blocks 533063508 to 533142813 | `data/derived/summary.json`, `coverage` |
-| 0.4349, 1.409, 4.8266, 44.9082 bps | `data/derived/summary.json`, `M1` |
-| 18.027% worse than one basis point | `data/derived/summary.json`, `M1` |
-| 1.973% coverage, 69.508% exhausted | `data/derived/summary.json`, `M3` |
-| 0.4389 and 0.4209 bps by size | `data/derived/summary.json`, `M2` |
-| 84.427% classified venues | `data/derived/summary.json`, `M5` |
-| 25,924 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
+| 174,030 swaps, 114,125 above the floor, 39 pools, 166,726 transactions | `data/derived/summary.json`, `coverage` |
+| Blocks 533063508 to 533502551 | `data/derived/summary.json`, `coverage` |
+| 0.4634, 1.7922, 7.0071, 53380.7357 bps | `data/derived/summary.json`, `M1` |
+| 128.4183 bps, the worst trade in an ordinary size bucket | `data/derived/summary.json`, `M2` |
+| 22.509% worse than one basis point | `data/derived/summary.json`, `M1` |
+| 1.441% coverage, 69.482% exhausted | `data/derived/summary.json`, `M3` |
+| 0.4531 and 0.4983 bps by size | `data/derived/summary.json`, `M2` |
+| 85.434% classified venues | `data/derived/summary.json`, `M5` |
+| 174,069 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
 | Commit `3f2c4ec`, tag `pre-registration` | `git show pre-registration` |

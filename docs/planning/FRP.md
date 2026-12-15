@@ -31,18 +31,18 @@ swap itself, so the fee that moves is the fee that is charged. The
 residual, the excess beyond the published fee, is the part that no fee
 table explains.
 
-The numbers, from the publication of 15 December 2026, over 25,885 swaps
-in 39 pools and 79,393 blocks of Arbitrum One:
+The numbers, from the publication of 15 December 2026, over 174,030 swaps
+in 39 pools and 439,124 blocks of Arbitrum One:
 
 | Figure | Value |
 |---|---|
-| Median excess shortfall | 0.4349 bps |
-| p90 | 1.409 bps |
-| p99 | 4.8266 bps |
-| Share worse than one basis point beyond the published fee | 18.027% |
-| Swaps with a recoverable trader's output bound | 1.973% |
-| Swaps with no recoverable bound | 87.679% |
-| Classified destinations | 84.427% |
+| Median excess shortfall | 0.4634 bps |
+| p90 | 1.7922 bps |
+| p99 | 7.0071 bps |
+| Share worse than one basis point beyond the published fee | 22.509% |
+| Swaps with a recoverable trader's output bound | 1.441% |
+| Swaps with no recoverable bound | 98.559% |
+| Classified destinations | 85.434% |
 
 The second finding is the one that matters for a policy audience: on
 almost all of Arbitrum's swap flow, the trader's own protection is
@@ -60,8 +60,8 @@ is left is private execution, where nothing is published.
   the database: a fresh checkout rebuilds every published number.
 - The metric is implemented twice, in two files that share no code, and
   the second implementation re-reads the events from the chain. The
-  cross-check found a real arithmetic defect, and the numbers were
-  republished after it was fixed.
+  cross-check found two real arithmetic defects, and the numbers were
+  republished after they were fixed.
 - The series is continuous and dated. A daily snapshot is written, each
   one with a diff against the one before it, and a gap in the series is
   published as a gap rather than skipped.

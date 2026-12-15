@@ -90,7 +90,7 @@ Testnet chain ID 46630, mainnet chain ID 4663 per third party documentation, off
 | Finding | Consequence |
 |---|---|
 | Five pools changed their fee inside a single collection window | A static fee table would have misstated them. The per-block fee schedule is now mandatory, and the residual uncertainty is bounded and published in the fee sensitivity table. The median excess moves by at most 0.099 basis points under the extremes. |
-| The dominant private executors carry most of the flow and publish no interface | The trader's own output bound is recoverable for 1.144 percent of swaps, as the first publication measured it. The series published on 2026-12-15 recovers it for 1.973 percent. This became the paper's central finding. |
+| The dominant private executors carry most of the flow and publish no interface | The trader's own output bound is recoverable for 1.144 percent of swaps, as the first publication measured it. The series published on 2026-12-15 recovers it for 1.973 percent, and the publication of the whole series recovers it for 1.441 percent. This became the paper's central finding. |
 | A successful Uniswap V3 trade can never violate its own bound, because the transaction reverts | The original M3, a count of limit hits, would always have been zero. M3 was redefined to measure the downside the order accepted and how much of that allowance was used. Recorded in D10 and in the change log of `METHODOLOGY.md`. |
 | Five deadlines were classified as slippage bounds by the first version of the empirical profile search | A deadline is smaller than any token amount, so it satisfies the consistency test in every sample. A magnitude band was added to the search, and the positions are now discovered on one half of the window and validated on the disjoint other half. |
 | The Universal Router decoder read `amountIn` as the minimum output | `ExactInputParams` carries the minimum at word three, after the path offset, the recipient and the input amount. Found by the test suite. Fixed, and the multi hop case is now refused rather than guessed. |
@@ -425,7 +425,47 @@ the difference is gone: over the whole archive, no published section
 changes when the calldata is removed. The rule stands as it was fixed,
 and the check that found the problem stays in the test suite.
 
-## F16: Pending
+## F16: The second publication of a day, and the arithmetic it caught, December 15, 2026
+
+### Setup
+
+- The series had grown to forty three collection windows and 439,124
+  blocks, and the project needed a publication over the whole of it.
+- The first two publications of the day shared a name, a release tag and
+  a row table, so the second one could overwrite the first.
+- The cross check over the whole series had found one statistic that
+  disagreed with the independent implementation.
+
+### The defects
+
+| Defect | What would have happened | Fix |
+|---|---|---|
+| A publication was addressed by its date | A second publication on the same day overwrote the first one's snapshot, release tag and row table. A reader who downloaded the file in the morning found a different file under the same address in the evening, and the digest in the snapshot no longer matched it. | Every publication carries a label: the date, and the time when the day carries more than one publication. The label is the file name, the release tag and the string the documents quote. A publication refuses to overwrite a label that already carries a different publication, and a release asset is only replaced when its digest is the one the publication records. |
+| The threshold shares were counted on the published, rounded values | A swap whose exact excess is 1.00004 basis points is worse than one basis point, and its published value of 1.0 is not. The published share disagreed with the definition, and with the independent implementation, which compares exact rational numbers and rounds nothing before the comparison. | The comparison is made on the exact rational value, which is the value the definition talks about. The published value still rounds once, at the end. The share of swaps worse than one basis point moves from 22.507 percent to 22.509 percent over 114,125 headline swaps: three swaps sit within half of the last published digit of the threshold. |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The cross check over the whole series, before the fix | 174,069 events re-read from the chain, 0 field mismatches, 0 missing, 0 pool metadata mismatches, 0 row differences, 1 statistic difference |
+| The cross check over the whole series, after the fix | 0 statistic differences |
+| The publication that carries the fix | Label `2026-12-15T095811Z`, 43 windows, 439,124 blocks, 0 gaps, 174,030 swaps, 114,125 above the floor |
+| The publication of the morning, after the label rule | Label `2026-12-15`, still published, still carrying the file it was published with |
+| The row table of each publication | A different file, a different digest and a different release tag |
+| The archive converted to decimal strings | 164,231 of 182,381 records rewritten, every one verified field by field, the published row table byte identical before and after, the archive 2,244 bytes larger |
+
+### What this changed
+
+The method change is recorded in `METHODOLOGY.md` section 7 and in
+`DECISIONS.md` D33, and the label and immutability rule is recorded in
+`DECISIONS.md` D34. No metric definition, threshold, filter or fee
+treatment changed, and the second implementation is what found the
+arithmetic defect. That is the argument for keeping a cross check that
+reads the chain rather than the archive: it is the only part of the
+project that can disagree with the production code about something that
+is not a coding error.
+
+## F17: Pending
 
 | Item | Expected date |
 |---|---|

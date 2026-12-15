@@ -23,12 +23,13 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Dec 14 | **Pre-registration commit** | Methodology and thresholds committed before final numbers | P0.3 | Done, commit `3f2c4ec`, tag `pre-registration` |
 | Dec 14 | First published snapshot | Snapshot, machine readable form, derived rows, archived window | P0.4 | Done |
 | Dec 14 | README, paper, `Check` and the test suite | Every number in the prose matches the summary | P2.3, P2.5 | Done |
-| Dec 14 | Second implementation of M1, used as a cross check | Zero differences against the published summary and the published rows | P1.2 | Done, it found a truncation defect in the shortfall arithmetic |
+| Dec 14 | Second implementation of M1, used as a cross check | Zero differences against the published summary and the published rows | P1.2 | Done, it found a truncation defect in the shortfall arithmetic and later a rounding-before-comparison defect in the threshold shares |
 | Dec 14 | Submission deck and paper figures | Every number on every slide and every figure matches the published summary | P2.3, P2.5 | Done, `DECK.md` and `paper/figures/`, both tested |
 | Dec 15 | The dataset layer: the archive is the database, the gaps are published | The published numbers are unchanged and the series survives the collection cycle | P1.1 | Done |
 | Dec 15 | GitHub repository created and pushed | The collector can run on a schedule | Founder action | **Done** |
 | Dec 15 | The collection workflows run on the real chain | A window is collected, archived and committed by the workflow itself | P0.2, P1.1 | Done |
-| Dec 15 | The series published as an index over everything collected | Five windows, 79,393 blocks, no gap, the diff between the publications published beside them | P1.5 | Done |
+| Dec 15 | The series published as an index over everything collected | Five windows, 79,393 blocks, no gap, the diff between the publications published beside them | P1.5 | Done, label `2026-12-15` |
+| Dec 15 | The series published again, over forty three windows | 439,124 blocks, no gap, a label with the time, an immutable row table per publication | P1.5 | Done, label `2026-12-15T095811Z` |
 | Dec 15 | The storage rule fixed in advance | The archive passes 500 MB, the calldata is dropped from the new windows, the row table moves to a release | P1.6 | Done, `DECISIONS.md` D27 to D29 |
 | Dec 15 | The index published on chain | The contract is compiled, tested on a local chain and ready to deploy | P3.6 | Done, the deployment waits for testnet funds, which need a browser |
 | Dec 15 | The archive publishes what it costs | The size, the bytes a record costs, the rate of the chain and the day the threshold arrives are in every snapshot | P1.6 | Done, `DECISIONS.md` D31 |

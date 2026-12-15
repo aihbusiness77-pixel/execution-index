@@ -177,8 +177,8 @@ seen the project, and ask them the three questions it invites:
 
 1. How do you know the fee is right?
 2. How do you know the reference price is right?
-3. Why is 98.9 percent coverage of the trader's bound not a decoder
-   failure?
+3. Why is 98.6 percent of swaps having no recoverable trader's bound not
+   a decoder failure?
 
 The answers are in `METHODOLOGY.md` sections 4.1 to 4.3.
 
@@ -210,9 +210,11 @@ What has changed since this item was written: the repository now contains a
 second implementation written by the same author, in
 `validation/independent_m1.py`. It shares no code with the production
 package, it re-reads the window from the chain, and it agrees with the
-published summary on every statistic and every row. It found a real
-arithmetic defect, the truncation of the shortfall, which has been fixed
-and recorded in `METHODOLOGY.md` section 7.
+published summary on every statistic and every row. It found two real
+arithmetic defects: the truncation of the shortfall, and the counting of
+the threshold shares on the rounded published values instead of on the
+exact ones. Both have been fixed and recorded in `METHODOLOGY.md`
+section 7.
 
 That work does not close this item. An implementation by the same author
 cannot catch a misconception that the author holds twice, because both
@@ -229,7 +231,7 @@ available.
 | The five metrics | `execution_index/metrics.py` |
 | The pre-registration, tagged | `METHODOLOGY.md`, tag `pre-registration` |
 | The first published snapshot | `snapshots/published/2026-12-14.md` |
-| The current publication, over the whole series | `snapshots/published/2026-12-15.md` |
+| The current publication, over the whole series | `snapshots/published/2026-12-15T095811Z.md` |
 | The daily series snapshots | `snapshots/<date>.md` |
 | The paper | `paper/index.md`, with three generated figures in `paper/figures/` |
 | The `Check` page | `app/` |
