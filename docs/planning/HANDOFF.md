@@ -100,17 +100,49 @@ O4 is the highest value question in the list. Ask it first.
 Ask them in the Arbitrum Discord, where the organisers are active, and
 record the answers with the date in `docs/planning/DECISIONS.md`.
 
-## H4. Prepare the wallet and the demo (one hour, one week before the demo)
+## H4. Fund the testnet wallet, then the deployment is one command
 
 The project signs nothing and custodies nothing, so the wallet is only
 needed for the two optional testnet deployments and for the Arbitrum
 Sepolia registration.
 
-- Create a fresh wallet for the project. Do not reuse a wallet that holds
-  anything. The project never needs funds beyond the testnet faucet.
-- Request testnet funds on Arbitrum Sepolia and on Robinhood Chain testnet
-  (chain id 46630) when the deployment step arrives.
-- If a wallet is needed for a submission form, use a burner.
+**The wallet exists.** It was created on 2026-12-15 with
+`python scripts/create_wallet.py`, and its key is in `.secrets/wallet.json`,
+which git ignores. The public address is:
+
+```
+0xF625594382309B423921A5ED11031d1968069A3a
+```
+
+The key holds nothing but testnet funds, and it never leaves the machine.
+Back the file up somewhere safe before the buildathon, and do not commit
+it.
+
+**What is left is the funding, and it needs a browser.** The faucets are
+web pages with a captcha or a login, so they cannot be automated:
+
+| Network | Faucet | What to do |
+|---|---|---|
+| Arbitrum Sepolia | `https://sepolia-faucet.arbitrum.io/` | Open it, paste the address, claim. The official faucet is also reachable from `arbitrum.io` and may ask for a GitHub login. |
+| Robinhood Chain testnet | `https://faucet.testnet.chain.robinhood.com/` | Open it, paste the address, claim. The page asks for a Cloudflare check, so it has to be a person. |
+
+Then the deployment is one command per network:
+
+```bash
+python scripts/deploy.py --network arbitrum-sepolia
+python scripts/deploy.py --network robinhood-testnet
+```
+
+The script deploys the contract, writes the publication, writes the pool
+table in batches, reads the contract back, compares it with the published
+numbers and records the result in `data/deployments.json`. If the contract
+does not carry the published numbers, the script fails and nothing is
+recorded.
+
+The gas on both testnets is free, and the base fee is a fraction of a
+cent. The cost is the wall-clock time of the two faucet claims.
+
+If a wallet is needed for a submission form, use a burner.
 
 Record the public address, never the key, in the README when the
 deployments go live.
@@ -182,6 +214,7 @@ available.
 | The daily series snapshots | `snapshots/<date>.md` |
 | The paper | `paper/index.md`, with three generated figures in `paper/figures/` |
 | The `Check` page | `app/` |
+| The on-chain publication: the contract, the signer, the deployment | `contracts/ExecutionIndex.sol`, `execution_index/tx.py`, `execution_index/abi.py`, `scripts/deploy.py` |
 | The submission deck | `DECK.md` |
 | The offline test suite | `tests/` |
 | A second implementation of M1, used as a cross check | `validation/independent_m1.py` |

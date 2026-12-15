@@ -504,9 +504,12 @@ Every collection run now dispatches the next one, at the next ten minute
 boundary. A dispatch made with the repository token does create a new
 run, which is the exception the platform documents, so the chain needs no
 secret and no account. The schedule remains, on the half hour, as the
-backstop that restarts a chain that has stopped. A run that fails does
-not dispatch the next one, so a broken chain is a visible break rather
-than a tight loop of failures.
+backstop that restarts a chain that has stopped. A failed run dispatches
+the next one as well: the schedule was measured with delays of up to one
+and a half hours, so a chain that stopped with a failure would leave a
+hole in the series for that long, and a hole in the evidence is a hole in
+the evidence. The failures are visible in the Actions tab, so a broken
+chain is visible rather than silent.
 
 The window bound was raised from 20,000 blocks to 50,000. The chain
 advances about 8,000 blocks in ten minutes, so the bound now covers a
@@ -516,6 +519,41 @@ thirteen.
 Cost: the chain holds the shared write lock while it waits for the next
 boundary, so the daily snapshot waits for it. That is at most ten
 minutes, once a day.
+
+## D30. The published index is also a contract on a testnet
+
+The measurement is the artifact, and a measurement that exists only in one
+repository can be argued with. The published index is therefore published
+on chain as well: a contract that carries a dated publication with the
+numbers, the digest of the snapshot they came from, the method in one
+line, and the pool table. Every publication keeps the one before it, so
+the history of the index is on chain and not only in the git history.
+
+The contract does not compute anything. It stores what the collector
+measured, it accepts a publication only from the publisher, and it answers
+one question: what did a swap of this size in this pool cost, against the
+price that was quoted. The answer is the median and the tail of the excess
+shortfall, the part that no fee table explains.
+
+The deployment is scripted rather than clicked, because the project has no
+build step and no dependencies. The transaction is signed by the standard
+library, with the deterministic nonce of RFC 6979, so the signature is
+reproducible and can be checked against published vectors. The numbers are
+computed from the archive by the same code that produced the publication,
+and the contract is read back and compared with the published ones before
+the deployment is recorded. A deployment that does not reproduce the
+publication is not a deployment.
+
+The contract is deployed on Arbitrum Sepolia and on the Robinhood Chain
+testnet, both at zero cost, and the measurement itself stays on Arbitrum
+One. The wallet that publishes it holds testnet funds and nothing else,
+and its key never leaves the machine: it is written to a file that git
+ignores.
+
+Cost, stated plainly: a contract is a frozen copy of a publication. It
+cannot be updated without a new publication, and a reader who wants the
+latest has to look for the highest publication number. That is the point.
+The index is dated, and the date is part of the claim.
 
 ## Open questions
 

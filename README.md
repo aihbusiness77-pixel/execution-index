@@ -520,6 +520,39 @@ It exists because M3 showed that a trader cannot rely on their own bound
 being visible anywhere. If the market's execution quality is not published,
 it is not available to the person about to trade.
 
+### The same index, on chain
+
+The measurement is the artifact, and a measurement that exists only in one
+repository can be argued with. The published index is therefore published on
+chain as well.
+
+| Item | Value |
+|---|---|
+| Contract | `contracts/ExecutionIndex.sol`, compiled with solc 0.8.24, artifact committed |
+| What it carries | The headline, the five size buckets across the market, the five size buckets of every pool, the digest of the published snapshot, the method in one line |
+| What it answers | `check(pool, notional)` and `estimate(pool, notional)`: the median and the tail of the excess shortfall for a trade of that size in that pool |
+| What it does not do | It computes nothing. It stores what the collector measured, and only the publisher can write |
+| Deployments | Arbitrum Sepolia and the Robinhood Chain testnet, both at zero cost |
+
+The deployment is scripted rather than clicked, because the project has no
+build step and no dependencies. The numbers are computed from the archive by
+the same code that produced the publication, the transaction is signed by the
+standard library, and the contract is read back and compared with the
+published ones before the deployment is recorded. A deployment that does not
+reproduce the publication is not a deployment.
+
+```bash
+python scripts/create_wallet.py                     # once, writes .secrets/wallet.json
+python scripts/deploy.py --network arbitrum-sepolia # once the wallet has testnet funds
+python scripts/deploy.py --network arbitrum-sepolia --verify-only
+```
+
+The contract is exercised on a local chain in the test suite: it is
+deployed, the publication is written, every pool bucket is read back and
+compared with the published ones, and the fallback of the estimate is
+checked. The signer and the ABI encoder are checked against published
+vectors, and against a reference implementation when one is installed.
+
 ## 12. Demo script
 
 Ninety seconds.
