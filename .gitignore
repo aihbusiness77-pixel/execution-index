@@ -20,6 +20,7 @@ Thumbs.db
 # compressed archive under data/archive, which is append only and is
 # published alongside the derived tables.
 data/raw/*.ndjson
+data/raw/*.json
 data/raw/calldata_cache.json
 data/raw/tx_shape.json
 data/raw/selector_matches.json

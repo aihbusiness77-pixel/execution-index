@@ -279,7 +279,20 @@ def check_keccak() -> None:
 
 
 def load_archive(windows: list[str] | None = None) -> list[dict]:
-    records: list[dict] = []
+    """Read the archive, one record per swap.
+
+    The archive is append only and a range can be collected more than
+    once, so the same swap can appear in two windows: once in the window
+    that first covered it, and once in the window that covered it again
+    with a better method. The archive's rule is that the most recent
+    collection of a swap is the one that counts. That rule is applied
+    here as well, so that this implementation reads the same records the
+    published numbers were computed from, and not the same records twice.
+
+    The windows are named after the time they were collected, so reading
+    them in name order reads them in collection order.
+    """
+    records: dict[tuple[str, str, int], dict] = {}
     archive = os.path.join("data", "archive")
     if not os.path.isdir(archive):
         raise SystemExit("data/archive holds no window")
@@ -297,9 +310,16 @@ def load_archive(windows: list[str] | None = None) -> list[dict]:
                 continue
         with opener(path, "rt", encoding="utf-8") as handle:
             for line in handle:
-                if line.strip():
-                    records.append(json.loads(line))
-    return records
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                key = (
+                    record["pool_address"].lower(),
+                    record["tx_hash"].lower(),
+                    int(record["log_index"]),
+                )
+                records[key] = record
+    return list(records.values())
 
 
 # --- independent event decoding ---------------------------------------------

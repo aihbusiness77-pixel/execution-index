@@ -128,11 +128,13 @@ class TestCompute(unittest.TestCase):
             ]
         )
 
-    def test_rows_follow_pool_then_block_order(self) -> None:
+    def test_rows_follow_block_order(self) -> None:
+        # The rows are produced while the series is read, so they follow
+        # the order of the chain rather than the order of the pools.
         rows = self.result["_rows"]
         self.assertEqual(
-            [(row["pool_address"], row["log_index"]) for row in rows],
-            [(POOL_A, 1), (POOL_A, 2), (POOL_B, 1), (POOL_B, 2)],
+            [(row["block_number"], row["log_index"]) for row in rows],
+            [(10, 1), (11, 1), (20, 2), (21, 2)],
         )
 
     def test_excess_shortfall_is_gross_shortfall_minus_the_pool_fee(self) -> None:

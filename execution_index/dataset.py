@@ -24,6 +24,7 @@ import gzip
 import json
 import lzma
 import os
+from bisect import bisect_right
 from typing import Any, Iterator
 
 RAW_SUFFIX = ".ndjson"
@@ -200,6 +201,156 @@ def transaction_counts(
         key = str(record["tx_hash"]).lower()
         counts[key] = counts.get(key, 0) + 1
     return counts
+
+
+def window_span(path: str) -> tuple[int, int]:
+    """The block range a window covers.
+
+    The window metadata is used when it is available, because it carries
+    the range that was asked for rather than the range of the records that
+    happened to exist. A window without metadata is read once to find its
+    first and last block.
+    """
+    metadata = window_metadata(path)
+    if metadata is not None:
+        try:
+            return int(metadata["from_block"]), int(metadata["to_block"])
+        except (KeyError, TypeError, ValueError):
+            pass
+    first: int | None = None
+    last: int | None = None
+    for record in iter_window_records(path):
+        block = int(record["block_number"])
+        if first is None or block < first:
+            first = block
+        if last is None or block > last:
+            last = block
+    if first is None:
+        return (0, -1)
+    return (first, last)
+
+
+def plan_segments(
+    paths: list[str] | None = None,
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
+) -> list[tuple[int, int, tuple[int, ...]]]:
+    """Split the block space into segments that the same windows cover.
+
+    A segment is a block interval over which the set of windows that
+    contain those blocks does not change. The windows are listed oldest
+    first, so the later collection of a swap is the one that is used.
+    """
+    if paths is None:
+        paths = window_paths(raw_directory, archive_directory, windows)
+    spans = [window_span(path) for path in paths]
+
+    events: dict[int, list[tuple[int, int]]] = {}
+    for index, (low, high) in enumerate(spans):
+        if high < low:
+            continue
+        events.setdefault(low, []).append((index, 1))
+        events.setdefault(high + 1, []).append((index, -1))
+
+    active: set[int] = set()
+    boundaries = sorted(events)
+    segments: list[tuple[int, int, tuple[int, ...]]] = []
+    for position, boundary in enumerate(boundaries):
+        for index, delta in events[boundary]:
+            if delta > 0:
+                active.add(index)
+            else:
+                active.discard(index)
+        if position + 1 >= len(boundaries):
+            continue
+        end = boundaries[position + 1] - 1
+        if boundary > end or not active:
+            continue
+        members = tuple(sorted(active))
+        if segments and segments[-1][1] + 1 == boundary and segments[-1][2] == members:
+            segments[-1] = (segments[-1][0], end, members)
+        else:
+            segments.append((boundary, end, members))
+    return segments
+
+
+def iter_ordered_records(
+    raw_directory: str | None = None,
+    archive_directory: str | None = None,
+    windows: list[str] | None = None,
+) -> Iterator[tuple[dict[str, Any], int]]:
+    """Yield every swap once, in block order, with its transaction count.
+
+    The records are yielded in ascending block and log order, which is the
+    order the metrics need: the reference price of a swap is the previous
+    swap in the same pool, and the transactions of a block are contiguous.
+
+    Only one window at a time is held in memory, so the memory the reader
+    needs is bounded by the size of a collection window rather than by the
+    size of the series. The transaction count is the number of swap events
+    the transaction produced, which the calldata decoder needs before it
+    can decide whether a bound may be attributed to a pool.
+    """
+    paths = window_paths(raw_directory, archive_directory, windows)
+    segments = plan_segments(paths=paths)
+
+    cache: dict[int, list[dict[str, Any]]] = {}
+    order: list[int] = []
+
+    def records_for(index: int) -> list[dict[str, Any]]:
+        if index not in cache:
+            cache[index] = sorted(
+                iter_window_records(paths[index]),
+                key=lambda record: (int(record["block_number"]), int(record["log_index"])),
+            )
+            order.append(index)
+            # Two windows are enough: the window that is being read and
+            # the one before it, which still owns the blocks where the two
+            # of them overlap. A larger cache would hold more records for
+            # no gain.
+            while len(order) > 2:
+                stale = order.pop(0)
+                cache.pop(stale, None)
+        return cache[index]
+
+    for start, end, members in segments:
+        merged: dict[tuple[str, str, int], dict[str, Any]] = {}
+        for index in reversed(members):
+            for record in records_for(index):
+                block = int(record["block_number"])
+                if block < start or block > end:
+                    continue
+                key = record_key(record)
+                if key in merged:
+                    continue
+                merged[key] = record
+
+        counts: dict[str, int] = {}
+        for record in merged.values():
+            tx = str(record["tx_hash"]).lower()
+            counts[tx] = counts.get(tx, 0) + 1
+
+        for record in sorted(
+            merged.values(),
+            key=lambda item: (int(item["block_number"]), int(item["log_index"])),
+        ):
+            yield record, counts.get(str(record["tx_hash"]).lower(), 1)
+
+        # The blocks of this segment have been read, so the records that
+        # the cached windows hold for them are not needed again. Dropping
+        # them keeps the reader's memory at the size of the window that is
+        # being read rather than at the size of the series.
+        for index in list(cache):
+            cut = bisect_right(
+                cache[index], end, key=lambda record: int(record["block_number"])
+            )
+            if cut:
+                cache[index] = cache[index][cut:]
+                if not cache[index]:
+                    cache.pop(index, None)
+                    if index in order:
+                        order.remove(index)
 
 
 def window_ranges(

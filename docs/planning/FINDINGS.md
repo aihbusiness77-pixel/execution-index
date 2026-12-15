@@ -90,7 +90,7 @@ Testnet chain ID 46630, mainnet chain ID 4663 per third party documentation, off
 | Finding | Consequence |
 |---|---|
 | Five pools changed their fee inside a single collection window | A static fee table would have misstated them. The per-block fee schedule is now mandatory, and the residual uncertainty is bounded and published in the fee sensitivity table. The median excess moves by at most 0.099 basis points under the extremes. |
-| The dominant private executors carry most of the flow and publish no interface | The trader's own output bound is recoverable for 1.144 percent of swaps. This became the paper's central finding. |
+| The dominant private executors carry most of the flow and publish no interface | The trader's own output bound is recoverable for 1.144 percent of swaps, as the first publication measured it. The series published on 2026-12-15 recovers it for 1.973 percent. This became the paper's central finding. |
 | A successful Uniswap V3 trade can never violate its own bound, because the transaction reverts | The original M3, a count of limit hits, would always have been zero. M3 was redefined to measure the downside the order accepted and how much of that allowance was used. Recorded in D10 and in the change log of `METHODOLOGY.md`. |
 | Five deadlines were classified as slippage bounds by the first version of the empirical profile search | A deadline is smaller than any token amount, so it satisfies the consistency test in every sample. A magnitude band was added to the search, and the positions are now discovered on one half of the window and validated on the disjoint other half. |
 | The Universal Router decoder read `amountIn` as the minimum output | `ExactInputParams` carries the minimum at word three, after the path offset, the recipient and the input amount. Found by the test suite. Fixed, and the multi hop case is now refused rather than guessed. |
@@ -131,6 +131,12 @@ The commit that carries this hash is the commit that adds the hash, so the tag i
 | Published statistics against the independent statistics | 0 differences |
 | Published rows against the independent rows | 4,796 rows compared, 0 differences |
 | Worst row difference | 0.000049992 basis points, which is the rounding tolerance itself |
+
+These are the numbers of the first publication, and they are kept as they
+were measured. The same cross check was re-run over the whole collected
+series before the publication of 2026-12-15: 25,924 events re-read from the
+chain, 0 field mismatches, 0 statistic differences, 0 row differences. The
+report is `data/validation/independent_m1.json`.
 
 ### The defect it found
 
@@ -213,7 +219,61 @@ The collector state is committed with the archive. The collection runner is a fr
 
 The change is recorded in `METHODOLOGY.md` section 7 and in `DECISIONS.md` D19 and D20. No metric definition, threshold, filter or fee treatment changed, and the published numbers for the published window are identical before and after.
 
-## F12: Pending
+## F12: The series became a measurement rather than a pile of windows, December 15, 2026
+
+### Setup
+
+- The first publication covered one collection window. The project was
+  about to collect every ten minutes for eight weeks, and the artefacts
+  had to survive that.
+- Eight defects were found by reading the code and the workflows against
+  what the series would do to them, and by running the collector against
+  the live chain.
+- The evidence for each: the code, the workflow, and a measurement.
+
+### The defects
+
+| Defect | What would have happened | Fix |
+|---|---|---|
+| The public Arbitrum endpoints do not serve state older than about ten thousand blocks, so the fee of an old swap could not be read at its own block | 898 of the 4,796 swaps in the first window carried the fee of the nearest readable block, marked `on_chain_nearest`. The fee was an approximation for one swap in five. | A second public endpoint, the Tenderly gateway, serves full archive state. The collector reads the fee at the swap's own block from it, and the fee provenance is published: the series published on 2026-12-15 has 25,885 swaps and 0 nearest readings. |
+| The collector could only ever collect "the last N blocks", so a range could not be collected again with a better method | The 898 approximated fees would have stayed in the archive forever, because the archive is append only. | The collector takes an explicit `--from-block` and `--to-block`, and a window collected that way does not move the state of the series. The first window was collected again over the same range; both collections are in the archive and the later one wins. |
+| A window in which one pool could not be read was still written and published | A hole would have been presented as a measurement. The gap would have been invisible because the reader only saw the pools that answered. | A window with any pool unread is not written and not published, and the state does not advance. The next cycle starts from the same place. |
+| The archive was written uncompressed, and the live raw window was deleted after archiving | The repository would have grown by tens of megabytes a day, and the daily job would have hit the repository size limit long before the buildathon ended. | The archive is LZMA compressed NDJSON, about 122 to 131 bytes a record, and the reader accepts both `.gz` and `.xz`. The raw window is no longer deleted after archiving; the archive and the live directory are one series. |
+| The archive was fetched into the checkout in full on every cycle | The checkout would have grown with the archive and the cycle would have got slower every day. | The archive is fetched with a partial clone and a sparse checkout of the archive directory only. The proof is in the workflow log: a checkout of a five window archive fetched 3.9 megabytes, not the whole history. |
+| The metric computation held every swap and every derived row in memory, at about 2.6 kilobytes a swap | A series of ten million swaps would have needed about 26 gigabytes, and the daily job runs on a free runner with 7. | The reader is a stream: it holds one collection window, accumulates the metrics in columns, and writes the row table while it reads. The published sections are byte identical before and after. |
+| The bound profiles were derived from everything collected so far, so they changed every time the series grew | The way a trader's bound was decoded changed under the reader's feet, and the published M3 numbers depended on when the reader looked. That is a live method, not a pre-registered one. | The profiles are derived from the first 12,000 transactions of the series in block order and checked against the next 12,000, a prefix that does not change as the series grows. A profile that does not hold on the held-out sample is discarded, and the discarded profiles are published beside the surviving ones. |
+| The daily snapshot and the publication were written to the same place | A daily snapshot and a publication on the same day would have destroyed one of them, and the numbers the documents quote would have moved without a decision. | The two families are separate: `snapshots/<date>` is the automatic series snapshot and `snapshots/published/<date>` is the deliberate publication. Only the publication moves `data/derived`. |
+
+### The evidence
+
+| Check | Result |
+|---|---|
+| The fee of the first window read again from archive state | 4,835 of 4,835 swaps carry the fee of their own block, 0 nearest readings |
+| The identities of the swaps before and after the re-collection | 4,835 of 4,835 identical |
+| The metrics before and after the streaming refactor | Every published section identical, 0 row field differences |
+| A window with an unreadable pool | Not written, not published, the state does not advance |
+| The archive after five windows | 3,885,936 bytes, 0 gaps in the coverage |
+| The archive checkout in the collection workflow | Sparse checkout of the archive directory only |
+| The bound profiles on the held-out sample | 3 survive, 2 discarded, the discarded ones published |
+| The independent implementation over the whole series | 25,924 events re-read from the chain, 0 field mismatches, 0 statistic differences, 0 row differences |
+| The published numbers after the republication | 25,885 swaps, 17,685 above the floor, 39 pools, 79,393 blocks, 0 missing |
+| The archive index rebuilt from the archive itself | Identical to the index the collector wrote |
+
+### What this changed
+
+The published artifact is now the index over everything collected so far,
+not the metrics of one window. The publication of 2026-12-15 covers five
+windows and 79,393 blocks, and the diff between the two publications is
+published beside them, because the numbers moved and the move has to be
+visible rather than silent.
+
+The method changes are recorded in `METHODOLOGY.md` section 7 and in
+`DECISIONS.md` D24, D25 and D26. The profile change moved the published
+numbers and was republished; the streaming refactor and the compression
+did not move a single published number, and that is stated as it is
+measured.
+
+## F13: Pending
 
 | Item | Expected date |
 |---|---|

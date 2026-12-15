@@ -121,7 +121,7 @@ class TestDataset(unittest.TestCase):
         coverage = dataset.coverage(self.raw, self.archive)
         self.assertEqual(coverage["windows"], 1)
 
-        swaps = metrics.load_raw(self.raw, archive_directory=self.archive)
+        swaps = list(metrics.load_raw(self.raw, archive_directory=self.archive))
         self.assertEqual(len(swaps), 1)
 
     def test_the_archived_dataset_loads_without_the_live_directory(self) -> None:
@@ -134,8 +134,8 @@ class TestDataset(unittest.TestCase):
             ) as sink:
                 shutil.copyfileobj(source, sink)
 
-        from_archive = metrics.load_raw(None, archive_directory=self.archive)
-        from_live = metrics.load_raw(self.raw, archive_directory=None)
+        from_archive = list(metrics.load_raw(None, archive_directory=self.archive))
+        from_live = list(metrics.load_raw(self.raw, archive_directory=None))
         self.assertEqual(len(from_archive), 1)
         self.assertEqual(len(from_live), 1)
         self.assertEqual(from_archive[0].tx_hash, from_live[0].tx_hash)
@@ -178,7 +178,7 @@ class TestDataset(unittest.TestCase):
             [second],
             {"from_block": 100, "to_block": 100, "records": 1},
         )
-        swaps = metrics.load_raw(self.raw)
+        swaps = list(metrics.load_raw(self.raw))
         self.assertEqual(len(swaps), 1)
         self.assertEqual(swaps[0].fee_ppm, 3000)
 
@@ -193,7 +193,7 @@ class TestDataset(unittest.TestCase):
             [record(100), record(200)],
             {"from_block": 100, "to_block": 200, "records": 2},
         )
-        swaps = metrics.load_raw(self.raw)
+        swaps = list(metrics.load_raw(self.raw))
         self.assertEqual(len(swaps), 2)
 
 

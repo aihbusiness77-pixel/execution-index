@@ -15,11 +15,11 @@ The first mention in any document or spoken introduction carries the qualifier "
 | Slide | Title | Content |
 |---|---|---|
 | 1 | The gap | Arbitrum publishes throughput and gas. It does not publish execution quality. No free, reproducible method exists to measure it. |
-| 2 | What we did | Collected 4,796 swaps across 39 pools in one collection window from public chain data. Reconstructed the price each swap faced. Measured the difference against the price it got. |
-| 3 | The numbers | Three numbers only: the median excess shortfall of 0.3813 bps, the tail at 29.5287 bps, and the fact that 16.521% of swaps pay more than a basis point beyond the published fee. Units and windows on every number. |
+| 2 | What we did | Collected 25,885 swaps across 39 pools in five collection windows from public chain data. Reconstructed the price each swap faced. Measured the difference against the price it got. |
+| 3 | The numbers | Three numbers only: the median excess shortfall of 0.4349 bps, the tail at 44.9082 bps, and the fact that 18.027% of swaps pay more than a basis point beyond the published fee. Units and windows on every number. |
 | 4 | The method | Reference price reconstruction, fee read on chain, validation against an independent source, one command to reproduce. |
 | 5 | Where it breaks | The size curve, the trader's own protection, and the venue comparison. This is the actionable part. |
-| 6 | What happens next | Live weekly snapshot, open dataset, the tool, the roadmap, the milestones. |
+| 6 | What happens next | Live daily snapshot, open dataset, the tool, the roadmap, the milestones. |
 
 Rules for the deck: no more than six words per bullet, no emoji, one number per line, every number annotated with its window.
 
@@ -28,13 +28,13 @@ Rules for the deck: no more than six words per bullet, no emoji, one number per 
 | Time | Action | Words on screen |
 |---|---|---|
 | 0:00 | Title frame | Execution Index. Quoted price versus realized price, measured. |
-| 0:08 | Show the dataset header | 4,796 swaps, 39 pools, one collection window, public chain data, one command to reproduce. |
-| 0:20 | Show the headline table | Median 0.3813 bps excess, p90 1.3741, p99 5.3664, and the tail, with units. |
+| 0:08 | Show the dataset header | 25,885 swaps, 39 pools, five collection windows, public chain data, one command to reproduce. |
+| 0:20 | Show the headline table | Median 0.4349 bps excess, p90 1.409, p99 4.8266, and the tail, with units. |
 | 0:35 | Open `Check` | Token pair and amount entered. |
 | 0:45 | Show reference versus realized | The price the pool was at, the price the swap got, the difference in bps. |
 | 1:00 | Change the amount | The impact term changes with size. This is the part people understand immediately. |
-| 1:15 | Show the protection finding | 1.144% of swaps have a recoverable trader's bound. The rest is private executors. |
-| 1:30 | Close | The weekly snapshot is public. The method is public. Run it yourself. |
+| 1:15 | Show the protection finding | 1.973% of swaps have a recoverable trader's bound. The rest is private executors. |
+| 1:30 | Close | The daily snapshot is public. The method is public. Run it yourself. |
 
 No dead air. No narration that is not pointing at a number.
 
@@ -50,16 +50,16 @@ Twelve hostile questions, each with a short answer.
 | How do you know the reference price is right? | It is the price implied by the previous Swap event in the same pool. Uniswap V3 pool prices only change on swaps, so this is exact, not an estimate. We validate it against an independent market quote: a reconstructed USDC/WETH mid of 1,472.09 against a public quote near 1,477. |
 | Your method needs archive state. How do you avoid it? | We do not need it. We collect forward in time and reconstruct the reference from the previous event. That is why the project has continuous collection since December. |
 | Does this detect sandwiches? | It does not attribute sandwiches. It measures the ordering effect, which is the price movement caused by earlier swaps in the same block, and we label it a proxy. Without traces it cannot be attributed to a specific attacker transaction, and the paper says so. |
-| Is the 0.3813 bps median just because these are tiny trades? | That is exactly why we publish the size curve. Between one hundred and ten thousand dollars the median excess shortfall is 0.3707 and then 0.3968 basis points: the cost is flat in size. The tail is what carries the risk, at 29.5287 bps. |
+| Is the 0.4349 bps median just because these are tiny trades? | That is exactly why we publish the size curve. Between one hundred and ten thousand dollars the median excess shortfall is 0.4389 and then 0.4209 basis points: the cost is flat in size. The tail is what carries the risk, at 44.9082 bps. |
 | How do you avoid choosing a flattering threshold? | The method and thresholds were pre-registered and committed before the final numbers existed. The commit hash is `3f2c4ec`, it is tagged `pre-registration`, and all five thresholds are always reported. |
-| Your headline is the fee. Is the measurement just reading the fee table? | No. The fee is read on chain per block, and five pools changed their fee inside a single collection window, so a static table would have misstated them. The signal is the excess: gross minus the fee actually charged. |
-| Why is the trader's bound only recoverable for 1.144% of swaps? Is that a decoder failure? | No. We decode every public router on the network by its interface, and for functions with no published interface we locate the bound empirically and validate it on a held-out half of the window. The coverage still stands at 1.144%. Most Arbitrum flow routes through private executors that publish nothing. That is a finding about the market, and it is the reason this project exists. |
+| Your headline is the fee. Is the measurement just reading the fee table? | No. The fee is read on chain per block, and five pools changed their fee inside the collection series, so a static table would have misstated them. The signal is the excess: gross minus the fee actually charged. |
+| Why is the trader's bound only recoverable for 1.973% of swaps? Is that a decoder failure? | No. We decode every public router on the network by its interface, and for functions with no published interface we locate the bound empirically and validate it on a held-out sample. The coverage still stands at 1.973%. Most Arbitrum flow routes through private executors that publish nothing. That is a finding about the market, and it is the reason this project exists. |
 | Is this not just a dashboard? | The dashboard is a view. The contribution is the measurement method and the public dataset, neither of which existed before. Any competitor can now reproduce our numbers, and the snapshot updates without us. |
 | What does this cost to run? | Nothing. Public chain data, a scheduled GitHub Actions job, a public repository. No paid RPC, no indexer, no server, no gas. |
 | How is this different from Tenderly simulation? | Simulation tells you what your transaction would do. We measure what actually happened to other people's transactions, at market level, over time, and we give you the distribution rather than a single simulated outcome. |
 | Who uses this? | Users deciding route and size, aggregators benchmarking their own execution, and the chain team measuring what retail users actually experience. The first two are the tool, the third is the dataset. |
 | You are one person. Why should we believe this continues? | Because the collector, the metrics and the snapshot are automated and already running, and the paper and the dataset are public. The roadmap is written as dated milestones that can be checked without trusting me. |
-| What is the roadmap after the hackathon? | Weekly public snapshots, venue coverage extension, the `Check` tool on Arbitrum One and Robinhood Chain, and the Flashbots research submission on the same dataset. |
+| What is the roadmap after the hackathon? | Daily public snapshots, venue coverage extension, the `Check` tool on Arbitrum One and Robinhood Chain, and the Flashbots research submission on the same dataset. |
 | What would you do with the grant money? | Extend the pool universe to the tail and to other venues, add the venue recommendation to `Check`, and fund a second monitored pool set on Robinhood Chain. The spend is published with the snapshots. |
 
 ## 5. Sponsor fit slide

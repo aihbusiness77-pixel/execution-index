@@ -5,9 +5,12 @@ work. Nothing in this list is a judgement call about the measurement: the
 method, the numbers and the artifacts are done and committed. These are
 accounts, a wallet and a voice.
 
-The project is at commit `535fda2` on the `main` branch, with the
-pre-registration tagged at `3f2c4ec`. The public repository is
-`github.com/aihbusiness77-pixel/execution-index`.
+The project is on the `main` branch of `aihbusiness77-pixel/execution-index`,
+with the pre-registration tagged at `3f2c4ec`. The public repository is
+`github.com/aihbusiness77-pixel/execution-index`. The history is pushed;
+the working tree is the source of the next commit, and the exact head is
+always `git log -1` rather than a number copied into this file, because a
+copied number goes stale the moment the collector commits a window.
 
 ## H1. Create the GitHub repository and push (blocking, about twenty minutes)
 
@@ -18,7 +21,7 @@ history is pushed to `main`. The owner placeholder has been replaced with
 The commands below are the ones that were used, kept for the record.
 
 This is the single item that blocks the rest. The collector, the
-continuous series and the weekly snapshots all run as GitHub Actions in
+continuous series and the daily snapshots all run as GitHub Actions in
 that repository. Until it exists, the project cannot collect on a
 schedule.
 
@@ -174,11 +177,13 @@ available.
 | The collector, with per-block on-chain fees and stored calldata | `execution_index/collector.py` |
 | The five metrics | `execution_index/metrics.py` |
 | The pre-registration, tagged | `METHODOLOGY.md`, tag `pre-registration` |
-| The first published snapshot | `snapshots/2026-12-14.md` |
+| The first published snapshot | `snapshots/published/2026-12-14.md` |
+| The current publication, over the whole series | `snapshots/published/2026-12-15.md` |
+| The daily series snapshots | `snapshots/<date>.md` |
 | The paper | `paper/index.md`, with three generated figures in `paper/figures/` |
 | The `Check` page | `app/` |
 | The submission deck | `DECK.md` |
-| The offline test suite, 101 tests | `tests/` |
+| The offline test suite | `tests/` |
 | A second implementation of M1, used as a cross check | `validation/independent_m1.py` |
 | The dataset layer: the archive is the database, the gaps are published | `execution_index/dataset.py` |
 | The scheduled collection workflow | `.github/workflows/collect.yml` |

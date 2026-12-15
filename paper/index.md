@@ -1,22 +1,22 @@
 ---
 title: "Execution Index: measuring swap execution quality on Arbitrum"
 author: "Execution Index contributors"
-date: "2026-12-14"
+date: "2026-12-15"
 abstract: >-
   Execution Index is a public, reproducible measurement of swap execution
   quality on Arbitrum One. For every swap in a frozen pool universe, it
   reconstructs the reference price from the previous Swap event in the same
   pool, computes the realized effective price from the Swap event amounts,
   and reports the distribution of the difference. The fee the pool actually
-  charged is read on chain, so the cost that the published fee does not
-  explain can be separated from the cost it does. In a window of 4,796 swaps
-  spanning 19,913 blocks, the median gross execution shortfall is 5.2965
-  basis points, which is almost exactly the 5 basis point fee of the dominant
-  pool tier; the median excess beyond that fee is 0.3813 basis points, but
-  16.521 percent of swaps pay more than one basis point beyond the fee and
-  1.204 percent pay more than five. The paper also reports a result about
-  protection rather than cost: the trader's own minimum output is
-  recoverable for only 1.144 percent of swaps on Arbitrum One, because most
+  charged is read on chain at the swap's own block, so the cost that the
+  published fee does not explain can be separated from the cost it does. In
+  a series of 25,885 swaps spanning 79,393 blocks, the median gross execution
+  shortfall is 5.3427 basis points, which is almost exactly the 5 basis point
+  fee of the dominant pool tier; the median excess beyond that fee is 0.4349
+  basis points, but 18.027 percent of swaps pay more than one basis point
+  beyond the fee and 0.910 percent pay more than five. The paper also reports
+  a result about protection rather than cost: the trader's own minimum output
+  is recoverable for only 1.973 percent of swaps on Arbitrum One, because most
   flow arrives through private executors whose interfaces are not published.
   The metric definitions, thresholds and filters are pre-registered.
 ---
@@ -147,25 +147,30 @@ The collector is append only. It never deletes and never rewrites history,
 and each window overlaps the previous one so that a missed cycle does not
 create a permanent hole. The repository is the database.
 
-## 3.3 The window reported here
+## 3.3 The series reported here
 
-The numbers in this document are from the [2026-12-14 snapshot](../snapshots/2026-12-14.md).
-It is the first published window of the series. The collection runs on a
-schedule and a dated snapshot is published every day, so newer snapshots
-are in [`snapshots/`](../snapshots); each one carries a diff against the
-one before it, and the coverage section of each one says which blocks were
-measured and which were missed.
+The numbers in this document are from the
+[2026-12-15 published snapshot](../snapshots/published/2026-12-15.md). It is the whole collection
+series so far: five windows, 79,393 blocks of Arbitrum One, and no missing
+blocks. The collection runs on a schedule and a dated snapshot is written
+every day, so newer ones are in [`snapshots/`](../snapshots); each carries a
+diff against the one before it, and the coverage section of each one says
+which blocks were measured and which were missed. Publishing is a
+deliberate act: the published derivation under `data/derived` stays pinned
+to the windows it was computed from while the series grows around it.
 
 | Field | Value |
 |---|---|
-| Block range | 533063508 to 533083420 on Arbitrum One |
-| Swaps collected | 4,796 |
-| Swaps in headline metrics, notional at or above 100 USD | 3,323 |
-| Swaps below the notional floor | 1,473 |
+| Block range | 533063508 to 533142813 on Arbitrum One |
+| Blocks covered by the series | 79,393 |
+| Missing blocks | 0 |
+| Swaps collected | 25,885 |
+| Swaps in headline metrics, notional at or above 100 USD | 17,685 |
+| Swaps below the notional floor | 8,200 |
 | Pools with at least one swap in the window | 39 |
-| Distinct transactions | 4,667 |
-| Fee read on chain for | 3,898 swaps |
-| Fee taken from the nearest available reading | 898 swaps |
+| Distinct transactions | 24,690 |
+| Fee read on chain at the swap's own block | 25,885 swaps |
+| Fee taken from the nearest available reading | 0 swaps |
 
 ## 3.4 A note on public endpoint capabilities
 
@@ -244,15 +249,15 @@ points inside each collection window and charges every swap the fee that
 was in force at its own block.
 
 This matters. Camelot, SushiSwap V3 and Ramses expose dynamic fees that
-move inside a window. In the window reported here, **five pools changed
-their fee** while the window was being collected.
+move inside a window. In the series reported here, **five pools changed
+their fee** while the windows were being collected.
 
-Where the public endpoint does not serve state old enough to read the fee
-at the swap's own block, the nearest available reading is used and the
-segment is marked `on_chain_nearest`. The effect of that approximation is
-bounded rather than assumed away. Section 5.7 recomputes the excess
-shortfall with every moving pool charging its lowest observed fee, and then
-with every moving pool charging its highest observed fee.
+The fee is read from an endpoint that serves archive state, so every swap
+in the published series carries the fee that was in force at its own block
+and none of them falls back on a nearby reading. The effect of a fee that
+moves is bounded rather than assumed away. Section 5.7 recomputes the
+excess shortfall with every moving pool charging its lowest observed fee,
+and then with every moving pool charging its highest observed fee.
 
 The fee is expressed in parts per million and converted to basis points by
 dividing by one hundred, so a nine parts per million tier contributes 0.09
@@ -327,11 +332,15 @@ calldata is tested against the output the swap actually produced:
    bounds.
 3. The position must clearly beat the runner up.
 
-The positions are discovered on the first half of the collected window and
-checked on the second, disjoint half. A profile that does not hold on the
-held-out half is discarded. In the window reported here, one profile
-survives: selector `0x755f317c`, word five, consistent in 100 percent of
-the 24 transactions in the held-out half that use it.
+The positions are discovered on a fixed prefix of the series and checked on
+the next, disjoint block of transactions. A profile that does not hold on
+the held-out half is discarded: the held-out half has to reach the same
+conclusion, about the same word, on the same selector. The prefix is fixed
+so that the profiles cannot change as the series grows, which would
+otherwise change the way a trader's bound is decoded and therefore the
+published numbers. In the series reported here, three profiles survive:
+`0x755f317c` at word five, `0x69f5bb69` at word three and `0xa026383e` at
+word six, each consistent in 100 percent of its held-out transactions.
 
 A profile decoder is applied only to transactions that produced a single
 swap, because otherwise the bound cannot be attributed to one pool with
@@ -345,68 +354,68 @@ cannot be attributed to a single pool.
 
 | View | n | median | p90 | p99 | max | min |
 |---|---|---|---|---|---|---|
-| Gross, including the pool fee | 3,323 | 5.2965 | 6.0497 | 31.3043 | 59.5287 | 0.0902 |
-| Excess beyond the disclosed fee | 3,323 | 0.3813 | 1.3741 | 5.3664 | 29.5287 | -1.2492 |
+| Gross, including the pool fee | 17,685 | 5.3427 | 6.3173 | 32.2317 | 64.1782 | 0.0902 |
+| Excess beyond the disclosed fee | 17,685 | 0.4349 | 1.409 | 4.8266 | 44.9082 | -4.636 |
 
 All values in basis points.
 
 | Threshold | Gross worse than | Excess worse than |
 |---|---|---|
-| 1 bps | 98.586% | 16.521% |
-| 5 bps | 82.064% | 1.204% |
-| 10 bps | 3.461% | 0.211% |
-| 50 bps | 0.060% | 0.000% |
+| 1 bps | 99.355% | 18.027% |
+| 5 bps | 82.477% | 0.910% |
+| 10 bps | 4.563% | 0.237% |
+| 50 bps | 0.074% | 0.000% |
 | 100 bps | 0.000% | 0.000% |
 
-Without the notional floor, over all 4,796 collected swaps, the gross
-median is 5.3122 basis points and the excess median is 0.4377 basis points,
-with a p90 of 2.1443 and a maximum of 570.1529. The maximum is caused by
+Without the notional floor, over all 25,885 collected swaps, the gross
+median is 5.3717 basis points and the excess median is 0.5199 basis points,
+with a p90 of 2.3306 and a maximum of 3328.3333. The maximum is caused by
 dust swaps whose fee is rounded to whole token units. The excluded swaps
-alone have an excess median of 0.7008, a p90 of 2.8443 and a p99 of 5.3393.
+alone have an excess median of 0.8431, a p90 of 3.0202 and a p99 of 5.3723.
 
-The median gross shortfall of 5.2965 basis points is almost exactly the
-5 basis point fee of the dominant pool tier. That tier carries 66.85
-percent of the swaps in the window; the next largest, the 30 basis point
-tier, carries 8.27 percent, and fifteen distinct fee values appear across
-the window because five of the pools price dynamically. Once the fee is
-removed, the median excess is 0.3813 basis points. That coincidence is the
+The median gross shortfall of 5.3427 basis points is almost exactly the
+5 basis point fee of the dominant pool tier. That tier carries 71.57
+percent of the headline swaps; the next largest, the 30 basis point tier,
+carries 3.66 percent, and ninety two distinct fee values appear across the
+series because five of the pools price dynamically. Once the fee is
+removed, the median excess is 0.4349 basis points. That coincidence is the
 reason both views are published: a single number would have hidden the
 entire decomposition.
 
 The distribution, rather than the median, carries the finding. One swap in
-six costs more than one basis point beyond the published fee. One in a
+five costs more than one basis point beyond the published fee. One in a
 hundred costs more than five. A trader whose cost model assumes "fee plus
-a tenth of a basis point" is wrong for roughly one trade in six.
+a tenth of a basis point" is wrong for roughly one trade in five.
 
-![Figure 1. The share of swaps whose excess shortfall is worse than a given number of basis points, for the 3,323 swaps at or above the 100 US dollar notional floor, on a logarithmic share axis. The three pre-registered thresholds that fall inside the range are marked on the curve.](figures/figure_1_excess_shortfall_distribution.svg)
+![Figure 1. The share of swaps whose excess shortfall is worse than a given number of basis points, for the 17,685 swaps at or above the 100 US dollar notional floor, on a logarithmic share axis. The three pre-registered thresholds that fall inside the range are marked on the curve.](figures/figure_1_excess_shortfall_distribution.svg)
 
 *Figure 1. The tail of the cost, beyond the disclosed fee. The share axis is
 logarithmic, because the pre-registered thresholds are two orders of
 magnitude apart and a linear share axis would show one of them and hide the
-rest. The curve is the cumulative distribution of the 3,323 headline swaps;
-1.9 percent of them received a better outcome than the quoted price and sit
-below zero, so they do not appear on this axis. Generated by
-`scripts/figures.py` from `data/derived/swaps.csv`.*
+rest. The curve is the cumulative distribution of the 17,685 headline swaps;
+3.7 percent of them received a better outcome than the quoted price after the
+disclosed fee and sit below zero, so they do not appear on this axis.
+Generated by `scripts/figures.py` from `data/derived/swaps.csv`.*
 
 ## 5.2 M2: the size curve
 
 | Bucket | Swaps | Median excess | p90 excess | p99 excess | Max excess | Median gross |
 |---|---|---|---|---|---|---|
-| under 100 USD | 1,473 | 0.7008 | 2.8443 | 5.3393 | 570.1529 | 5.4866 |
-| 100 to 1,000 USD | 2,440 | 0.3707 | 1.532 | 5.7229 | 29.5287 | 5.2528 |
-| 1,000 to 10,000 USD | 870 | 0.3968 | 0.9339 | 2.698 | 17.6022 | 5.3645 |
-| 10,000 to 100,000 USD | 13 | 0.0251 | 1.0276 | 5.439 | 5.439 | 0.1151 |
+| under 100 USD | 8,200 | 0.8431 | 3.0202 | 5.3723 | 3328.3333 | 5.6463 |
+| 100 to 1,000 USD | 14,183 | 0.4389 | 1.5073 | 5.0465 | 44.9082 | 5.3274 |
+| 1,000 to 10,000 USD | 3,425 | 0.4209 | 1.0048 | 3.1282 | 44.3816 | 5.3928 |
+| 10,000 to 100,000 USD | 76 | 0.4726 | 3.752 | 5.439 | 5.439 | 1.5214 |
+| over 100,000 USD | 1 | 0.3116 | 0.3116 | 0.3116 | 0.3116 | 1.3116 |
 
-All values in basis points. The bucket above 100,000 USD is empty in this
-window.
+All values in basis points.
 
 The size curve is flatter than the market expects. Between one hundred and
-ten thousand dollars the median excess shortfall barely moves: 0.3707
-basis points and then 0.3968. The cost of an ordinary trade on Arbitrum is
+ten thousand dollars the median excess shortfall barely moves: 0.4389
+basis points and then 0.4209. The cost of an ordinary trade on Arbitrum is
 dominated by the fee and by residual effects, not by the trade's own size.
 
 The tail is what carries the risk. The maximum excess shortfall in the 100
-to 1,000 dollar bucket is 29.5287 basis points, which is more than the
+to 1,000 dollar bucket is 44.9082 basis points, which is more than the
 median trade pays in total. A trader who is exposed to the tail is exposed
 to something an order of magnitude worse than the typical experience, and
 the typical experience will not warn them.
@@ -418,25 +427,25 @@ for the arithmetic reason given in section 4.4.
 
 *Figure 2. The size curve. The median excess shortfall is flat across the
 three buckets that contain ordinary trades, while the tail is not: the p99
-falls from 5.7229 basis points in the smallest bucket to 2.698 in the
+falls from 5.0465 basis points in the smallest bucket to 3.1282 in the
 middle one, and the largest excess shortfall among the headline swaps,
-29.5287 basis points, sits in the smallest bucket. Generated by
+44.9082 basis points, sits in the smallest bucket. Generated by
 `scripts/figures.py` from `data/derived/summary.json`.*
 
 ## 5.3 M3: the trader's own protection is mostly not visible
 
 | Field | Value |
 |---|---|
-| Swaps with a recoverable order type | 38 of 3,323, 1.144% |
-| Swaps with no recoverable bound | 3,285 |
-| Of the recovered orders, the share that left the bound unset | 23.684% |
-| Of the recovered orders, the share that named an exact output | 0.000% |
-| Bounded swaps | 29, 76.316% of recovered orders |
+| Swaps with a recoverable order type | 349 of 17,685, 1.973% |
+| Swaps with no recoverable bound | 17,336 |
+| Of the recovered orders, the share that left the bound unset | 12.321% |
+| Of the recovered orders, the share that named an exact output | 0.287% |
+| Bounded swaps | 305, 87.393% of recovered orders |
 | Bounds inconsistent with the realized output | 0 |
 | Bounds violated by the outcome | 0 |
-| Headroom above the trader's bound | median 0.001 bps, p90 0.0011, p99 30.0, max 30.0 |
-| Swaps that used all of their headroom | 27 of 29, 93.103% |
-| Excess shortfall of the exhausted swaps | median 0.7396 bps, p90 1.4266, p99 4.1757 |
+| Headroom above the trader's bound | median 0.001 bps, p90 29.8625, p99 493.9821, max 1495.6325 |
+| Swaps that used all of their headroom | 212 of 305, 69.508% |
+| Excess shortfall of the exhausted swaps | median 0.7874 bps, p90 1.5409, p99 7.3746 |
 
 Two results, and the second is the more useful one.
 
@@ -446,26 +455,26 @@ falls below it. A count of slippage limit hits would therefore always be
 zero, and the metric was redefined to measure what is observable.
 
 Second, and this is the finding: **the trader's own bound is not
-recoverable for 98.9 percent of swaps on Arbitrum One.** The flow is
+recoverable for 98.0 percent of swaps on Arbitrum One.** The flow is
 dominated by private executors, limit order contracts and adapters whose
 interfaces are not published. This is not a limitation of the decoder. The
 decoder was given the interface decoders for every public router on the
 network and an empirical procedure for the rest, and the coverage figure
-still stands at 1.144 percent. The absence of the bound is a property of
+still stands at 1.973 percent. The absence of the bound is a property of
 the market, not of the method.
 
-Among the orders that can be read, a quarter left the bound unset, meaning
-they accepted any outcome. Of the orders that did set a bound, 93 percent
+Among the orders that can be read, an eighth left the bound unset, meaning
+they accepted any outcome. Of the orders that did set a bound, 69 percent
 received essentially exactly the floor they asked for, with a median
 headroom of 0.001 basis points. Traders who protect themselves do not
 accept a tolerance: they name a minimum at almost exactly the price they
-expect, and they receive it. No recovered order named an exact output
-amount, so on this network the protection sits on the output side, in the
-form of a minimum, rather than on the input side.
+expect, and they receive it. Almost no recovered order named an exact
+output amount, so on this network the protection sits on the output side,
+in the form of a minimum, rather than on the input side.
 
 The consequence for the reader is concrete. On Arbitrum One, a trader
 cannot verify from public data that their own protection was in force,
-because for 98.9 percent of swaps there is no public record of what
+because for 98.0 percent of swaps there is no public record of what
 protection was requested. A market-wide published distribution is not a
 luxury in that setting; it is the only public measurement available.
 
@@ -473,9 +482,9 @@ luxury in that setting; it is the only public measurement available.
 
 | Field | Value |
 |---|---|
-| Ordering effect | median 0.000 bps, p90 0.6245, p99 3.7688, max 10.7941, min -35.1653 |
-| Share of swaps with adverse ordering above 5 bps | 0.632% |
-| Excess impact, excluding ordering | median 0.3393 bps, p90 1.3322, p99 5.68, max 46.2613 |
+| Ordering effect | median 0.000 bps, p90 0.4652, p99 3.7149, max 19.4505, min -79.8553 |
+| Share of swaps with adverse ordering above 5 bps | 0.684% |
+| Excess impact, excluding ordering | median 0.3884 bps, p90 1.36, p99 5.1017, max 114.6455 |
 
 Intra-block ordering is a small part of the total on this universe. It is
 not zero and it is not harmless, but the median swap is not competing with
@@ -483,14 +492,14 @@ another swap in its own block, and the share of swaps with adverse ordering
 above five basis points is well under one percent.
 
 This metric is a proxy, and the paper does not claim otherwise. Without
-traces or archive state, the ordering effect cannot be attributed to a
+transaction traces, the ordering effect cannot be attributed to a
 specific transaction, and a swap that follows a large adversarial swap in
 its block looks identical to a swap that follows a large ordinary swap.
 
-![Figure 3. The share of swaps whose adverse intra-block ordering effect is worse than a given number of basis points, for the 3,323 headline swaps, on a logarithmic share axis.](figures/figure_3_ordering_effect.svg)
+![Figure 3. The share of swaps whose adverse intra-block ordering effect is worse than a given number of basis points, for the 17,685 headline swaps, on a logarithmic share axis.](figures/figure_3_ordering_effect.svg)
 
-*Figure 3. The tail of the ordering effect. 16.8 percent of the headline
-swaps faced any adverse ordering effect at all, and 0.632 percent faced one
+*Figure 3. The tail of the ordering effect. 13.5 percent of the headline
+swaps faced any adverse ordering effect at all, and 0.684 percent faced one
 above five basis points, which is the threshold reported in the table above.
 Generated by `scripts/figures.py` from `data/derived/swaps.csv`.*
 
@@ -498,24 +507,26 @@ Generated by `scripts/figures.py` from `data/derived/swaps.csv`.*
 
 | Field | Value |
 |---|---|
-| Distinct transaction destinations | 62 |
-| Share attributed to a registered venue | 89.076% |
-| Share attributed to an unregistered destination | 10.924% |
-| Distinct unregistered destinations | 51 |
+| Distinct transaction destinations | 143 |
+| Share attributed to a registered venue | 84.427% |
+| Share attributed to an unregistered destination | 15.573% |
+| Distinct unregistered destinations | 130 |
 
 | Venue class | Swaps | Median gross | Median excess | p90 excess | p99 excess |
 |---|---|---|---|---|---|
-| unidentified_direct_execution_contract | 1,578 | 5.3149 | 0.3506 | 1.0388 | 2.5392 |
-| unidentified_swap_proxy | 586 | 5.3786 | 0.6115 | 1.4485 | 5.6623 |
-| unidentified_uniswap_v3_adapter | 230 | 5.2187 | 0.2187 | 0.6872 | 2.2556 |
-| unidentified_private_swap_router | 207 | 5.6695 | 0.792 | 3.1929 | 5.9751 |
-| unidentified_pool_manager_executor | 168 | 5.1828 | 0.4778 | 1.479 | 5.1233 |
-| unlabeled_router | 363 | 5.2896 | 0.5191 | 2.2763 | 11.096 |
-| uniswap_universal_router_deployment | 170 | 5.0538 | 0.056 | 0.9623 | 5.8145 |
-| uniswap_v3_swaprouter02 | 9 | 5.6467 | 0.6467 | 0.8227 | 0.8227 |
-| uniswap_universal_router | 6 | 5.5597 | 0.5597 | 8.3067 | 8.3067 |
-| uniswap_v3_swaprouter | 2 | 59.5243 | 29.5243 | 29.5287 | 29.5287 |
-| unidentified_arbitrage_executor | 4 | 5.2584 | 1.5804 | 4.691 | 4.691 |
+| unidentified_direct_execution_contract | 8,354 | 5.3406 | 0.3955 | 1.2002 | 3.0991 |
+| unidentified_swap_proxy | 3,551 | 5.4328 | 0.6157 | 1.5424 | 3.5167 |
+| unlabeled_router | 2,754 | 5.2992 | 0.3944 | 1.9094 | 9.6548 |
+| unidentified_private_swap_router | 1,110 | 5.6218 | 0.7426 | 2.2187 | 5.9348 |
+| unidentified_pool_manager_executor | 844 | 5.2911 | 0.3889 | 1.1917 | 5.1461 |
+| unidentified_uniswap_v3_adapter | 610 | 5.2141 | 0.2141 | 0.9569 | 3.0332 |
+| uniswap_universal_router_deployment | 346 | 5.0579 | 0.0607 | 0.9689 | 5.0256 |
+| uniswap_v3_swaprouter02 | 54 | 5.6284 | 0.6284 | 0.9908 | 17.3284 |
+| uniswap_v3_swaprouter | 27 | 6.2311 | 1.2311 | 29.2599 | 29.5287 |
+| unidentified_arbitrage_executor | 13 | 5.2243 | 0.7926 | 1.3969 | 6.1111 |
+| uniswap_universal_router | 11 | 6.1237 | 1.1237 | 4.926 | 8.3067 |
+| 1inch_aggregation_router_v6 | 7 | 6.2702 | 1.2702 | 16.4492 | 16.4492 |
+| cow_protocol_settlement | 4 | 0.1116 | 0.0216 | 5.3188 | 5.3188 |
 
 The registry is published as `data/venues.json`. Every entry records the
 contract code size read on chain and the evidence for the label: a
@@ -530,22 +541,23 @@ largest of them is published in every snapshot.
 The headline here is the shape of the routing layer rather than the
 performance of any single venue. The flow is dominated by contracts whose
 operators are not public. The named public routers carry a small share of
-the swaps in this window, and the largest single contributor is an
-unidentified direct execution contract with 1,578 swaps.
+the swaps in this series, and the largest single contributor is an
+unidentified direct execution contract with 8,354 swaps.
 
-The two Uniswap V3 router swaps with a 59.5 basis point gross median are
-worth one sentence of caution rather than an interpretation. Two
-observations cannot support a venue comparison, and the metric reports them
-because suppressing a small sample would be a form of threshold hunting in
-the opposite direction.
+The twenty seven Uniswap V3 router swaps, whose median gross shortfall is
+6.2 basis points, are worth one sentence of caution rather than an
+interpretation. Twenty seven observations cannot support a venue
+comparison, and the metric reports them because suppressing a small sample
+would be a form of threshold hunting in the opposite direction.
 
 ## 5.6 Distribution rather than a single number
 
 The snapshot publishes the full distribution: the count, the minimum, the
 p10, the median, the mean, the p90, the p99, the maximum, the share worse
 than each pre-registered threshold, and the same distribution without the
-notional floor. The machine readable form is `snapshots/2026-12-14.json`
-and the row level table is `data/derived/swaps.csv`, one row per swap.
+notional floor. The machine readable form is
+`snapshots/published/2026-12-15.json` and the row level table is
+`data/derived/swaps.csv`, one row per swap.
 
 This is a deliberate choice. An execution quality index that reports a
 single number has chosen, implicitly, to hide the tail, and the tail is
@@ -553,17 +565,16 @@ where the money is lost.
 
 ## 5.7 Fee sensitivity
 
-Five pools changed their fee inside the window. The effect of the fee
-approximation is bounded by recomputing the excess shortfall under two
-extremes.
+Five pools changed their fee inside the series. The effect of a fee that
+moves is bounded by recomputing the excess shortfall under two extremes.
 
 | Scenario | Median excess bps | p90 excess bps | p99 excess bps |
 |---|---|---|---|
-| As measured | 0.4377 | 2.1443 | 5.3664 |
-| Every moving pool at its lowest observed fee | 0.4947 | 2.2295 | 5.3723 |
-| Every moving pool at its highest observed fee | 0.3387 | 1.7661 | 4.6873 |
+| As measured | 0.5199 | 2.3306 | 4.9916 |
+| Every moving pool at its lowest observed fee | 0.6435 | 2.6206 | 5.9169 |
+| Every moving pool at its highest observed fee | 0.3422 | 1.9353 | 4.3657 |
 
-The median moves by +0.057 and -0.099 basis points. The fee approximation
+The median moves by +0.1236 and -0.1777 basis points. The fee movement
 does not materially affect the headline numbers.
 
 ## 5.8 Validation
@@ -595,10 +606,10 @@ exact value.
 
 | Check | Result |
 |---|---|
-| Swap events re-read from the chain | 4,835 events, 0 field mismatches, 0 missing |
+| Swap events re-read from the chain | 25,924 events, 0 field mismatches, 0 missing |
 | Pool metadata re-read from the chain | 39 pools, 0 mismatches |
 | Published statistics against the independent statistics | 0 differences |
-| Published rows against the independent rows | 4,796 rows compared, 0 differences |
+| Published rows against the independent rows | 25,924 rows compared, 0 differences |
 
 The cross check earned its place. It found a floor division in the
 production implementation that truncated every shortfall downwards by up to

@@ -18,6 +18,8 @@ import json
 import lzma
 import os
 import re
+import subprocess
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -193,6 +195,32 @@ class TestPublishedValues(unittest.TestCase):
         for key in ("worse_than_1bps", "worse_than_5bps", "worse_than_10bps"):
             self.assertIn(f"{shares[key]}%", self.page)
 
+    def test_the_page_states_the_coverage_limit(self) -> None:
+        # The reason the view exists is the low coverage of the trader's
+        # own bound. If that sentence disappears, the page has lost its
+        # reason to exist.
+        self.assertIn("minimum output", self.page)
+        coverage = self.summary["M3"]["coverage"]
+        self.assertIn(f"{coverage['coverage_pct']}%", self.page)
+
+    def test_the_page_is_in_sync_with_the_published_artifacts(self) -> None:
+        # The page is static, so its numbers are written into it by
+        # scripts/sync_app.py. If the page and the published artifacts
+        # drift apart, this check fails.
+        result = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "scripts", "sync_app.py"), "--check"],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+        self.assertEqual(
+            result.returncode,
+            0,
+            "the Check page is out of sync with the published artifacts:\n"
+            + result.stdout
+            + result.stderr,
+        )
+
     def test_the_distribution_bar_segments_match_the_shares(self) -> None:
         shares = self.summary["M1"]["excess_threshold_shares_pct"]
         at_or_better = 100.0 - shares["worse_than_1bps"]
@@ -322,13 +350,6 @@ class TestModelTransparency(unittest.TestCase):
         self.assertIn("Estimate only", self.page)
         self.assertIn("estimate", self.page.lower())
 
-    def test_the_page_states_the_coverage_limit(self) -> None:
-        # The reason the view exists is the low coverage of the trader's
-        # own bound. If that sentence disappears, the page has lost its
-        # reason to exist.
-        self.assertIn("minimum output", self.page)
-        self.assertIn("1.144%", self.page)
-
     def test_the_page_publishes_the_reproduction_commands(self) -> None:
         self.assertIn("scripts/pipeline.py", self.page)
         self.assertIn("scripts/compute.py", self.page)
@@ -338,7 +359,6 @@ class TestModelTransparency(unittest.TestCase):
         self.assertNotIn("XMLHttpRequest", self.script)
         self.assertNotIn("http://", self.script)
         self.assertNotIn("https://", self.script)
-
 
 if __name__ == "__main__":
     unittest.main()

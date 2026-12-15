@@ -31,7 +31,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ARCHIVE = os.path.join(ROOT, "data", "archive")
 
 # The documents name the snapshot their numbers come from.
-SNIPPET = re.compile(r"The numbers in this document are from the \[(\d{4}-\d{2}-\d{2}) snapshot\]")
+SNIPPET = re.compile(
+    r"The numbers in this document are from the\s+"
+    r"\[(\d{4}-\d{2}-\d{2}) published snapshot\]"
+)
 
 
 def fee_map() -> dict[str, int]:
@@ -51,6 +54,18 @@ def compute_from_the_archive(windows: list[str] | None = None) -> dict:
     return result
 
 
+def published_date() -> str:
+    """The date of the publication the documents quote."""
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
+        readme = handle.read()
+    match = SNIPPET.search(readme)
+    if match is None:
+        raise AssertionError(
+            "the README does not name the snapshot its numbers come from"
+        )
+    return match.group(1)
+
+
 def published_snapshot() -> dict:
     """The snapshot that the documents quote."""
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
@@ -60,7 +75,7 @@ def published_snapshot() -> dict:
         raise AssertionError(
             "the README does not name the snapshot its numbers come from"
         )
-    path = os.path.join(ROOT, "snapshots", f"{match.group(1)}.json")
+    path = os.path.join(ROOT, "snapshots", "published", f"{published_date()}.json")
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -121,15 +136,20 @@ class TestReproducibilityContract(unittest.TestCase):
     def test_the_snapshot_is_stable_across_runs(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
         result = compute_from_the_archive(windows)
+        date = published_date()
 
         first = tempfile.mkdtemp(prefix="execution-index-check-")
         second = tempfile.mkdtemp(prefix="execution-index-check-")
         try:
             for directory in (first, second):
-                write_snapshot(result, directory, directory, "2026-12-14")
-            with open(os.path.join(first, "2026-12-14.md"), encoding="utf-8") as handle:
+                write_snapshot(result, directory, directory, date)
+            with open(
+                os.path.join(first, "published", f"{date}.md"), encoding="utf-8"
+            ) as handle:
                 first_markdown = handle.read()
-            with open(os.path.join(second, "2026-12-14.md"), encoding="utf-8") as handle:
+            with open(
+                os.path.join(second, "published", f"{date}.md"), encoding="utf-8"
+            ) as handle:
                 second_markdown = handle.read()
             self.assertEqual(first_markdown, second_markdown)
         finally:
@@ -139,13 +159,19 @@ class TestReproducibilityContract(unittest.TestCase):
     def test_the_published_snapshot_matches_the_recomputed_one(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
         result = compute_from_the_archive(windows)
+        date = published_date()
 
         output = tempfile.mkdtemp(prefix="execution-index-check-")
         try:
-            write_snapshot(result, output, output, "2026-12-14")
-            with open(os.path.join(output, "2026-12-14.md"), encoding="utf-8") as handle:
+            write_snapshot(result, output, output, date)
+            with open(
+                os.path.join(output, "published", f"{date}.md"), encoding="utf-8"
+            ) as handle:
                 recomputed = handle.read()
-            with open(os.path.join(ROOT, "snapshots", "2026-12-14.md"), encoding="utf-8") as handle:
+            with open(
+                os.path.join(ROOT, "snapshots", "published", f"{date}.md"),
+                encoding="utf-8",
+            ) as handle:
                 published = handle.read()
             self.assertEqual(
                 recomputed,

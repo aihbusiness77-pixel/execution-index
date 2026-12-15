@@ -5,6 +5,8 @@
 | Source | Endpoint | Use | Cost | Status |
 |---|---|---|---|---|
 | Arbitrum One public RPC | `https://arb1.arbitrum.io/rpc` | `eth_getLogs` for Uniswap V3 Swap events, `eth_call` for pool metadata, `eth_blockNumber` | Free | Verified working |
+| Arbitrum One public RPC, second endpoint | `https://arbitrum-one-rpc.publicnode.com` | JSON-RPC batches for the chain reads the first endpoint refuses | Free | Verified working |
+| Arbitrum archive state gateway | `https://arbitrum.gateway.tenderly.co` | `eth_call` at old blocks, for the fee of a swap at its own block | Free, single reads only, batches fail | Verified working, 6,729 swaps read with archive state |
 | GeckoTerminal public API | `https://api.geckoterminal.com/api/v2/networks/arbitrum/...` | Pool universe by volume, independent trade data, `is_anomalous` labels for validation | Free, rate limited | Verified working |
 | Robinhood Chain testnet RPC | `https://rpc.testnet.chain.robinhood.com` | Deployment target, chain ID 46630 | Free | Verified working |
 | Robinhood Chain faucet | `https://faucet.testnet.chain.robinhood.com/` | Test ETH for deployment | Free | Verified working |
@@ -18,11 +20,16 @@ Not used, by decision: paid RPC providers, paid indexers, Dune compute credits, 
 | Capability | Arbitrum public RPC result | Consequence |
 |---|---|---|
 | `eth_getLogs` | Works for recent ranges, confirmed up to 20,000 block chunks and 120,000 block totals | Swap collection is possible |
-| Historical state (`eth_call` / `eth_getBalance` at old blocks) | Fails: "historical state is not available" | No historical quote reconstruction, no backfill of pool state |
+| Historical state (`eth_call` / `eth_getBalance` at old blocks) | Fails on the first endpoint: "historical state is not available" | No historical quote reconstruction from that endpoint |
+| Historical state, second endpoint | The Tenderly archive gateway serves `eth_call` at old blocks, one read at a time | The fee of every swap can be read at its own block, which is what the archive state endpoint was needed for |
 | `debug_traceTransaction` | Not available: "method does not exist/is not available" | No counterfactual replay, no exact sandwich attribution |
 | `eth_call` at recent blocks | Works | Token metadata, decimals, `slot0` for validation |
 
-Design consequence: the collector works forward in time from a known start, in a rolling window that never needs old state. This turns an archive dependency into an argument for continuous collection.
+Design consequence: the collector works forward in time from a known start,
+in a rolling window that never needs old state. This turns an archive
+dependency into an argument for continuous collection. The archive gateway
+relaxes that constraint for the fee reads only, which is enough to remove
+the nearest-block approximation from the published series.
 
 ## 3. Pool universe
 
@@ -39,13 +46,16 @@ Inclusion criteria are part of the pre-registration. The universe is not re-sele
 
 | Aspect | Design |
 |---|---|
-| Trigger | GitHub Actions cron, every 10 minutes, UTC |
-| Window | Last 20,000 blocks, overlapping the previous run by 2,000 blocks to tolerate gaps |
-| De-duplication | Key on (pool address, transaction hash, log index) |
-| Output | Append only NDJSON, one file per run, committed to `data/raw/` |
+| Trigger | GitHub Actions, every 10 minutes, UTC, with a self-dispatch chain as the reliable path and the cron as the backstop |
+| Window | The last 20,000 blocks, overlapping the previous run by 2,000 blocks to tolerate gaps, capped by `--blocks` so a catch-up window cannot overrun the runner |
+| Windowing | A window with any pool unread is not written and not published, and the state does not advance |
+| Re-collection | An explicit `--from-block` and `--to-block` collects a range again without moving the state |
+| De-duplication | Key on (pool address, transaction hash, log index); where two windows cover the same swap, the later collection wins |
+| Output | LZMA compressed NDJSON, one file per run, committed to `data/archive/`, with a derived index that is rebuildable from the archive |
+| Fee reads | `fee()` at the swap's own block, from the archive state endpoint, single reads only |
 | On failure | The run writes a marker file with the error; gaps are visible in the snapshot |
 | Endpoint rotation | A list of public Arbitrum endpoints, rotated on rate limit errors |
-| Storage growth estimate | Approximately 8,000 swaps per 8 hours across 60 pools, projected under 40 MB per month of raw NDJSON, compressed in the repository |
+| Storage growth estimate | Measured at about 12.4 MB a day compressed, about 122 to 131 bytes a record, dominated by the stored transaction calldata |
 
 No state, no database, no cache service. The repository is the database.
 
@@ -100,10 +110,25 @@ Amount fields are stored as decimal strings, never as JSON numbers, because int2
 
 ## 6. Provenance and licensing
 
-- Raw data is on-chain public data. The repository stores derived datasets and the exact instructions to reproduce the raw set.
-- To keep the repository light, raw logs are stored for a rolling window and the archive is referenced by block range and pool list, so any third party can rebuild it.
-- Every derived file carries a header with the block range, the collector version and the commit hash of the code that produced it.
-- Public market data from GeckoTerminal is used only for validation and for USD notional, and is attributed in the README.
+- Raw data is on-chain public data. The repository stores the derived
+  datasets and the exact instructions to reproduce the raw set.
+- The archive keeps every window, compressed, because the series is the
+  evidence: a window is superseded by a later collection of the same
+  blocks rather than rewritten, and the reader reports which collection
+  each record came from.
+- Every derived file carries a header with the block range, the collector
+  version and the commit hash of the code that produced it.
+- Public market data from GeckoTerminal is used only for validation and
+  for USD notional, and is attributed in the README.
+
+The archive growth is the open storage question. At the measured rate of
+about 12.4 MB a day compressed, eight weeks of collection is about 700 MB,
+and the transaction calldata is about 56 percent of it. The calldata is
+re-fetchable from the chain by transaction hash, so a disclosed pruning
+rule that drops it from the archive and keeps the decoded fields would
+reduce the archive to about 81 bytes a record without losing the
+measurement. That decision, and the policy for the published row table,
+are recorded in `DECISIONS.md` when they are taken.
 
 ## 7. Validation data sources
 
@@ -118,6 +143,6 @@ Amount fields are stored as decimal strings, never as JSON numbers, because int2
 
 | Question | Why it matters | Deadline |
 |---|---|---|
-| Does the public endpoint allow larger than 20,000 block log ranges? | Determines how much history we can backfill for the paper's first figures | December 18, 2026 |
-| Is there a second public endpoint with archive access we can use for validation only? | Would let us cross check M1 against historical state | December 18, 2026 |
-| Which router selectors map to which venue, and which ones carry `amountOutMin` in a decodable position? | Required for M3 coverage | December 21, 2026 |
+| Does the public endpoint allow larger than 20,000 block log ranges? | Determines how much history we can backfill for the paper's first figures | Answered: the endpoint accepts 20,000 block chunks and rejects the matches above about ten thousand logs, so the requests are chunked |
+| Is there a second public endpoint with archive access we can use for validation only? | Would let us cross check M1 against historical state | Answered: the Tenderly archive gateway serves old state, one read at a time. It is used for the fee reads. |
+| Which router selectors map to which venue, and which ones carry `amountOutMin` in a decodable position? | Required for M3 coverage | Open. The profiles are derived from a fixed prefix of the series and validated on the sample that follows it, and the coverage is published with the discarded profiles |

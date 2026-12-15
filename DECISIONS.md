@@ -312,6 +312,112 @@ Cost: the collection job cannot read the archive, so it cannot check the
 series for gaps. The snapshot job, which runs once a day, checks the whole
 series and publishes the coverage.
 
+## D23. The series is read as a stream and the metrics are computed from columns
+
+The collection runs every ten minutes and the series grows without bound.
+The first implementation of the metric computation held every swap and
+every derived row in memory, which cost about 2.6 kilobytes per swap. At
+the rate the series was growing, a series of ten million swaps would have
+needed about 26 gigabytes, and the daily snapshot job runs on a free
+runner with 7 gigabytes.
+
+The reader now works in three parts.
+
+*The dataset is read in block order.* The windows are swept in ascending
+block order. Where two windows cover the same blocks, the later
+collection wins, which is the same rule the de-duplication always used.
+The records of a block are held while that block is read and released
+afterwards, so the reader holds one collection window whatever the length
+of the series.
+
+*The metrics are accumulated in columns.* The values that the metrics need
+are kept in compact arrays rather than in dictionaries, and the row table
+is written while the series is read. The memory the computation needs is
+about 140 bytes per swap, which is a series of ten million swaps in about
+1.4 gigabytes.
+
+*The numbers are unchanged.* Every section of the published summary is
+byte identical before and after the change, and the test suite checks
+that the streaming path and the row based path agree. The one visible
+difference is the order of the rows in the published table, which follows
+the chain rather than the pools. The tie break in the table of unlabelled
+destinations was made a property of the data rather than of the order in
+which the swaps were read, so it does not depend on the implementation.
+
+Cost: the computation is a little slower, because every group of values
+is sorted to find its percentiles, where the earlier implementation sorted
+once and reused the result. The measurement is unchanged.
+
+## D24. The bound profiles are derived from a fixed prefix of the series
+
+The profiles that locate the trader's minimum output in the calldata of
+routers with no published interface were derived from everything collected
+so far. The series grows every ten minutes, so the profiles changed every
+time it grew, which changed the way a trader's bound was decoded and
+therefore the published M3 numbers. A published number that moves under
+the reader's feet, because the method is applied to a moving sample, is
+not a pre-registered measurement.
+
+The discovery sample is now the first 12,000 transactions of the series in
+block order, and the held-out sample is the next 12,000, disjoint from it
+and adjacent to it. The prefix of the series does not change, so the
+profiles do not change. The script reads the series as a stream, so its
+memory does not grow with the length of the series either.
+
+The method's own rule is now enforced in the code: a profile whose
+held-out sample reaches a different conclusion, about a different word, is
+discarded, and the discarded profiles are published beside the surviving
+ones. Two candidates were discarded on the first run of the rule.
+
+Cost: a profile for a selector that only appears much later in the series
+will not be discovered, because the discovery sample is a prefix. That is
+the price of a stable method, and it is paid knowingly.
+
+## D25. A collection window can be collected again, and the later collection wins
+
+The first window was collected before the endpoint that serves archive
+state was used, so 898 of its 4,835 fees were the nearest available
+reading rather than the fee at the swap's own block. The same block range
+was collected again with the better endpoint. The archive keeps both
+collections, because the archive is append only, and the dataset layer
+resolves them by the rule that already existed: the later collection of a
+swap is the one that counts.
+
+This is not a rewrite of history. The window that was superseded stays in
+the archive, the reader can see which collection a record came from, and
+the published coverage reports the provenance of every fee. The collector
+can now be asked for an explicit block range, and a window collected that
+way does not move the state of the series.
+
+Cost: the archive holds the same block range twice, about 600 kilobytes
+for this window. The alternative, rewriting the archive, would break the
+property that makes the archive the database.
+
+## D26. The daily snapshot and the published snapshot are separate artifacts
+
+The daily snapshot is the automatic, dated record of what the whole
+collection series measured on that date. The published snapshot is the
+deliberate publication that the figures, the documents and the Check page
+quote. They were written to the same place, so a publication and a daily
+snapshot on the same day would have destroyed one of them.
+
+They now live in separate places: `snapshots/<date>` is the series
+snapshot and `snapshots/published/<date>` is the publication, and the
+derived artefacts under `data/derived` are rewritten only by a
+publication. The daily workflow is unchanged in what it measures; it
+writes the series snapshot and leaves the published derivation exactly as
+it was.
+
+The publication covers the whole collection series rather than the first
+window, because the published artifact should be the index over
+everything collected so far rather than over one early sample. The
+published numbers therefore moved, every document that quotes them was
+updated, and the diff between the two publications is published with them.
+
+Cost: a reader now has two families of snapshot to choose from. The names
+say which is which, and the publication says in its first paragraph that
+it is the one the documents quote.
+
 ## Open questions
 
 | ID | Question | Owner |

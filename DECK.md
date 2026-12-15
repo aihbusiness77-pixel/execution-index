@@ -38,7 +38,7 @@ Speaker notes:
 
 ## Slide 2. What we did
 
-**4,796 swaps, measured against the price they faced.**
+**25,885 swaps, measured against the price they faced.**
 
 - Reference price: previous Swap event
 - Realized price: the Swap event amounts
@@ -67,29 +67,30 @@ Speaker notes:
 
 **The cost beyond the published fee.**
 
-- Median: 0.3813 bps
-- p90: 1.3741 bps
-- p99: 5.3664 bps
-- Worst ordinary trade: 29.5287 bps
-- 16.521% pay over one basis point
+- Median: 0.4349 bps
+- p90: 1.409 bps
+- p99: 4.8266 bps
+- Worst ordinary trade: 44.9082 bps
+- 18.027% pay over one basis point
 
-Window: 2026-12-14, blocks 533063508 to 533083420, 39 pools, 3,323 swaps
+Series: 2026-12-15, blocks 533063508 to 533142813, 39 pools, 17,685 swaps
 above the pre-registered 100 USD floor.
 
 Speaker notes:
 
-> One collection window on Arbitrum One. Four thousand seven hundred and
-> ninety six swaps, thirty nine pools.
+> Five collection windows on Arbitrum One, one day of continuous
+> collection: twenty five thousand eight hundred and eighty five swaps,
+> thirty nine pools, no missing blocks.
 >
-> The median swap costs 0.3813 basis points more than the quoted price,
-> beyond the fee the pool publishes. The p90 is 1.3741. The p99 is 5.3664.
-> The worst trade in an ordinary size bucket is 29.5287 basis points, which
+> The median swap costs 0.4349 basis points more than the quoted price,
+> beyond the fee the pool publishes. The p90 is 1.409. The p99 is 4.8266.
+> The worst trade in an ordinary size bucket is 44.9082 basis points, which
 > is more than the median trade pays in total.
 >
-> The distribution is the finding, not the median. One swap in six costs
+> The distribution is the finding, not the median. One swap in five costs
 > more than a basis point beyond the published fee. One in a hundred costs
 > more than five. A trader whose cost model assumes "fee plus a tenth of a
-> basis point" is wrong for roughly one trade in six.
+> basis point" is wrong for roughly one trade in five.
 
 ---
 
@@ -101,7 +102,7 @@ Speaker notes:
 - Tag: `pre-registration`, commit `3f2c4ec`
 - Five thresholds, always all reported
 - Second implementation: 0 differences
-- Chain re-read: 4,835 events, 0 mismatches
+- Chain re-read: 25,924 events, 0 mismatches
 
 Speaker notes:
 
@@ -111,10 +112,10 @@ Speaker notes:
 > all five are always published, including the ones that flatter nobody.
 >
 > The metric is implemented twice, in two files that share no code. The
-> second implementation re-reads the window from the chain: four thousand
-> eight hundred and thirty five events, thirty nine pools, no mismatches,
-> and no differences against the published summary or the published rows.
-> It runs in continuous integration on every push.
+> second implementation re-reads the series from the chain: twenty five
+> thousand nine hundred and twenty four events, thirty nine pools, no
+> mismatches, and no differences against the published summary or the
+> published rows. It runs in continuous integration on every push.
 >
 > And it paid for itself. It found a truncation in our arithmetic that
 > biased every shortfall downwards. One swap of 3,323 was counted on the
@@ -126,37 +127,37 @@ Speaker notes:
 
 **Protection is mostly not a number.**
 
-- 1.144% have a recoverable bound
+- 1.973% have a recoverable bound
 - The rest: private executors
-- 93.103% used their entire headroom
-- Size curve: 0.3707, 0.3968 bps
-- 89.076% reaches known venues
+- 69.508% used their entire headroom
+- Size curve: 0.4389, 0.4209 bps
+- 84.427% reaches known venues
 
 Speaker notes:
 
 > We tried to read the slippage bound each trader set. We could recover it
-> for one point one four four percent of swaps. That is not a decoder
+> for one point nine seven three percent of swaps. That is not a decoder
 > failure. We decode every public router on the network by its interface,
 > and for functions with no published interface we locate the bound
-> empirically and validate it on a held-out half of the window. The rest of
-> Arbitrum routes through private executors that publish nothing.
+> empirically and validate it on a held-out sample. The rest of Arbitrum
+> routes through private executors that publish nothing.
 >
-> Where we could read the bound, a quarter set none at all, and of those
-> that did, ninety three percent received essentially exactly the floor
-> they asked for. Traders who protect themselves do not accept a tolerance.
+> Where we could read the bound, an eighth set none at all, and of those
+> that did, sixty nine percent received essentially exactly the floor they
+> asked for. Traders who protect themselves do not accept a tolerance.
 >
 > The second result is the size curve. Between one hundred and ten
 > thousand dollars the median excess shortfall barely moves: zero point
-> three seven zero seven, then zero point three nine six eight. The cost of
+> four three eight nine, then zero point four two zero nine. The cost of
 > an ordinary trade is dominated by the fee, not by the size of the trade.
 
 ---
 
 ## Slide 6. What happens next
 
-**Weekly snapshots, open data, one tool.**
+**Daily snapshots, open data, one tool.**
 
-- Weekly public snapshot, automated
+- Daily public snapshot, automated
 - `Check`: pre-trade cost estimate
 - Testnet deployments on two chains
 - External reimplementation wanted
@@ -201,12 +202,12 @@ Speaker notes:
 
 | Number | Source |
 |---|---|
-| 4,796 swaps, 3,323 above the floor, 39 pools, 4,667 transactions | `data/derived/summary.json`, `coverage` |
-| Blocks 533063508 to 533083420 | `data/derived/summary.json`, `coverage` |
-| 0.3813, 1.3741, 5.3664, 29.5287 bps | `data/derived/summary.json`, `M1` |
-| 16.521% worse than one basis point | `data/derived/summary.json`, `M1` |
-| 1.144% coverage, 93.103% exhausted | `data/derived/summary.json`, `M3` |
-| 0.3707 and 0.3968 bps by size | `data/derived/summary.json`, `M2` |
-| 89.076% classified venues | `data/derived/summary.json`, `M5` |
-| 4,835 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
+| 25,885 swaps, 17,685 above the floor, 39 pools, 24,690 transactions | `data/derived/summary.json`, `coverage` |
+| Blocks 533063508 to 533142813 | `data/derived/summary.json`, `coverage` |
+| 0.4349, 1.409, 4.8266, 44.9082 bps | `data/derived/summary.json`, `M1` |
+| 18.027% worse than one basis point | `data/derived/summary.json`, `M1` |
+| 1.973% coverage, 69.508% exhausted | `data/derived/summary.json`, `M3` |
+| 0.4389 and 0.4209 bps by size | `data/derived/summary.json`, `M2` |
+| 84.427% classified venues | `data/derived/summary.json`, `M5` |
+| 25,924 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
 | Commit `3f2c4ec`, tag `pre-registration` | `git show pre-registration` |

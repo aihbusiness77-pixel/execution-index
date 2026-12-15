@@ -7,24 +7,24 @@
  * sign a transaction, or connect to a wallet.
  *
  * Published values below are copied from:
- *   data/derived/summary.json  (generated 2026-12-14)
+ *   data/derived/summary.json  (generated 2026-12-15T02:42:17.850971+00:00)
  *   data/pools.json            (pool fees, addresses, and USD reserves)
  *   data/prices.json           (static token reference prices, fetched
  *                               2026-12-13T22:58:46.179039Z)
- *   data/raw/swaps_20261214T001115Z.ndjson
+ *   the collection windows pinned in data/derived/summary.json
  *                               (last observed pool mid used for each
  *                               static quote)
  */
 
 (function () {
   const MIN_TRADE_USD = 100;
-  const SNAPSHOT_DATE = "2026-12-14";
+  const SNAPSHOT_DATE = "2026-12-15";
   const PRICE_DATE = "2026-12-13";
 
   const PUBLISHED_EXCESS_BPS = Object.freeze({
-    median: 0.3813,
-    p90: 1.3741,
-    p99: 5.3664,
+    median: 0.4349,
+    p90: 1.409,
+    p99: 4.8266,
   });
 
   const PROFILES = Object.freeze({
@@ -75,8 +75,8 @@
       protocol: "Uniswap V3",
       feePpm: 500,
       reserveUsd: 18420668.957,
-      quote1Per0: 1472.1945588285207,
-      quoteBlock: 533083417,
+      quote1Per0: 1473.2139980097631,
+      quoteBlock: 533142756,
     },
     {
       id: "0x2f5e87c9312fa29aed5c179e456625d79015299c",
@@ -85,8 +85,8 @@
       protocol: "Uniswap V3",
       feePpm: 500,
       reserveUsd: 14058498.8371,
-      quote1Per0: 32.40266774176812,
-      quoteBlock: 533083322,
+      quote1Per0: 32.115752645615736,
+      quoteBlock: 533142769,
     },
     {
       id: "0x0e4831319a50228b9e450861297ab92dee15b44f",
@@ -95,8 +95,8 @@
       protocol: "Uniswap V3",
       feePpm: 500,
       reserveUsd: 3489872.0929,
-      quote1Per0: 47699.78017590325,
-      quoteBlock: 533083417,
+      quote1Per0: 47299.811254087464,
+      quoteBlock: 533142748,
     },
     {
       id: "0x5969efdde3cf5c0d9a88ae51e47d721096a97203",
@@ -105,8 +105,8 @@
       protocol: "Uniswap V3",
       feePpm: 500,
       reserveUsd: 2257562.137,
-      quote1Per0: 47726.01505499842,
-      quoteBlock: 533083417,
+      quote1Per0: 47329.137137065016,
+      quoteBlock: 533142748,
     },
     {
       id: "0xc6f780497a95e246eb9449f5e4770916dcd6396a",
@@ -115,8 +115,8 @@
       protocol: "Uniswap V3",
       feePpm: 500,
       reserveUsd: 1488369.5706,
-      quote1Per0: 14911.752656620476,
-      quoteBlock: 533083417,
+      quote1Per0: 14445.350755060987,
+      quoteBlock: 533142641,
     },
     {
       id: "0x641c00a822e8b671738d32a431a4fb6074e5c79d",
@@ -125,8 +125,8 @@
       protocol: "Uniswap V3",
       feePpm: 500,
       reserveUsd: 3494673.3032,
-      quote1Per0: 1472.9136872791544,
-      quoteBlock: 533083420,
+      quote1Per0: 1474.2071035517793,
+      quoteBlock: 533142756,
     },
     {
       id: "0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6",
@@ -135,8 +135,8 @@
       protocol: "Uniswap V3",
       feePpm: 100,
       reserveUsd: 810748.0423,
-      quote1Per0: 1.0005336233455022,
-      quoteBlock: 533082980,
+      quote1Per0: 1.0006033930392924,
+      quoteBlock: 533142086,
     },
     {
       id: "0xc473e2aee3441bf9240be85eb122abb059a3b57c",
@@ -145,8 +145,8 @@
       protocol: "Uniswap V3",
       feePpm: 3000,
       reserveUsd: 2501192.69,
-      quote1Per0: 1472.2237768578266,
-      quoteBlock: 533082984,
+      quote1Per0: 1471.6613165968758,
+      quoteBlock: 533141098,
     },
     {
       id: "0x6985cb98ce393fce8d6272127f39013f61e36166",
@@ -155,8 +155,8 @@
       protocol: "Uniswap V3",
       feePpm: 3000,
       reserveUsd: 277985.1402,
-      quote1Per0: 47709.025832866275,
-      quoteBlock: 533081439,
+      quote1Per0: 47324.82729650865,
+      quoteBlock: 533137394,
     },
     {
       id: "0x97bca422ec0ee4851f2110ea743c1cd0a14835a1",
@@ -165,8 +165,8 @@
       protocol: "Uniswap V3",
       feePpm: 3000,
       reserveUsd: 59916.9592,
-      quote1Per0: 0.09895649814901893,
-      quoteBlock: 533081285,
+      quote1Per0: 0.10192041579730626,
+      quoteBlock: 533140975,
     },
   ]);
 

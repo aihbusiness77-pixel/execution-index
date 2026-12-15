@@ -3,8 +3,8 @@
   "description": "Empirical location of the slippage bound argument in router calldata, derived from Arbitrum One swap data.",
   "discovery": {
     "from_block": 533063429,
-    "to_block": 533073410,
-    "transactions": 2756
+    "to_block": 533105159,
+    "transactions": 12000
   },
   "method": {
     "consistency_rule": "a successful trade cannot deliver less than the trader's own minimum",
@@ -21,38 +21,114 @@
         "consistent_pct": 100.0,
         "exact_ratio_pct": 0.0,
         "median_realised_over_min": 1.0,
-        "non_zero_count": 31,
+        "non_zero_count": 109,
         "runner_up_pct": 0.0,
         "runner_up_word_index": null,
         "tight_pct": 100.0,
-        "transactions": 31,
+        "transactions": 109,
         "zero_pct": 0.0
       },
       "kind": "minimum_output",
       "selector": "0x755f317c",
       "word_index": 5
+    },
+    {
+      "evidence": {
+        "best_word_index": 3,
+        "consistent_pct": 100.0,
+        "exact_ratio_pct": 70.91,
+        "median_realised_over_min": 1.0,
+        "non_zero_count": 55,
+        "runner_up_pct": 94.55,
+        "runner_up_word_index": 15,
+        "tight_pct": 98.18,
+        "transactions": 55,
+        "zero_pct": 0.0
+      },
+      "kind": "minimum_output",
+      "selector": "0x69f5bb69",
+      "word_index": 3
+    },
+    {
+      "evidence": {
+        "best_word_index": 6,
+        "consistent_pct": 100.0,
+        "exact_ratio_pct": 0.0,
+        "median_realised_over_min": 1.001,
+        "non_zero_count": 30,
+        "runner_up_pct": 0.0,
+        "runner_up_word_index": null,
+        "tight_pct": 100.0,
+        "transactions": 30,
+        "zero_pct": 0.0
+      },
+      "kind": "minimum_output",
+      "selector": "0xa026383e",
+      "word_index": 6
     }
   ],
   "source_dataset": {
     "archive_directory": "data/archive",
     "from_block": 533063429,
     "raw_directory": "data/raw",
-    "records": 9670,
-    "to_block": 533083420,
-    "transactions": 4704
+    "records": 12455,
+    "sample_limit": 12000,
+    "sampling": "the first transactions of the series in block order, so that the profiles do not change as the series grows",
+    "to_block": 533105159,
+    "transactions": 12000
   },
   "validation_window": {
-    "from_block": 533073428,
+    "discarded": [
+      {
+        "reason": "the held-out sample reached ambiguous at word 5",
+        "selector": "0x38fdeed7"
+      },
+      {
+        "reason": "the function did not appear in the held-out sample",
+        "selector": "0x406c4bb8"
+      }
+    ],
+    "from_block": 533105165,
     "results": {
-      "0x755f317c": {
+      "0x38fdeed7": {
         "consistent_pct": 100.0,
+        "kind": "ambiguous",
+        "median_realised_over_min": 3.3334,
+        "tight_pct": 1.59,
+        "transactions": 63,
+        "zero_pct": 0.0
+      },
+      "0x406c4bb8": {
+        "consistent_pct": null,
+        "note": "the function did not appear in the validation window",
+        "transactions": 0
+      },
+      "0x69f5bb69": {
+        "consistent_pct": 100.0,
+        "kind": "minimum_output",
         "median_realised_over_min": 1.0,
         "tight_pct": 100.0,
-        "transactions": 24,
+        "transactions": 11,
+        "zero_pct": 0.0
+      },
+      "0x755f317c": {
+        "consistent_pct": 100.0,
+        "kind": "minimum_output",
+        "median_realised_over_min": 1.0,
+        "tight_pct": 100.0,
+        "transactions": 240,
+        "zero_pct": 0.0
+      },
+      "0xa026383e": {
+        "consistent_pct": 100.0,
+        "kind": "minimum_output",
+        "median_realised_over_min": 1.0005,
+        "tight_pct": 100.0,
+        "transactions": 36,
         "zero_pct": 0.0
       }
     },
-    "to_block": 533083420,
-    "transactions": 1948
+    "to_block": 533140252,
+    "transactions": 12000
   }
 }

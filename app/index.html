@@ -27,11 +27,11 @@
         </div>
         <div>
           <dt>Published snapshot</dt>
-          <dd><time datetime="2026-12-14">2026-12-14</time></dd>
+          <dd><time datetime="2026-12-15">2026-12-15</time></dd>
         </div>
         <div>
           <dt>Dataset</dt>
-          <dd>3,323 headline swaps</dd>
+          <dd>17,685 headline swaps</dd>
         </div>
       </dl>
     </div>
@@ -116,11 +116,11 @@
               <div class="field field-wide">
                 <label for="profile-select">Reference slippage profile</label>
                 <select id="profile-select" name="profile-select" aria-describedby="profile-select-hint profile-select-error">
-                  <option value="median">Median — 0.381 bps</option>
-                  <option value="p90">p90 — 1.374 bps</option>
-                  <option value="p99">p99 — 5.366 bps</option>
+                  <option value="median">Median — 0.435 bps</option>
+                  <option value="p90">p90 — 1.409 bps</option>
+                  <option value="p99">p99 — 4.827 bps</option>
                 </select>
-                <p class="field-hint" id="profile-select-hint">Published excess beyond the disclosed fee: median 0.381 bps, p90 1.374 bps, p99 5.366 bps.</p>
+                <p class="field-hint" id="profile-select-hint">Published excess beyond the disclosed fee: median 0.435 bps, p90 1.409 bps, p99 4.827 bps.</p>
                 <p class="field-error" id="profile-select-error" hidden></p>
               </div>
             </div>
@@ -141,7 +141,7 @@
 
           <aside class="measurement-note" aria-labelledby="bound-note-title">
             <h4 id="bound-note-title">Why this view exists</h4>
-            <p>On Arbitrum One, the trader’s own minimum output is often not recoverable from the transaction. In the published snapshot, a recoverable order type was available for only 38 of 3,323 swaps (1.144%); this view estimates the cost instead of pretending the bound is observable.</p>
+            <p>On Arbitrum One, the trader’s own minimum output is often not recoverable from the transaction. In the published snapshot, a recoverable order type was available for only 349 of 17,685 swaps (1.973%); this view estimates the cost instead of pretending the bound is observable.</p>
           </aside>
 
           <noscript>
@@ -234,26 +234,26 @@
           <p class="eyebrow">Published snapshot</p>
           <h2 id="distribution-title">Reference distribution</h2>
         </div>
-        <p>Excess shortfall beyond the disclosed pool fee, measured on 3,323 swaps with a USD notional of at least $100.</p>
+        <p>Excess shortfall beyond the disclosed pool fee, measured on 17,685 swaps with a USD notional of at least $100.</p>
       </div>
 
       <div class="distribution-layout">
         <div class="distribution-shape">
           <div class="distribution-meta">
             <span>Excess shortfall shape</span>
-            <span>2026-12-14 · Arbitrum One</span>
+            <span>2026-12-15 · Arbitrum One</span>
           </div>
-          <div class="distribution-bar" id="distribution-bar" role="img" aria-label="Published excess shortfall distribution: 83.479 percent at or better than 1 basis point, 15.317 percent worse than 1 but not worse than 5 basis points, 0.993 percent worse than 5 but not worse than 10 basis points, and 0.211 percent worse than 10 basis points.">
-            <span class="dist-segment dist-segment-a" style="width: 83.479%"></span>
-            <span class="dist-segment dist-segment-b" style="width: 15.317%"></span>
-            <span class="dist-segment dist-segment-c" style="width: 0.993%"></span>
-            <span class="dist-segment dist-segment-d" style="width: 0.211%"></span>
+          <div class="distribution-bar" id="distribution-bar" role="img" aria-label="Published excess shortfall distribution: 81.973 percent at or better than 1 basis point, 17.117 percent worse than 1 but not worse than 5 basis points, 0.673 percent worse than 5 but not worse than 10 basis points, and 0.237 percent worse than 10 basis points.">
+            <span class="dist-segment dist-segment-a" style="width: 81.973%"></span>
+            <span class="dist-segment dist-segment-b" style="width: 17.117%"></span>
+            <span class="dist-segment dist-segment-c" style="width: 0.673%"></span>
+            <span class="dist-segment dist-segment-d" style="width: 0.237%"></span>
           </div>
           <div class="distribution-legend" aria-hidden="true">
-            <span><i class="legend-swatch dist-segment-a"></i>≤ 1 bps <strong>83.479%</strong></span>
-            <span><i class="legend-swatch dist-segment-b"></i>1–5 bps <strong>15.317%</strong></span>
-            <span><i class="legend-swatch dist-segment-c"></i>5–10 bps <strong>0.993%</strong></span>
-            <span><i class="legend-swatch dist-segment-d"></i>> 10 bps <strong>0.211%</strong></span>
+            <span><i class="legend-swatch dist-segment-a"></i>≤ 1 bps <strong>81.973%</strong></span>
+            <span><i class="legend-swatch dist-segment-b"></i>1–5 bps <strong>17.117%</strong></span>
+            <span><i class="legend-swatch dist-segment-c"></i>5–10 bps <strong>0.673%</strong></span>
+            <span><i class="legend-swatch dist-segment-d"></i>> 10 bps <strong>0.237%</strong></span>
           </div>
           <p class="distribution-note">Segment boundaries are the published threshold shares, not a fitted density curve. These are sourced published values, not illustrative placeholders.</p>
         </div>
@@ -261,17 +261,17 @@
         <div class="distribution-stats" aria-label="Published excess shortfall percentiles">
           <div>
             <p>Median</p>
-            <strong>0.381</strong>
+            <strong>0.435</strong>
             <span>bps</span>
           </div>
           <div>
             <p>p90</p>
-            <strong>1.374</strong>
+            <strong>1.409</strong>
             <span>bps</span>
           </div>
           <div>
             <p>p99</p>
-            <strong>5.366</strong>
+            <strong>4.827</strong>
             <span>bps</span>
           </div>
         </div>
@@ -290,24 +290,24 @@
           <tbody>
             <tr>
               <th scope="row">1 bps</th>
-              <td>16.521%</td>
+              <td>18.027%</td>
               <td>More than one basis point beyond the disclosed fee</td>
             </tr>
             <tr>
               <th scope="row">5 bps</th>
-              <td>1.204%</td>
+              <td>0.91%</td>
               <td>More than five basis points beyond the disclosed fee</td>
             </tr>
             <tr>
               <th scope="row">10 bps</th>
-              <td>0.211%</td>
+              <td>0.237%</td>
               <td>More than ten basis points beyond the disclosed fee</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p class="source-note">Source: <code>data/derived/summary.json</code>, M1 <code>excess_beyond_disclosed_fee</code> and <code>excess_threshold_shares_pct</code>; generated 2026-12-14T00:14:16Z. The corresponding narrative snapshot is <code>snapshots/2026-12-14.md</code>.</p>
+      <p class="source-note">Source: <code>data/derived/summary.json</code>, M1 <code>excess_beyond_disclosed_fee</code> and <code>excess_threshold_shares_pct</code>; generated 2026-12-15T02:42:17.850971+00:00. The corresponding narrative snapshot is <code>snapshots/published/2026-12-15.md</code>.</p>
     </section>
 
     <section class="method-panel" aria-labelledby="method-title">
@@ -367,7 +367,7 @@
         </div>
         <div class="command-block" aria-label="Full reproduction command">
           <span class="command-label">One command</span>
-          <code>python scripts/pipeline.py --blocks 20000 --date 2026-12-14</code>
+          <code>python scripts/pipeline.py --blocks 20000 --date 2026-12-15</code>
         </div>
       </div>
 
@@ -376,7 +376,7 @@
           <span class="command-label">Recompute metrics from the committed raw window</span>
           <code>python scripts/build_calldata_profiles.py --raw data/raw --split</code>
           <code>python scripts/redecode.py --raw data/raw</code>
-          <code>python scripts/compute.py --raw data/raw --date 2026-12-14</code>
+          <code>python scripts/compute.py --raw data/raw --date 2026-12-15</code>
         </div>
         <div class="reproduce-notes">
           <h3>What the commands use</h3>

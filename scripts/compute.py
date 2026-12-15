@@ -5,14 +5,16 @@ Usage:
 
 Reads every raw record, computes M1 to M5, and writes
 `snapshots/<date>.md` and `snapshots/<date>.json` with a diff against the
-previous snapshot.
+previous snapshot. That is the *series* snapshot: the automatic, dated
+record of what the whole collection series measured.
 
-With `--publish` the published derivation is rewritten as well:
+With `--publish` the *published* snapshot is written instead, under
+`snapshots/published/<date>.`, and the published derivation is rewritten:
 `data/derived/summary.json` and `data/derived/swaps.csv`. Those are the
 artefacts the figures and the documents are built from, so they move only
-when a snapshot is deliberately published. The daily snapshot workflow
-runs without it, and the series keeps growing around a published
-derivation that stays exactly as it was.
+when a publication is deliberate. The daily snapshot workflow runs without
+it, and the series keeps growing around a published derivation that stays
+exactly as it was.
 """
 
 from __future__ import annotations
@@ -66,14 +68,26 @@ def main() -> int:
         archive_directory=args.archive,
         windows=windows,
     )
-    if not swaps:
+
+    # The rows are written while the series is read, so a long series
+    # never has to be held in memory. They are only kept when the
+    # computation is over a small enough window for the older path to be
+    # convenient, and they are only published when the snapshot is
+    # published.
+    rows_path = None
+    if args.publish:
+        os.makedirs(args.derived, exist_ok=True)
+        rows_path = os.path.join(args.derived, "swaps.csv.building")
+    result = metrics.compute(swaps, collect_rows=False, csv_path=rows_path)
+    if not result["coverage"]["swaps_measured"]:
         print("no raw records found", file=sys.stderr)
         return 1
-    result = metrics.compute(swaps)
     result["dataset"] = dataset.coverage(args.raw, args.archive, windows)
     paths = write_snapshot(
         result, args.snapshots, args.derived, args.date, publish=args.publish
     )
+    if rows_path and os.path.exists(rows_path):
+        os.remove(rows_path)
     print(json.dumps(paths, indent=2))
     print(json.dumps(result["M1"], indent=2))
     return 0

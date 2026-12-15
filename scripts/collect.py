@@ -63,6 +63,25 @@ def main() -> int:
     parser.add_argument("--tx-rpc", default=BATCH_ENDPOINT)
     parser.add_argument("--state-rpc", default=STATE_ENDPOINT)
     parser.add_argument("--state", default="data/collector_state.json")
+    parser.add_argument(
+        "--from-block",
+        type=int,
+        default=None,
+        help="the first block of the window; by default the window continues "
+        "from the last collected block",
+    )
+    parser.add_argument(
+        "--to-block",
+        type=int,
+        default=None,
+        help="the last block of the window; by default the head of the chain",
+    )
+    parser.add_argument(
+        "--no-state",
+        action="store_true",
+        help="do not write the collector state, for a window that is collected "
+        "again over a range the series has already passed",
+    )
     args = parser.parse_args()
 
     universe = load_universe(args.pools)
@@ -88,7 +107,17 @@ def main() -> int:
     # not finish inside the workflow timeout. When the chain has not moved
     # far since the last cycle, the window is short and the archive grows
     # at the rate of the chain, not at the rate of the schedule.
-    if last_block:
+    #
+    # An explicit range is used when a window is collected again over a
+    # range the series has already passed, which happens when the way the
+    # window is collected improves. The archive keeps both collections and
+    # the later one wins, so the improvement is visible in the record.
+    if args.from_block is not None:
+        from_block = max(0, args.from_block)
+        to_block = (
+            args.to_block if args.to_block is not None else min(latest, from_block + args.blocks - 1)
+        )
+    elif last_block:
         from_block = max(0, last_block - OVERLAP_BLOCKS)
         to_block = min(latest, from_block + args.blocks - 1)
     else:
@@ -132,15 +161,16 @@ def main() -> int:
         )
         return 1
 
-    save_json(
-        args.state,
-        {
-            "last_block": to_block,
-            "last_run": summary["collected_at"],
-            "records": summary["records"],
-            "endpoint": args.rpc,
-        },
-    )
+    if not args.no_state:
+        save_json(
+            args.state,
+            {
+                "last_block": to_block,
+                "last_run": summary["collected_at"],
+                "records": summary["records"],
+                "endpoint": args.rpc,
+            },
+        )
     print(json.dumps({"state": args.state, "last_block": to_block}, indent=2))
     return 0
 

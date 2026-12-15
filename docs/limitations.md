@@ -22,15 +22,15 @@ large ordinary swap. The paper says so, and the metric is named for what
 it measures rather than for what it is suspected of.
 
 It also affects the fee reads. The collector reads `fee()` on chain at
-several points inside each window. When the endpoint will not serve state
-old enough, the nearest available reading is used and the segment is
-marked `on_chain_nearest`. In the window reported on 2026-12-14, 898 of
-4,796 swaps carry that provenance.
+several points inside each window, from an endpoint that serves archive
+state. In the series reported on 2026-12-15 every one of the 25,885 swaps
+carries the fee that was in force at its own block, and none of them falls
+back on a nearby reading.
 
 **What the project does.** The fee approximation is bounded rather than
 assumed away. The excess shortfall is recomputed with every moving pool
 charging its lowest observed fee, and then with every moving pool charging
-its highest observed fee. The median moves by at most 0.099 basis points.
+its highest observed fee. The median moves by at most 0.1777 basis points.
 The bound is published in every snapshot.
 
 ## 2. The reference price assumes the pool price only changes on swaps
@@ -52,17 +52,17 @@ is smaller than the collected count.
 **What it prevents.** M3 cannot say what protection the great majority of
 traders set, because the information is not public.
 
-**What it affects.** The reach of M3, entirely. In the window reported on
-2026-12-14, 1.144 percent of swaps have a recoverable order type.
+**What it affects.** The reach of M3, entirely. In the series reported on
+2026-12-15, 1.973 percent of swaps have a recoverable order type.
 
 **Why it is not a decoder limitation.** The project implements interface
 decoders for every public router on the network, including the Uniswap V3
 routers in both their flat and struct forms, the Uniswap Universal Router,
 the 1inch routers and the Uniswap V2 style routers. For functions without
 a published interface, it locates the bound empirically, discovers the
-position on one half of the window and validates it on the disjoint other
-half. The coverage figure still stands at 1.144 percent. The absence of
-the bound is a property of the market.
+position on a fixed prefix of the series and validates it on the disjoint
+sample that follows it. The coverage figure still stands at 1.973 percent.
+The absence of the bound is a property of the market.
 
 **What the project does.** It publishes the coverage figure as the headline
 of M3 rather than as a footnote, and it reports the unlabelled share of
@@ -78,9 +78,12 @@ position behaves like one across a sample.
 candidate is consistent with the outcome in at least 99 percent of its non
 zero samples; the ratio of realized output to candidate stays between 0.5
 and 20, which excludes deadlines, nonces and timestamps; and the position
-clearly beats the runner up. The positions are then discovered on one half
-of the window and checked on the other, and the held-out consistency rate
-is published in `data/calldata_profiles.json`.
+clearly beats the runner up. The positions are then discovered on a fixed
+prefix of the series and checked on the disjoint sample that follows it,
+and the held-out consistency rate is published in
+`data/calldata_profiles.json`. A profile that does not hold on the
+held-out sample is discarded, and the discarded profiles are published
+beside the surviving ones.
 
 **The mistake this control prevented.** An earlier version of the analysis
 omitted the magnitude band and classified five deadlines as slippage
@@ -99,11 +102,12 @@ cannot be attributed to one pool.
 destination is not a published router, and a destination that forwards to
 another router hides the venue that actually executed.
 
-**What it affects.** M5's named rows. In the window reported on
-2026-12-14, 89.076 percent of swaps are attributed to a registered
-destination and 10.924 percent are not. Fifty one distinct unregistered
-destinations are observed; the twenty five largest are published by
-address in every snapshot, with the function selectors they carry.
+**What it affects.** M5's named rows. In the series reported on
+2026-12-15, 84.427 percent of swaps are attributed to a registered
+destination and 15.573 percent are not. One hundred and thirty distinct
+unregistered destinations are observed; the twenty five largest are
+published by address in every snapshot, with the function selectors they
+carry.
 
 **What the project does.** It keeps addresses whose operator is not public
 in the registry under an explicit label rather than dropping them, because
@@ -115,7 +119,7 @@ the contract code size read on chain and the evidence for the label.
 **What it prevents.** Size buckets are approximate for volatile assets, and
 a token with no quote cannot be bucketed at all.
 
-**What it affects.** M2's bucketing. In the window reported on 2026-12-14,
+**What it affects.** M2's bucketing. In the series reported on 2026-12-15,
 no swap was excluded for lack of a price. That number is published in
 every snapshot, so the gap is visible when it appears.
 

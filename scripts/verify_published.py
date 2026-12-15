@@ -55,10 +55,10 @@ def main() -> int:
     swaps = metrics.load_raw(
         None, fee_map=fee_map, archive_directory=args.archive, windows=windows
     )
-    if not swaps:
+    result = metrics.compute(swaps, collect_rows=False)
+    if not result["coverage"]["swaps_measured"]:
         print(f"the archive at {args.archive} holds no records", file=sys.stderr)
         return 1
-    result = metrics.compute(swaps)
     result["dataset"] = dataset.coverage(None, args.archive, windows)
 
     for key in ENVELOPE_KEYS:
@@ -76,7 +76,7 @@ def main() -> int:
     print(
         json.dumps(
             {
-                "records_in_the_archive": len(swaps),
+                "records_in_the_archive": result["coverage"]["swaps_measured"],
                 "windows_checked": published.get("dataset", {}).get("window_names"),
                 "sections_compared": len(published),
                 "sections_that_differ": differences,

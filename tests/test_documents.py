@@ -28,7 +28,10 @@ PAPER = os.path.join(ROOT, "paper", "index.md")
 DECK = os.path.join(ROOT, "DECK.md")
 
 # The documents name the snapshot their numbers come from.
-SNIPPET = re.compile(r"The numbers in this document are from the \[(\d{4}-\d{2}-\d{2}) snapshot\]")
+SNIPPET = re.compile(
+    r"The numbers in this document are from the\s+"
+    r"\[(\d{4}-\d{2}-\d{2}) published snapshot\]"
+)
 
 
 def read_text(path: str) -> str:
@@ -46,7 +49,7 @@ def quoted_snapshot() -> dict:
     match = SNIPPET.search(read_text(README))
     if match is None:
         raise AssertionError("the README does not name the snapshot its numbers come from")
-    return read_json(os.path.join("snapshots", f"{match.group(1)}.json"))
+    return read_json(os.path.join("snapshots", "published", f"{match.group(1)}.json"))
 
 
 class TestPublishedDocuments(unittest.TestCase):

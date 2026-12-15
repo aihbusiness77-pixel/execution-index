@@ -137,56 +137,69 @@ chosen after seeing results. All five are always reported.
 
 ## 7. Results
 
-The numbers in this document are from the [2026-12-14 snapshot](snapshots/2026-12-14.md).
-It is the first published window of the series. The collection runs on a
-schedule and a dated snapshot is published every day, so newer snapshots
-are in [`snapshots/`](snapshots); each one carries a diff against the one
-before it, and the coverage section of each one says which blocks were
-measured and which were missed.
+The numbers in this document are from the
+[2026-12-15 published snapshot](snapshots/published/2026-12-15.md). It is the whole collection
+series so far: five windows, 79,393 blocks of Arbitrum One, and no missing
+blocks. The collection runs on a schedule and a dated snapshot is written
+every day, so newer ones are in [`snapshots/`](snapshots); each carries a
+diff against the one before it, and the coverage section of each one says
+which blocks were measured and which were missed. Publishing is a
+deliberate act: the published derivation under `data/derived` stays pinned
+to the windows it was computed from while the series grows around it.
 
-Snapshot date 2026-12-14. Blocks 533063508 to 533083420 on Arbitrum One.
-Full snapshot: [`snapshots/2026-12-14.md`](snapshots/2026-12-14.md).
-Machine readable: [`snapshots/2026-12-14.json`](snapshots/2026-12-14.json).
+Snapshot date 2026-12-15. Blocks 533063508 to 533142813 on Arbitrum One.
+Full snapshot: [`snapshots/published/2026-12-15.md`](snapshots/published/2026-12-15.md).
+Machine readable: [`snapshots/published/2026-12-15.json`](snapshots/published/2026-12-15.json).
+Previous publication and its diff:
+[`snapshots/published/2026-12-14.md`](snapshots/published/2026-12-14.md),
+[`2026-12-15.diff.md`](snapshots/published/2026-12-15.diff.md).
 
 ### Coverage
 
 | Field | Value |
 |---|---|
-| Swaps collected | 4,796 |
-| Swaps in headline metrics, notional at or above 100 USD | 3,323 |
-| Swaps below the notional floor | 1,473 |
+| Swaps collected | 25,885 |
+| Swaps in headline metrics, notional at or above 100 USD | 17,685 |
+| Swaps below the notional floor | 8,200 |
 | Pools with swaps in the window | 39 |
-| Distinct transactions | 4,667 |
-| Fee read on chain for | 3,898 swaps |
-| Fee taken from the nearest available reading | 898 swaps |
+| Distinct transactions | 24,690 |
+| Fee read on chain at the swap's own block | 25,885 swaps |
+| Fee taken from the nearest available reading | 0 swaps |
+| Blocks covered by the series | 79,393 |
+| Missing blocks | 0 |
+
+Every fee in the published window is read on chain at the block of the
+swap itself. There is no nearest-reading approximation left in the
+headline, and the fee sensitivity table below is a bound on the pools
+whose fee moves inside the window rather than on an unread fee.
 
 ### M1: execution shortfall
 
 | View | n | median | p90 | p99 | max |
 |---|---|---|---|---|---|
-| Gross, including the pool fee | 3,323 | 5.2965 bps | 6.0497 | 31.3043 | 59.5287 |
-| Excess beyond the disclosed fee | 3,323 | 0.3813 bps | 1.3741 | 5.3664 | 29.5287 |
+| Gross, including the pool fee | 17,685 | 5.3427 bps | 6.3173 | 32.2317 | 64.1782 |
+| Excess beyond the disclosed fee | 17,685 | 0.4349 bps | 1.409 | 4.8266 | 44.9082 |
 
 | Threshold | Gross worse than | Excess worse than |
 |---|---|---|
-| 1 bps | 98.586% | 16.521% |
-| 5 bps | 82.064% | 1.204% |
-| 10 bps | 3.461% | 0.211% |
-| 50 bps | 0.060% | 0.000% |
+| 1 bps | 99.355% | 18.027% |
+| 5 bps | 82.477% | 0.910% |
+| 10 bps | 4.563% | 0.237% |
+| 50 bps | 0.074% | 0.000% |
 | 100 bps | 0.000% | 0.000% |
 
-Without the notional floor the excess median is 0.4377 bps and the p90 is
-2.1443 bps, with a maximum of 570.1529 bps caused by dust swaps whose fee is
-rounded to whole token units. The floor removes them from the headline
+Without the notional floor the excess median is 0.5199 bps and the p90 is
+2.3306 bps, with a maximum of 3328.3333 bps caused by dust swaps whose fee
+is rounded to whole token units. The floor removes them from the headline
 numbers and the unfiltered distribution is published beside it.
 
-The median gross shortfall of 5.2965 bps is almost exactly the 5 bps fee of
-the dominant pool tier, which carries 66.85% of the swaps in the window.
-Once that fee is removed, the median excess is 0.3813 bps. The distribution
-is the finding, not the median: one swap in six costs more than one basis
+The median gross shortfall of 5.3427 bps is almost exactly the 5 bps fee of
+the dominant pool tier, which carries 71.57% of the headline swaps. Once
+that fee is removed, the median excess is 0.4349 bps. The distribution is
+the finding, not the median: one swap in five costs more than one basis
 point beyond the published fee, and one in a hundred costs more than five.
 
-![The share of swaps whose excess shortfall is worse than a given number of basis points, for the 3,323 headline swaps, on a logarithmic share axis. The pre-registered thresholds are marked on the curve.](paper/figures/figure_1_excess_shortfall_distribution.svg)
+![The share of swaps whose excess shortfall is worse than a given number of basis points, for the 17,685 headline swaps, on a logarithmic share axis. The pre-registered thresholds are marked on the curve.](paper/figures/figure_1_excess_shortfall_distribution.svg)
 
 *Figure 1. The tail of the cost, beyond the disclosed fee. The share axis is
 logarithmic, because the pre-registered thresholds are two orders of
@@ -197,17 +210,19 @@ table.*
 
 | Bucket | Swaps | Median excess bps | p90 excess bps | p99 excess bps | Max excess bps |
 |---|---|---|---|---|---|
-| under 100 USD | 1,473 | 0.7008 | 2.8443 | 5.3393 | 570.1529 |
-| 100 to 1,000 USD | 2,440 | 0.3707 | 1.532 | 5.7229 | 29.5287 |
-| 1,000 to 10,000 USD | 870 | 0.3968 | 0.9339 | 2.698 | 17.6022 |
-| 10,000 to 100,000 USD | 13 | 0.0251 | 1.0276 | 5.439 | 5.439 |
+| under 100 USD | 8,200 | 0.8431 | 3.0202 | 5.3723 | 3328.3333 |
+| 100 to 1,000 USD | 14,183 | 0.4389 | 1.5073 | 5.0465 | 44.9082 |
+| 1,000 to 10,000 USD | 3,425 | 0.4209 | 1.0048 | 3.1282 | 44.3816 |
+| 10,000 to 100,000 USD | 76 | 0.4726 | 3.752 | 5.439 | 5.439 |
+| over 100,000 USD | 1 | 0.3116 | 0.3116 | 0.3116 | 0.3116 |
+| over 100,000 USD | 1 | 0.3116 | 0.3116 | 0.3116 | 0.3116 |
 
 The size curve is flatter than the market expects. Between one hundred and
 ten thousand dollars the median excess shortfall barely moves, which means
 the cost of an ordinary trade on Arbitrum is dominated by the fee and by
 residual effects rather than by the trade's own size. The tail is what
 carries the risk: the maximum excess shortfall in the 100 to 1,000 dollar
-bucket is 29.5287 bps, which is more than the median trade pays in total.
+bucket is 44.9082 bps, which is more than the median trade pays in total.
 
 ![The median, p90 and p99 excess shortfall in basis points for three notional size buckets.](paper/figures/figure_2_excess_shortfall_by_size.svg)
 
@@ -219,16 +234,16 @@ published summary.*
 
 | Field | Value |
 |---|---|
-| Swaps with a recoverable order type | 38 of 3,323, 1.144% |
-| Swaps with no recoverable bound | 3,285 |
-| Of the recovered orders, the share that left the bound unset | 23.684% |
-| Of the recovered orders, the share that named an exact output | 0.000% |
-| Bounded swaps | 29, 76.316% of recovered orders |
+| Swaps with a recoverable order type | 349 of 17,685, 1.973% |
+| Swaps with no recoverable bound | 17,336 |
+| Of the recovered orders, the share that left the bound unset | 12.321% |
+| Of the recovered orders, the share that named an exact output | 0.287% |
+| Bounded swaps | 305, 87.393% of recovered orders |
 | Bounds inconsistent with the realized output | 0 |
 | Bounds violated by the outcome | 0 |
-| Headroom above the trader's bound | median 0.001 bps, p90 0.0011, p99 30.0 |
-| Swaps that used all of their headroom | 27 of 29, 93.103% |
-| Excess shortfall of the exhausted swaps | median 0.7396 bps, p90 1.4266, p99 4.1757 |
+| Headroom above the trader's bound | median 0.001 bps, p90 29.8625, p99 493.9821 |
+| Swaps that used all of their headroom | 212 of 305, 69.508% |
+| Excess shortfall of the exhausted swaps | median 0.7874 bps, p90 1.5409, p99 7.3746 |
 
 Two results, and the second is the more useful one.
 
@@ -238,32 +253,32 @@ because the transaction reverts if the output falls below it. A count of
 how much downside the order accepted.
 
 Second, and this is the finding: **the trader's own bound is not
-recoverable for 98.9% of swaps on Arbitrum One.** The flow is dominated by
+recoverable for 98.0% of swaps on Arbitrum One.** The flow is dominated by
 private executors, limit order contracts and adapters whose interfaces are
-not published. Of the orders whose bound can be recovered, a quarter left it
-unset, meaning they accepted any outcome. Of those that did set it, 93%
-received essentially exactly the floor they asked for: the headroom above
-the trader's own minimum had a median of 0.001 basis points. Traders who
+not published. Of the orders whose bound can be recovered, an eighth left it
+unset, meaning they accepted any outcome. Of those that did set it, 69%
+received essentially the floor they asked for: the headroom above the
+trader's own minimum had a median of 0.001 basis points. Traders who
 protect themselves on Arbitrum One do not accept a tolerance. They name a
 minimum at almost exactly the price they expect, and they get it.
 
-No recovered order named an exact output amount, so the protection on this
-network sits on the output side, in the form of a minimum, rather than on
-the input side.
+Almost no recovered order named an exact output amount, so the protection
+on this network sits on the output side, in the form of a minimum, rather
+than on the input side.
 
 ### M4: intra-block ordering effect
 
 | Field | Value |
 |---|---|
-| Ordering effect | median 0.000 bps, p90 0.6245, p99 3.7688, max 10.7941 |
-| Share of swaps with adverse ordering above 5 bps | 0.632% |
-| Excess impact, excluding ordering | median 0.3393 bps |
+| Ordering effect | median 0.000 bps, p90 0.4652, p99 3.7149, max 19.4505 |
+| Share of swaps with adverse ordering above 5 bps | 0.684% |
+| Excess impact, excluding ordering | median 0.3884 bps |
 
 Intra-block ordering is a small part of the total on this universe. It is
 not zero and it is not harmless, but the median swap is not competing with
 another swap in its own block.
 
-![The share of swaps whose adverse intra-block ordering effect is worse than a given number of basis points, for the 3,323 headline swaps, on a logarithmic share axis.](paper/figures/figure_3_ordering_effect.svg)
+![The share of swaps whose adverse intra-block ordering effect is worse than a given number of basis points, for the 17,685 headline swaps, on a logarithmic share axis.](paper/figures/figure_3_ordering_effect.svg)
 
 *Figure 3. The tail of the ordering effect. The ordering effect is a proxy
 for intra-block adverse selection, not an attribution. Generated by
@@ -273,17 +288,17 @@ for intra-block adverse selection, not an attribution. Generated by
 
 | Field | Value |
 |---|---|
-| Distinct transaction destinations | 62 |
-| Share attributed to a registered venue | 89.076% |
-| Share attributed to an unregistered destination | 10.924% |
-| Distinct unregistered destinations | 51 |
+| Distinct transaction destinations | 143 |
+| Share attributed to a registered venue | 84.427% |
+| Share attributed to an unregistered destination | 15.573% |
+| Distinct unregistered destinations | 130 |
 
 The shape of the routing layer is the finding here, not the performance of
 any single venue. The flow is dominated by contracts whose operators are
-not public: an unidentified direct execution contract carries 1,578 swaps,
-an unidentified swap proxy 586, and an unidentified Uniswap V3 adapter 230.
-The named public routers carry very little of this window's flow: Uniswap
-V3 SwapRouter02 appears 9 times and the Universal Router 6.
+not public: an unidentified direct execution contract carries 8,354 swaps,
+an unidentified swap proxy 3,551, and an unidentified Uniswap V3 adapter
+610. The named public routers carry very little of this window's flow:
+Uniswap V3 SwapRouter02 appears 54 times and the Universal Router 357.
 
 Every entry in the registry carries its contract code size read on chain
 and the evidence for its label: a verified contract source, a protocol
@@ -300,8 +315,8 @@ tabulated in the snapshot.
 Five pools changed their fee inside the window. Recomputing the excess
 shortfall with every moving pool charging its lowest observed fee, and then
 with every moving pool charging its highest observed fee, moves the median
-excess shortfall by +0.057 and -0.099 basis points. The fee approximation
-does not materially affect the headline numbers.
+excess shortfall by +0.1236 and -0.1777 basis points. The fee movement does
+not materially affect the headline numbers.
 
 ### Validation
 
@@ -314,10 +329,10 @@ the events back from the chain rather than trusting the archive.
 
 | Check | Result |
 |---|---|
-| Swap events re-read from the chain | 4,835 events, 0 field mismatches, 0 missing |
+| Swap events re-read from the chain | 25,924 events, 0 field mismatches, 0 missing |
 | Pool metadata re-read from the chain | 39 pools, 0 mismatches |
 | Published statistics against the independent statistics | 0 differences |
-| Published rows against the independent rows | 4,796 rows, 0 differences |
+| Published rows against the independent rows | 25,924 rows, 0 differences |
 
 The cross check earned its place: it found a floor division that truncated
 every shortfall downwards by up to 0.001 basis points, before the sign was

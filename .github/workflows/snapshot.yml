@@ -8,12 +8,13 @@ name: Snapshot
 # window. The archive is the database, so the metrics are the metrics of
 # every window collected so far.
 #
-# The daily snapshot does not move the published derivation under
-# data/derived. That derivation, the figures and the numbers the README
-# quotes are pinned to the snapshot they were published with, and they
-# stay exactly as they are while the series grows around them. Publishing
-# a new set of numbers is a deliberate act, not a side effect of the
-# schedule.
+# This job writes the series snapshot, under snapshots/<date>. It does not
+# move the published derivation under data/derived, and it does not write
+# the published snapshot under snapshots/published. That derivation, the
+# figures and the numbers the README quotes are pinned to the snapshot they
+# were published with, and they stay exactly as they are while the series
+# grows around them. Publishing a new set of numbers is a deliberate act,
+# not a side effect of the schedule.
 
 on:
   schedule:
@@ -61,6 +62,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "the snapshot did not change"
           else
-            git commit -m "snapshot: publish $(date -u +%Y-%m-%d)"
+            git commit -m "snapshot: series snapshot for $(date -u +%Y-%m-%d)"
             git push
           fi

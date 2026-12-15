@@ -115,9 +115,10 @@ class TestFigures(unittest.TestCase):
 
     def test_the_figures_state_their_window(self) -> None:
         # A chart without a window is not a measurement.
+        window = self.summary["generated_at"][:10]
         for name in FIGURES:
             content = read_text(os.path.join(FIGURE_DIR, name))
-            self.assertIn("2026-12-14", content, f"{name} does not carry the window")
+            self.assertIn(window, content, f"{name} does not carry the window")
 
     def test_the_script_refuses_a_summary_that_disagrees(self) -> None:
         # The script checks the row table against the summary before it

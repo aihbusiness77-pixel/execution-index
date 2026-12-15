@@ -265,14 +265,14 @@ package: it derives the event topic with its own Keccak-256, decodes the
 Swap events from its own decoder, computes the prices with exact rational
 arithmetic where the production code uses hand written integer cross
 multiplication, and reads the events back from the chain rather than
-trusting the archive. Its result on the published window:
+trusting the archive. Its result on the published series:
 
 | Check | Result |
 |---|---|
-| Swap events re-read from the chain | 4,835 events, 0 field mismatches, 0 missing |
+| Swap events re-read from the chain | 25,924 events, 0 field mismatches, 0 missing |
 | Pool metadata re-read from the chain | 39 pools, 0 mismatches |
 | Published statistics against the independent statistics | 0 differences |
-| Published rows against the independent rows | 4,796 rows compared, 0 differences |
+| Published rows against the independent rows | 25,924 rows compared, 0 differences |
 
 The published report is `data/validation/independent_m1.json`, and the test
 suite runs the cross check on every push.
@@ -305,6 +305,9 @@ reimplementation closes that gap, so the request for one stays open.
 | 2026-12-14 | The shortfall is rounded once, at the end, instead of being truncated to three decimal places before it was used | A floor division truncated every shortfall downwards by up to 0.001 basis points, and it pushed one swap of 3,323 across the one basis point threshold. The defect was found by the second implementation in `validation/`, and it is a defect in the arithmetic, not in the definition: no metric definition, threshold, filter or fee treatment changed |
 | 2026-12-15 | The reproducibility contract was extended: the archive is the database, the raw record is never rewritten, and the gaps in the collection series are computed and published | The continuous collection was about to start, and the architecture as it stood would have published a snapshot of the last window only, would have lost the series every cycle, and would have had to rewrite the archive whenever the decoder improved. The contract is strengthened, not relaxed: the metrics, the thresholds and the filters are untouched, and the published numbers for the published window are identical before and after the change |
 | 2026-12-15 | The fee tier is read through an endpoint that serves the archive, and the archive is compressed with LZMA | The public endpoints serve state for only the last few thousand blocks, so the fee of a window collected a day ago could only be approximated. The fee is now read at the block of the swap itself, for every swap. The compression change moves no bytes of data: the records are identical before and after, and the published numbers for the published window are identical |
+| 2026-12-15 | The metrics are computed by a streaming reader instead of one that holds the whole series in memory | The series is collected every ten minutes and it grows without bound. The earlier implementation held every swap and every derived row in memory, which cost about 2.6 kilobytes per swap and made a series of ten million swaps impossible to compute on a free runner. The reader now holds one collection window and a fixed set of columns. No metric definition, threshold, filter, fee treatment or published number changed: every section of the published summary is byte identical before and after, and the order of the rows in the published table follows the chain instead of the pools, which is a display order and not a measurement |
+| 2026-12-15 | The position of the trader's bound is discovered on a fixed prefix of the series and validated on the sample that follows it, and a profile that does not hold on that sample is discarded | The profiles were previously derived from the whole dataset, so they changed every time the series grew, which changed the way a trader's bound was decoded and therefore the published numbers. The sample is now the first transactions of the series in block order, which never change. Two profiles were added and two were discarded; the published numbers moved and were republished |
+| 2026-12-15 | The first collection window was collected again with the endpoint that serves archive state, and the publication covers the whole collection series rather than the first window | The first window carried 898 fee readings taken at the nearest available block. The same block range was collected again with every fee read at the swap's own block, and the archive keeps both collections with the later one winning, so the improvement is visible in the record. Publishing the series rather than one window is a choice about what the published artifact is: the index over everything collected so far, not over one early sample |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count
@@ -346,3 +349,50 @@ reports the provenance of every window, so the reader can see which is
 which. The archive was compressed with LZMA at the same time; the records
 are byte identical after decompression, and the published numbers for the
 published window are identical before and after.
+
+The sixth row changes how the measurement is carried out, not what is
+measured. The series is collected every ten minutes, and it was growing
+faster than the computation could hold: the earlier implementation kept
+every swap and every derived row in memory, which cost about 2.6
+kilobytes per swap, so a series of ten million swaps would have needed
+about 26 gigabytes and the daily snapshot job would have failed. The
+reader now holds one collection window and a fixed set of columns, and
+the rows are written to the published table while the series is read. The
+published window of 4,835 records produces byte identical metric tables
+before and after, which the test suite checks on every push, and
+`scripts/verify_published.py` rebuilds the published summary from the
+archive and compares it section by section. The one visible difference is
+the order of the rows in the published table, which now follows the chain
+rather than the pools. No metric definition, threshold, filter, fee
+treatment or published number changed.
+
+The seventh row does change the published numbers, and they were
+republished rather than quietly patched. The bound profiles used to be
+derived from everything collected so far, so each new window could change
+the way a trader's bound was decoded. That is a live method, not a
+pre-registered one, and it made the published M3 numbers depend on when
+the reader looked. The profiles are now derived from the first 12,000
+transactions of the series in block order and checked against the next
+12,000, a prefix that does not change as the series grows. Three profiles
+survive that check: `0x755f317c` at word five, `0x69f5bb69` at word three
+and `0xa026383e` at word six. Two candidates were discarded, one because
+the held-out sample reached a different conclusion and one because the
+function did not appear in it at all, and the discarded profiles are
+published beside the surviving ones in `data/calldata_profiles.json`. M3
+coverage moves from 1.144 percent to 1.973 percent. No definition,
+threshold or filter changed; what changed is how much of the bound is
+recoverable, and the number now does not move under the reader's feet.
+
+The eighth row changes what the published artifact covers. The first
+window was collected again over the same block range with the endpoint
+that serves archive state, so every fee in it is read at the block of the
+swap itself rather than at the nearest available block. The archive keeps
+both collections, the later one wins, and the reader can see which
+collection a record came from. The publication then covers the whole
+collection series rather than the first window, because the published
+artifact should be the index over everything collected so far. The
+published numbers therefore moved, the README, the paper, the deck, the
+figures and the Check page were updated to match, and the diff between the
+two publications is published with them. The independent implementation
+re-read all 25,924 events from the chain and reproduced the published
+statistics and the published rows with no differences.

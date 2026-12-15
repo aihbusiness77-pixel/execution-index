@@ -188,6 +188,50 @@ def classify(entry: dict) -> str:
     return "minimum_output"
 
 
+def take_sample(records, limit: int) -> dict:
+    """The first ``limit`` transactions of a record stream.
+
+    The sample is taken in block order and every record of a transaction
+    is kept, so a transaction that swapped in more than one pool is not
+    cut in half.
+
+    A sample rather than the whole dataset is what makes the profiles
+    stable. The series grows every ten minutes, and a profile derived
+    from all of it would change as the series grows, which would change
+    the way the trader's bound is decoded and therefore the published
+    numbers. The first transactions of the series never change, so a
+    sample taken from the start of the series is fixed for good.
+    """
+    outputs: dict[str, int] = {}
+    hashes: list[str] = []
+    seen: set[str] = set()
+    blocks: list[int] = []
+    block_of: dict[str, int] = {}
+    calldata: dict[str, str] = {}
+    for record, _swaps_in_transaction in records:
+        tx_hash = str(record["tx_hash"]).lower()
+        if tx_hash not in seen:
+            if len(hashes) >= limit:
+                break
+            seen.add(tx_hash)
+            hashes.append(tx_hash)
+        amount0 = int(record["amount0"])
+        amount1 = int(record["amount1"])
+        outputs[tx_hash] = abs(amount1) if amount0 > 0 else abs(amount0)
+        blocks.append(int(record["block_number"]))
+        block_of[tx_hash] = int(record["block_number"])
+        calldata_value = record.get("tx_input")
+        if calldata_value:
+            calldata[tx_hash] = calldata_value
+    return {
+        "outputs": outputs,
+        "hashes": hashes,
+        "blocks": blocks,
+        "block_of": block_of,
+        "calldata": calldata,
+    }
+
+
 def main() -> int:
     import argparse
 
@@ -197,48 +241,50 @@ def main() -> int:
     parser.add_argument("--out", default="data/calldata_profiles.json")
     parser.add_argument("--cache", default="data/cache/calldata_cache.json")
     parser.add_argument(
+        "--sample",
+        type=int,
+        default=12_000,
+        help="the number of transactions the profiles are derived from",
+    )
+    parser.add_argument(
+        "--validation-sample",
+        type=int,
+        default=12_000,
+        help="the number of transactions the profiles are validated on",
+    )
+    parser.add_argument(
         "--split",
         action="store_true",
-        help="discover the argument positions on the first half of the dataset and "
-        "validate them on the second, disjoint half",
+        help="derive the profiles on one sample and validate them on a "
+        "second, disjoint sample",
     )
     args = parser.parse_args()
 
-    records = list(dataset.latest_records(args.raw, args.archive))
-    if not records:
+    records = dataset.iter_ordered_records(args.raw, args.archive)
+    discovery = take_sample(records, args.sample)
+    validation_sample = (
+        take_sample(records, args.validation_sample) if args.split else None
+    )
+    if not discovery["hashes"]:
         print("no raw records found", file=sys.stderr)
         return 1
 
-    outputs: dict[str, int] = {}
-    hashes: list[str] = []
-    seen: set[str] = set()
-    blocks: list[int] = []
-    block_of: dict[str, int] = {}
-    calldata: dict[str, str] = {}
-    for record in records:
-        tx_hash = str(record["tx_hash"]).lower()
-        amount0 = int(record["amount0"])
-        amount1 = int(record["amount1"])
-        outputs[tx_hash] = abs(amount1) if amount0 > 0 else abs(amount0)
-        blocks.append(int(record["block_number"]))
-        block_of[tx_hash] = int(record["block_number"])
-        if tx_hash not in seen:
-            seen.add(tx_hash)
-            hashes.append(tx_hash)
-        calldata_value = record.get("tx_input")
-        if calldata_value:
-            calldata[tx_hash] = calldata_value
-    del records
+    outputs: dict[str, int] = dict(discovery["outputs"])
+    hashes: list[str] = list(discovery["hashes"])
+    blocks: list[int] = list(discovery["blocks"])
+    block_of: dict[str, int] = dict(discovery["block_of"])
+    calldata: dict[str, str] = dict(discovery["calldata"])
 
     first_block = min(blocks)
     last_block = max(blocks)
-    midpoint = (first_block + last_block) // 2
-    if args.split:
-        discovery_blocks = {block for block in blocks if block <= midpoint}
-        validation_blocks = {block for block in blocks if block > midpoint}
-    else:
-        discovery_blocks = set(blocks)
-        validation_blocks = set()
+    discovery_blocks = set(blocks)
+    validation_blocks: set[int] = set()
+    if validation_sample is not None:
+        validation_blocks = set(validation_sample["blocks"])
+        outputs.update(validation_sample["outputs"])
+        block_of.update(validation_sample["block_of"])
+        calldata.update(validation_sample["calldata"])
+        hashes = hashes + validation_sample["hashes"]
 
     # The raw records carry the transaction calldata, so the chain is only
     # asked for the transactions whose calldata the collector could not
@@ -323,9 +369,11 @@ def main() -> int:
         )
 
     validation: dict[str, dict] = {}
+    discarded: list[dict] = []
     if validation_blocks:
         validation_outputs, validation_transactions = restrict(validation_blocks)
         held_out = analyse(validation_transactions, validation_outputs)
+        kept: list[dict] = []
         for profile in profiles:
             entry = held_out.get(profile["selector"])
             if entry is None:
@@ -334,14 +382,41 @@ def main() -> int:
                     "consistent_pct": None,
                     "note": "the function did not appear in the validation window",
                 }
+                discarded.append(
+                    {
+                        "selector": profile["selector"],
+                        "reason": "the function did not appear in the held-out sample",
+                    }
+                )
                 continue
+            held_out_kind = classify(entry)
             validation[profile["selector"]] = {
                 "transactions": entry["transactions"],
                 "consistent_pct": entry["consistent_pct"],
                 "tight_pct": entry["tight_pct"],
                 "median_realised_over_min": entry["median_realised_over_min"],
                 "zero_pct": entry["zero_pct"],
+                "kind": held_out_kind,
             }
+            # The method is pre-registered: a profile that does not hold on
+            # the held-out half is discarded. The held-out half has to reach
+            # the same conclusion about the position, and it has to reach it
+            # on the same word.
+            if held_out_kind != profile["kind"] or (
+                entry["best_word_index"] != profile["word_index"]
+            ):
+                discarded.append(
+                    {
+                        "selector": profile["selector"],
+                        "reason": (
+                            f"the held-out sample reached {held_out_kind} at word "
+                            f"{entry['best_word_index']}"
+                        ),
+                    }
+                )
+                continue
+            kept.append(profile)
+        profiles = kept
 
     payload = {
         "description": (
@@ -355,7 +430,12 @@ def main() -> int:
             "from_block": first_block,
             "to_block": last_block,
             "records": len(blocks),
-            "transactions": len(hashes),
+            "transactions": len(discovery["hashes"]),
+            "sampling": (
+                "the first transactions of the series in block order, so that "
+                "the profiles do not change as the series grows"
+            ),
+            "sample_limit": args.sample,
         },
         "discovery": {
             "from_block": min(discovery_blocks) if discovery_blocks else None,
@@ -367,6 +447,7 @@ def main() -> int:
             "to_block": max(validation_blocks) if validation_blocks else None,
             "transactions": len(validation_outputs),
             "results": validation,
+            "discarded": discarded,
         },
         "method": {
             "consistency_rule": "a successful trade cannot deliver less than the trader's own minimum",
