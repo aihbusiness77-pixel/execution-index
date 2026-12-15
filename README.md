@@ -548,7 +548,8 @@ chain as well.
 | What it carries | The headline, the five size buckets across the market, the five size buckets of every pool, the digest of the published snapshot, the method in one line |
 | What it answers | `check(pool, notional)` and `estimate(pool, notional)`: the median and the tail of the excess shortfall for a trade of that size in that pool |
 | What it does not do | It computes nothing. It stores what the collector measured, and only the publisher can write |
-| Deployments | Arbitrum Sepolia and the Robinhood Chain testnet, both at zero cost |
+| Where it will live | Arbitrum Sepolia and the Robinhood Chain testnet, both at zero cost. The measurement stays on Arbitrum One: a testnet contract is an attestation of the publication, not a mainnet deployment |
+| Status | The contract is compiled, tested on a local chain and ready to deploy. The deployment waits for testnet funds, and both faucets need a browser |
 
 The deployment is scripted rather than clicked, because the project has no
 build step and no dependencies. The numbers are computed from the archive by
@@ -562,6 +563,11 @@ python scripts/create_wallet.py                     # once, writes .secrets/wall
 python scripts/deploy.py --network arbitrum-sepolia # once the wallet has testnet funds
 python scripts/deploy.py --network arbitrum-sepolia --verify-only
 ```
+
+When a deployment happens, the address, the network and the explorer link
+are recorded in `data/deployments.json`, and the `Check` page shows them
+from that file, so the page cannot name an address that does not carry the
+publication.
 
 The contract is exercised on a local chain in the test suite: it is
 deployed, the publication is written, every pool bucket is read back and

@@ -162,7 +162,8 @@ Speaker notes:
 
 - Daily public snapshot, automated
 - `Check`: pre-trade cost estimate
-- Testnet deployments on two chains
+- Published index on chain, testnets
+- Every publication kept on chain
 - External reimplementation wanted
 - Every number in the repository
 
@@ -176,6 +177,12 @@ Speaker notes:
 > cost, in basis points, before it is signed. No backend, no account, no
 > custody. It reads the published distribution, so it cannot drift away
 > from the measurement.
+>
+> The publication also goes on chain. A contract carries the numbers, the
+> digest of the snapshot they came from and the pool table, and every
+> publication keeps the one before it. It is on two testnets, because we
+> have no money for mainnet, and we say so plainly rather than dressing it
+> up.
 >
 > The highest value thing that could happen to this project is somebody
 > else writing the metric a third time, in another language, and diffing

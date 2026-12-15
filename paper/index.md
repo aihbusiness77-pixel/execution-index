@@ -655,6 +655,7 @@ the contribution guide.
 | USD notional uses a public price source | Notional bucketing is approximate for volatile assets. The price is refreshed at collection time. |
 | One window, starting in December 2026 | No historical periods, so seasonal and regime effects are not visible. This is a bootstrap result. |
 | Profile decoders are a measurement technique, not a proof | Positions are discovered on one half of the window and validated on the disjoint other half, and the held-out consistency rate is published. |
+| The on-chain publication is on testnets | It is an attestation that the publication was made deliberately, not a mainnet deployment. The measurement is on Arbitrum One and the attestation names the network it is on. |
 
 # 7. Reproducibility
 
@@ -705,6 +706,29 @@ reads the published row table and the published summary and refuses to draw
 anything if the two disagree. It writes plain SVG with no dependencies and
 no timestamps, so the files in `paper/figures/` are byte identical to what
 the script produces, and the test suite checks that.
+
+## 7.1 The publication on chain
+
+A measurement that exists only in one repository can be argued with, and the
+argument is always about whether the numbers were produced honestly. The
+published index is therefore published on chain as well: a contract carries
+a dated publication with the headline, the size buckets of the market, the
+size buckets of every pool, the SHA-256 of the snapshot the numbers came
+from, and the method in one line. Every publication keeps the one before it.
+
+The contract computes nothing. It stores what the collector measured, it
+accepts a publication only from the publisher, and it answers one question:
+what did a swap of this size in this pool cost, against the price that was
+quoted. The deployment is scripted rather than clicked, the numbers are
+computed from the archive by the same code that produced the publication,
+and the contract is read back and compared with the published ones before
+the deployment is recorded.
+
+The deployments are on Arbitrum Sepolia and on the Robinhood Chain testnet,
+both at zero cost. This is a testnet attestation and not a mainnet
+deployment, and the paper does not claim otherwise: the measurement is on
+Arbitrum One, the attestation is the claim that a publication was made
+deliberately and that the numbers in it are the published ones.
 
 # 8. Conclusion
 
