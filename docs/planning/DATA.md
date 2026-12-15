@@ -47,7 +47,7 @@ Inclusion criteria are part of the pre-registration. The universe is not re-sele
 | Aspect | Design |
 |---|---|
 | Trigger | GitHub Actions, every 10 minutes, UTC, with a self-dispatch chain as the reliable path and the cron as the backstop |
-| Window | The last 20,000 blocks, overlapping the previous run by 2,000 blocks to tolerate gaps, capped by `--blocks` so a catch-up window cannot overrun the runner |
+| Window | From the last collected block minus 200 blocks, overlapping the previous run to tolerate gaps, to the chain head, capped by `--blocks` so a catch-up window cannot overrun the runner. The cap is 50,000 blocks, which is well above the roughly 8,000 blocks that the chain advances in ten minutes, so a missed cycle is covered by the next one instead of becoming a hole |
 | Windowing | A window with any pool unread is not written and not published, and the state does not advance |
 | Re-collection | An explicit `--from-block` and `--to-block` collects a range again without moving the state |
 | De-duplication | Key on (pool address, transaction hash, log index); where two windows cover the same swap, the later collection wins |
@@ -55,7 +55,7 @@ Inclusion criteria are part of the pre-registration. The universe is not re-sele
 | Fee reads | `fee()` at the swap's own block, from the archive state endpoint, single reads only |
 | On failure | The run writes a marker file with the error; gaps are visible in the snapshot |
 | Endpoint rotation | A list of public Arbitrum endpoints, rotated on rate limit errors |
-| Storage growth estimate | Measured at about 12.4 MB a day compressed, about 122 to 131 bytes a record, dominated by the stored transaction calldata |
+| Storage growth estimate | Measured at about 12.9 MB a day compressed, about 127 bytes a record, dominated by the stored transaction calldata, which is about 35 percent of it |
 
 No state, no database, no cache service. The repository is the database.
 
@@ -121,14 +121,24 @@ Amount fields are stored as decimal strings, never as JSON numbers, because int2
 - Public market data from GeckoTerminal is used only for validation and
   for USD notional, and is attributed in the README.
 
-The archive growth is the open storage question. At the measured rate of
-about 12.4 MB a day compressed, eight weeks of collection is about 700 MB,
-and the transaction calldata is about 56 percent of it. The calldata is
-re-fetchable from the chain by transaction hash, so a disclosed pruning
-rule that drops it from the archive and keeps the decoded fields would
-reduce the archive to about 81 bytes a record without losing the
-measurement. That decision, and the policy for the published row table,
-are recorded in `DECISIONS.md` when they are taken.
+The archive growth is bounded by a rule that was fixed before the
+measurement, not after it. At the measured rate of about 12.9 MB a day
+compressed, the eleven weeks of the buildathon are about 1 GB, and the
+transaction calldata is about 35 percent of it. The rule is in
+`DECISIONS.md` D27: when the archive passes 500 MB, the transaction
+calldata is dropped from the windows collected after that date, because the
+decoded trader's bound is stored with every record and the calldata can be
+fetched from the chain by transaction hash. The measurement behind the rule
+is `scripts/check_calldata_pruning.py`, and it runs in CI.
+
+The published row table is not committed. It is one row per swap, about
+350 bytes a row before compression and about 75 after, and the series grows
+by about a hundred thousand rows a day, so committing it would add
+roughly sixty megabytes to every publication and the history keeps every
+version. It is attached to a release, one release per publication, and the
+published snapshot carries its SHA-256 and its size. The rule is in
+`DECISIONS.md` D28, and `scripts/publish.py` performs a publication end to
+end.
 
 ## 7. Validation data sources
 
@@ -145,4 +155,4 @@ are recorded in `DECISIONS.md` when they are taken.
 |---|---|---|
 | Does the public endpoint allow larger than 20,000 block log ranges? | Determines how much history we can backfill for the paper's first figures | Answered: the endpoint accepts 20,000 block chunks and rejects the matches above about ten thousand logs, so the requests are chunked |
 | Is there a second public endpoint with archive access we can use for validation only? | Would let us cross check M1 against historical state | Answered: the Tenderly archive gateway serves old state, one read at a time. It is used for the fee reads. |
-| Which router selectors map to which venue, and which ones carry `amountOutMin` in a decodable position? | Required for M3 coverage | Open. The profiles are derived from a fixed prefix of the series and validated on the sample that follows it, and the coverage is published with the discarded profiles |
+| Which router selectors map to which venue, and which ones carry `amountOutMin` in a decodable position? | Required for M3 coverage | Answered: the profiles are derived from a fixed prefix of the series and validated on the sample that follows it, the coverage is published with the discarded profiles, and the held-out check discards any profile that does not reach the same conclusion |
