@@ -1,0 +1,26 @@
+{
+  "arbitrum-one": {
+    "name": "Arbitrum One",
+    "chain_id": 42161,
+    "rpc": "https://arb1.arbitrum.io/rpc",
+    "explorer": "https://arbiscan.io",
+    "faucet": null,
+    "role": "the measured network"
+  },
+  "arbitrum-sepolia": {
+    "name": "Arbitrum Sepolia",
+    "chain_id": 421614,
+    "rpc": "https://sepolia-rollup.arbitrum.io/rpc",
+    "explorer": "https://sepolia.arbiscan.io",
+    "faucet": "https://sepolia-faucet.arbitrum.io/",
+    "role": "the deployment target"
+  },
+  "robinhood-testnet": {
+    "name": "Robinhood Chain testnet",
+    "chain_id": 46630,
+    "rpc": "https://rpc.testnet.chain.robinhood.com",
+    "explorer": "https://explorer.testnet.chain.robinhood.com",
+    "faucet": "https://faucet.testnet.chain.robinhood.com/",
+    "role": "the deployment target"
+  }
+}

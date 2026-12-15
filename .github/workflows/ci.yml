@@ -49,6 +49,17 @@ jobs:
       - name: Check that the published numbers are reproduced from the archive
         run: python scripts/verify_published.py
 
+      - name: Check that the committed contract is what the compiler produces
+        run: |
+          # The compiled artifact is committed so that the project can
+          # deploy without a compiler. The compiler is downloaded here, so
+          # the artifact is checked against a fresh compilation instead of
+          # being trusted.
+          curl -L --retry 3 --retry-delay 2 -o /tmp/solc \
+            https://github.com/ethereum/solidity/releases/download/v0.8.24/solc-static-linux
+          chmod +x /tmp/solc
+          SOLC=/tmp/solc python scripts/compile_contract.py --check
+
       - name: Check that the package has no third party imports
         run: |
           python - <<'PY'

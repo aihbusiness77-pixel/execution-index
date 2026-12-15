@@ -63,6 +63,14 @@ jobs:
             /data/archive/index.json
           sparse-checkout-cone-mode: false
 
+      - name: Start from the latest main
+        run: |
+          # The job commits its window to main, so it starts from the
+          # latest main. A push that is rejected because someone else
+          # pushed in the meantime is retried below, but starting from
+          # the latest commit avoids the race in the first place.
+          git pull --rebase origin main
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -90,7 +98,14 @@ jobs:
             echo "nothing new to commit"
           else
             git commit -m "data: collect window $(date -u +%Y%m%dT%H%M%SZ)"
-            git push
+            # The push is retried after a rebase. A commit that lands
+            # between the checkout and the push makes the push a
+            # non-fast-forward, and a window that was collected is not
+            # thrown away because of that.
+            if ! git push; then
+              git pull --rebase origin main
+              git push
+            fi
           fi
 
       - name: Dispatch the next collection

@@ -56,6 +56,10 @@ data/raw/selector_lookup.json
 *.key
 *.pem
 
+# The testnet wallet that publishes the index. It holds testnet funds and
+# nothing else, and it is never committed.
+.secrets/
+
 # Build and packaging
 build/
 dist/
