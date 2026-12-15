@@ -42,6 +42,13 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Start from the latest main
+        run: |
+          # The job commits its snapshot to main, so it starts from the
+          # latest main. A push that is rejected because a collection
+          # window landed in the meantime is retried below.
+          git pull --rebase origin main
+
       - name: Locate the trader's output bound arguments
         run: python scripts/build_calldata_profiles.py --raw data/raw --archive data/archive --split
 
@@ -63,5 +70,12 @@ jobs:
             echo "the snapshot did not change"
           else
             git commit -m "snapshot: series snapshot for $(date -u +%Y-%m-%d)"
-            git push
+            # The push is retried after a rebase. A collection window
+            # that lands between the checkout and the push makes the
+            # push a non-fast-forward, and a snapshot that was computed
+            # is not thrown away because of that.
+            if ! git push; then
+              git pull --rebase origin main
+              git push
+            fi
           fi
