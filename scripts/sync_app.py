@@ -283,6 +283,64 @@ def update_page(text: str, summary: dict, date: str, generated: str) -> str:
     return text
 
 
+def update_chain(text: str) -> str:
+    """The on-chain attestation, from the deployment record.
+
+    The record is written by ``scripts/deploy.py`` after the contract has
+    been read back and checked against the published numbers, so the page
+    never names an address that does not carry the publication.
+    """
+    path = os.path.join(ROOT, "data", "deployments.json")
+    rows: list[str] = []
+    note = (
+        "The contract carries the numbers, the digest of the snapshot they came "
+        "from and the method in one line. It computes nothing: it stores what "
+        "the collector measured, and only the publisher can write."
+    )
+    if os.path.exists(path):
+        deployments = read_json(path)
+        for name in sorted(deployments):
+            record = deployments[name]
+            address = record.get("address", "")
+            explorer = record.get("explorer", "")
+            link = (
+                f'<a href="{explorer}/address/{address}"><code>{address}</code></a>'
+                if address
+                else "None"
+            )
+            rows.append(
+                "<tr>"
+                f"<td>{record.get('name', name)}</td>"
+                f"<td>{link}</td>"
+                f"<td>{record.get('publication', '')}</td>"
+                "</tr>"
+            )
+        if rows:
+            note = (
+                "The contract carries the numbers, the digest of the snapshot "
+                "they came from and the method in one line. It computes nothing: "
+                "it stores what the collector measured, and only the publisher "
+                "can write. Each publication keeps the one before it, so the "
+                "history of the index is on chain."
+            )
+    if not rows:
+        rows.append("<tr><td>Not deployed yet</td><td>None</td><td>None</td></tr>")
+    body = "\n            ".join(rows)
+    text = replace_once(
+        text,
+        r'<tbody id="chain-deployments">.*?</tbody>',
+        f'<tbody id="chain-deployments">\n            {body}\n          </tbody>',
+        "the deployment table",
+    )
+    text = replace_once(
+        text,
+        r'<p class="source-note" id="chain-note">.*?</p>',
+        f'<p class="source-note" id="chain-note">{note}</p>',
+        "the chain note",
+    )
+    return text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", default=SUMMARY)
@@ -319,6 +377,7 @@ def main() -> int:
 
     script_text = update_script(read_text(args.script), summary, date, mids)
     page_text = update_page(read_text(args.page), summary, date, summary.get("generated_at", ""))
+    page_text = update_chain(page_text)
 
     if args.check:
         stale = []

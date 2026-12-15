@@ -310,6 +310,34 @@
       <p class="source-note">Source: <code>data/derived/summary.json</code>, M1 <code>excess_beyond_disclosed_fee</code> and <code>excess_threshold_shares_pct</code>; generated 2026-12-15T04:16:37.272297+00:00. The corresponding narrative snapshot is <code>snapshots/published/2026-12-15.md</code>.</p>
     </section>
 
+    <section class="panel chain-panel" aria-labelledby="chain-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">On chain</p>
+          <h2 id="chain-title">Attestation</h2>
+        </div>
+        <p>The same publication is written to a contract, so a reader can check the chain against the paper instead of trusting either.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Published index on chain</caption>
+          <thead>
+            <tr>
+              <th scope="col">Network</th>
+              <th scope="col">Contract</th>
+              <th scope="col">Publication</th>
+            </tr>
+          </thead>
+          <tbody id="chain-deployments">
+            <tr><td>Not deployed yet</td><td>None</td><td>None</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="source-note" id="chain-note">The contract carries the numbers, the digest of the snapshot they came from and the method in one line. It computes nothing: it stores what the collector measured, and only the publisher can write.</p>
+    </section>
+
     <section class="method-panel" aria-labelledby="method-title">
       <div class="section-heading">
         <div>

@@ -44,6 +44,8 @@ def run(command: list[str], capture: bool = False) -> subprocess.CompletedProces
     if result.returncode != 0:
         if capture and result.stderr:
             print(result.stderr)
+        if capture and result.stdout:
+            print(result.stdout)
         raise SystemExit(result.returncode)
     return result
 
@@ -109,6 +111,11 @@ def main() -> int:
         action="store_true",
         help="do not commit and push the published artefacts",
     )
+    parser.add_argument(
+        "--no-check",
+        action="store_true",
+        help="do not check that the documents quote the published numbers",
+    )
     args = parser.parse_args()
 
     windows = args.windows
@@ -128,6 +135,7 @@ def main() -> int:
         compute.extend(["--windows", windows])
     run(compute)
     run([sys.executable, "scripts/figures.py"])
+    run([sys.executable, "scripts/sync_app.py"])
 
     rows_path = os.path.join(ROOT, "data", "derived", "swaps.csv.xz")
     summary_path = os.path.join(ROOT, "data", "derived", "summary.json")
@@ -174,6 +182,34 @@ def main() -> int:
                 ]
             )
 
+    # The documents quote the published numbers in prose, and a publication
+    # that moves them leaves the prose stale. The citation check finds the
+    # stale claims before anything is committed, so the repository never
+    # holds a publication that its own documents contradict.
+    if not args.no_check:
+        try:
+            run(
+                [
+                    sys.executable,
+                    "-m",
+                    "unittest",
+                    "discover",
+                    "-s",
+                    "tests",
+                    "-p",
+                    "test_citations.py",
+                ],
+                capture=True,
+            )
+        except SystemExit:
+            print()
+            print(
+                "The documents quote the numbers of the previous publication.\n"
+                "Update README.md, paper/index.md and DECK.md with the new\n"
+                "numbers, then run this command again. Nothing was committed."
+            )
+            raise
+
     if not args.no_push:
         run(
             [
@@ -182,6 +218,8 @@ def main() -> int:
                 "data/derived/summary.json",
                 "snapshots/published",
                 "paper/figures",
+                "app/app.js",
+                "app/index.html",
             ]
         )
         run(

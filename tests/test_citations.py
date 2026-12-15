@@ -101,10 +101,9 @@ class TestTheDocumentsQuoteThePublication(unittest.TestCase):
                     )
 
     def test_the_documents_do_not_quote_the_previous_publication(self) -> None:
-        previous_path = os.path.join(ROOT, "snapshots", "published", "2026-12-14.json")
-        if not os.path.exists(previous_path):
+        previous = self.previous_publication()
+        if previous is None:
             self.skipTest("there is no previous publication to compare with")
-        previous = load_json(previous_path)
         stale = {
             "the previous median gross shortfall": previous["M1"]["gross"]["median"],
             "the previous median excess shortfall": previous["M1"][
@@ -116,18 +115,14 @@ class TestTheDocumentsQuoteThePublication(unittest.TestCase):
             "the previous swaps measured": previous["coverage"]["swaps_measured"],
         }
         current = {label: getter(self.summary) for label, getter in CURRENT.items()}
+        current_text = " ".join(str(item) for item in current.values())
         for name in self.quoting:
             text = self.documents[name]
             for label, value in stale.items():
-                current_text = " ".join(
-                    str(item) for item in current.values()
-                )
                 candidates = [
                     candidate
                     for candidate in variants(value, rounded=True)
-                    if candidate not in variants(
-                        current.get(label, value), rounded=True
-                    )
+                    if candidate not in variants(current.get(label, value), rounded=True)
                     and candidate not in current_text
                 ]
                 with self.subTest(document=name, number=label):
@@ -135,6 +130,16 @@ class TestTheDocumentsQuoteThePublication(unittest.TestCase):
                         any(candidate in text for candidate in candidates),
                         f"{name} still quotes {label} ({value})",
                     )
+
+    def previous_publication(self) -> dict | None:
+        """The publication before the current one."""
+        directory = os.path.join(ROOT, "snapshots", "published")
+        names = sorted(
+            name for name in os.listdir(directory) if name.endswith(".json")
+        )
+        if len(names) < 2:
+            return None
+        return load_json(os.path.join(directory, names[-2]))
 
     def test_the_check_page_is_in_sync(self) -> None:
         # The page is written by a script, so it is checked by that script.
