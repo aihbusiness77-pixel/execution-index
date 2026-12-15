@@ -12,6 +12,25 @@ the working tree is the source of the next commit, and the exact head is
 always `git log -1` rather than a number copied into this file, because a
 copied number goes stale the moment the collector commits a window.
 
+## What is done, and what is not
+
+| Item | State | What it needs |
+|---|---|---|
+| The measurement, the method, the pre-registration | Done and committed | Nothing |
+| The collector, the archive, the daily snapshots | Running in the public repository | Nothing |
+| The published snapshot, the row table, the release asset | Published and checked | Nothing |
+| The paper, the deck, the figures, the `Check` page | Written, and every number in them is checked by the test suite | Nothing |
+| The contract, the signer, the deployment | Compiled, tested on a local chain, ready to deploy | Testnet funds, which need a browser (H4) |
+| The Buildathon registration | Not done | An account (H2) |
+| The four official questions | Not asked | A person in the Arbitrum Discord (H3) |
+| The Flashbots application | Material is drafted | A person to submit it before February 7, 2027 (H6) |
+| The demo video | Scripted | A voice (H5) |
+
+Two things need a person today, and both are small: register for the
+Buildathon (H2), and ask the four questions in the Arbitrum Discord (H3).
+The third, funding the testnet wallet (H4), takes two faucet claims and
+unlocks the on-chain deployments.
+
 ## H1. Create the GitHub repository and push (blocking, about twenty minutes)
 
 **Done on 2026-12-15.** The repository exists, it is public, and the whole
