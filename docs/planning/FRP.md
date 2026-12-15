@@ -1,83 +1,87 @@
 # Flashbots research application
 
-**Deadline: 7 February 2027.** The application is a human task: it needs an
-account, a form and a decision. Everything below is the material, written
-so that the application can be made in one sitting.
+**The grant programme is paused.** The Flashbots research repository says
+so on its front page: "Please note that grant giving through FRP is
+currently paused, but we remain open to collaboration through the
+program." The proposal template says the same: "FRP is currently paused,
+so new submissions will not be processed."
 
-## Which programme
+This was read on December 15, 2026, from the source:
 
-| Programme | What it is | Fit |
+| Fact | Source |
+|---|---|
+| "grant giving through FRP is currently paused, but we remain open to collaboration through the program" | `https://github.com/flashbots/mev-research` (README) |
+| "FRP is currently paused, so new submissions will not be processed" | `https://github.com/flashbots/mev-research/blob/main/FRP-template.md` |
+| "No, grant fellows are accepted on a rolling basis" | `grants.md` |
+| "The grant is a total of $15k sent in two instalments. The first instalment of $10k is sent upfront, the second instalment of $5k is sent once the deliverables have been completed." | `grants.md` |
+| "We expect the research questions to evolve over time" and the deliverables are "a research blog post to the Flashbots forum or an academic paper posted to Arxiv" and "a presentation given at one of our community events" | `grants.md` |
+
+## What this changes
+
+Earlier drafts of this file carried a deadline of 7 February 2027 and
+treated the $15,000 as money that could be applied for. Both were wrong:
+there is no deadline, because applications are rolling, and there is no
+grant to apply for, because the programme is paused. The earlier version
+of this file was written from a second-hand note and was corrected on
+December 15, 2026 against the source.
+
+What survives the correction is worth keeping, because it is the same
+work the Buildathon wants:
+
+| What | Why it is still worth doing |
+|---|---|
+| A public paper with a method, a dataset and a cross check | It is the Buildathon submission, the blog post and the arXiv paper all at once |
+| A presentation of that paper | The Buildathon demo video and the Flashbots community event are the same talk with a different room |
+| An open issue or pull request in the Flashbots repository | The collaboration path is explicitly open, and it puts the measurement in front of the people who build sequencing |
+| A second implementation by another author | This is the part the project actually wants, and it is worth more than the grant |
+
+## The two candidate proposals, read in full
+
+Both are in `FRPs/active/`, and both were read on December 15, 2026.
+
+| Proposal | Team | Created | What it is | Honest fit |
+|---|---|---|---|---|
+| FRP-56, "MEV Value Chains Across L2 Sequencing Designs" | Ruizhe Jia (Stanford, lead), Shihao Yu (SMU) | 2026-01-16 | A theory and empirics study of how block speed and sequencing rules move surplus between sequencers, searchers, liquidity providers and retail traders. The natural experiment is Base's move from two second blocks to 200 millisecond Flashblocks, with Optimism as a control. Arbitrum appears as the chain moving to Timeboost, a hybrid design. | Partial. The project measures what retail flow pays beyond the disclosed fee on Arbitrum One, which is the retail-trader line of the value chain, and the ordering effect is one of the quantities in it. It does not measure block speed, sequencer revenue, arbitrage frequency or liquidity provider losses, so it cannot answer FRP-56's three research questions on its own. It is a contribution to the Arbitrum arm, not a proposal of its own. |
+| FRP-43, "Can Sandwich Attacks Benefit Their Victims?" | @benber86 | 2024-03-28 | Detects sandwiches that appear to benefit the victim, builds a typology of the mechanisms, models the conditions under which a sandwich is profitable for its victim, and quantifies prevalence. | Weak. The project does not attribute sandwiches, and says so: without traces the ordering effect cannot be tied to a specific attacker transaction. What the project has that FRP-43 needs is a measurement of the trader's own headroom, that is, how much of the downside the order accepted and how much of it was used, at market level, over time, on a rollup. That is a candidate input for the victim-side analysis, not the analysis itself. |
+
+The earlier draft called the fit "exactly a value chain measurement on an
+L2". That was an overstatement and it is corrected here: the project
+measures one part of one line of the value chain.
+
+## What the collaboration path actually is
+
+The programme is open to collaboration even while the grant is paused.
+The process document defines the route:
+
+> A contributor is anyone who is not an MEV Fellow but contributes
+> meaningful artifacts to FRPs. Contributors can be either invited by
+> respective MEV Fellows for particular FRPs throughout their lifecycle,
+> or request to join an MEV Fellow to work on a particular FRP before its
+> review. Opening or answering issues in this repository are ways to
+> signal interest and demonstrate qualification as a contributor.
+
+So the cheapest useful move is an issue in `flashbots/mev-research` that
+points at the public measurement and asks whether it is useful for the
+Arbitrum arm of FRP-56. It costs one issue, it needs no account beyond
+GitHub, and it puts the dataset in front of the team that owns the
+question. It is also the kind of move that the Buildathon judges can see.
+
+## The proposal, if the programme reopens
+
+The template requires four things, and the project has all four ready.
+
+| Section | What the template asks | State |
 |---|---|---|
-| FRP-56 (research) | A grant for research that produces a public artefact | The measurement is the artefact: a public, reproducible index of execution quality on Arbitrum |
-| FRP-43 (research, policy or tooling) | A grant for tooling with a public result | The `Check` tool and the open dataset are tooling |
+| Summary | About five hundred words: the hypothesis, the methodology, the limitations of the method, and the implications of the results | Ready in substance. The limitations are written in `docs/limitations.md` and the implications in `paper/index.md` section 6. |
+| Background and Problem Statement | The motivation, the background, and the research questions, linked to the roadmap and to related issues | Ready in substance. The gap statement is `paper/index.md` section 2 and the three research questions are stated in `METHODOLOGY.md` section 1.1, each with the metric that answers it. |
+| Plan and Deliverables | The approach, with time allocations and phases, and the artefacts | Ready. The phases are the collection, the metrics, the publication and the tool, with dates in `docs/planning/TIMELINE.md`. |
+| References | The current literature and past work on the question | **Done.** `paper/references.md`, written December 15, 2026: thirty references, every one verified against its publisher or its arXiv record on that date, with the search method and its gaps stated, and with the two claims the review forced the project to withdraw. |
 
-The same artefact serves both. The application should describe the
-measurement first and the tool second, because the measurement is the part
-that cannot be done by anyone else.
-
-## What the project is
-
-Execution Index is a public, reproducible measurement of how swaps
-actually execute on Arbitrum One, and a pre-trade tool built on it. It
-answers one question that the chain's own data does not answer: what did
-the swap cost, against the price that was quoted?
-
-The reference price is reconstructed from the previous Swap event in the
-same pool, which is exact for a Uniswap V3 pool because the pool price
-only changes on swaps. The realised price comes from the event amounts.
-The difference is the shortfall, in basis points, computed with exact
-integer arithmetic. The pool fee is read on chain at the block of the
-swap itself, so the fee that moves is the fee that is charged. The
-residual, the excess beyond the published fee, is the part that no fee
-table explains.
-
-The numbers, from the publication of 15 December 2026, over 174,030 swaps
-in 39 pools and 439,124 blocks of Arbitrum One:
-
-| Figure | Value |
-|---|---|
-| Median excess shortfall | 0.4634 bps |
-| p90 | 1.7922 bps |
-| p99 | 7.0071 bps |
-| Share worse than one basis point beyond the published fee | 22.509% |
-| Swaps with a recoverable trader's output bound | 1.441% |
-| Swaps with no recoverable bound | 98.559% |
-| Classified destinations | 85.434% |
-
-The second finding is the one that matters for a policy audience: on
-almost all of Arbitrum's swap flow, the trader's own protection is
-invisible. The bound is decoded from every public router by its
-interface, and for the functions with no published interface the argument
-position is located empirically and validated on a held-out sample. What
-is left is private execution, where nothing is published.
-
-## Why it is worth funding
-
-- The method is pre-registered. The definitions, the thresholds and the
-  filters were committed before the final numbers existed, and the commit
-  is tagged, so the order is checkable rather than claimed.
-- The measurement is public data with a public method. The repository is
-  the database: a fresh checkout rebuilds every published number.
-- The metric is implemented twice, in two files that share no code, and
-  the second implementation re-reads the events from the chain. The
-  cross-check found two real arithmetic defects, and the numbers were
-  republished after they were fixed.
-- The series is continuous and dated. A daily snapshot is written, each
-  one with a diff against the one before it, and a gap in the series is
-  published as a gap rather than skipped.
-- The cost is zero. No paid RPC, no indexer, no infrastructure. A public
-  repository and a free runner.
-
-## What the grant would pay for
-
-The project has no budget and no paid dependencies, so the request is for
-the things that cost money to a person rather than to a project:
-
-| Use | What it buys |
-|---|---|
-| A hosted endpoint for the archive | The series is currently in a git repository. A reader who wants the whole dataset downloads it from a release; a hosted, queryable copy would make the index usable by other researchers without a clone |
-| A second implementation by another author | The highest value contribution the project asks for. A third party reimplementing M1 on one pool over one day, in another language, would test the thing a second implementation by the same author cannot: a misconception held once rather than twice |
-| Travel and workshop costs, if the programme covers them | The project is zero-budget and the author is a full-time employee with no travel budget |
+The literature review was worth writing anyway, because the paper needed it
+too, and a paper that positions itself against the existing work is
+stronger than one that does not. It also changed the paper: the review
+found closer prior work than the project had claimed, and the novelty
+claim was narrowed to what the literature supports.
 
 ## The links
 
@@ -86,26 +90,15 @@ the things that cost money to a person rather than to a project:
 | The measurement, the method and the data | `github.com/aihbusiness77-pixel/execution-index` |
 | The paper | `github.com/aihbusiness77-pixel/execution-index/tree/main/paper` |
 | The pre-registration | the tag `pre-registration` in the same repository |
-| The tool | the `app/` directory, a static page with no backend |
+| The tool | `https://aihbusiness77-pixel.github.io/execution-index/` |
+| The Flashbots research repository | `github.com/flashbots/mev-research` |
 
-## The questions to answer in the form
-
-1. What is the research question, and why does it matter?
-2. What is the public artefact, and where can it be found?
-3. How will the result be validated, and by whom?
-4. What is the timeline, and what does the funding pay for?
-5. Who is the author, and what is their track record?
-
-The answers to 1, 2, 3 and 5 are in this document and in the repository.
-Question 4 is the timeline below.
-
-## The timeline
+## The timeline, corrected
 
 | Date | Milestone |
 |---|---|
 | 15 December 2026 | The first publication: the method, the pre-registration, the archive, the tool |
 | 31 January 2027 | The first seven day continuous collection, published with its diff |
-| 7 February 2027 | The application |
-| 8 to 28 February 2027 | The Arbitrum Open House build window. The tool is deployed on Arbitrum Sepolia and on the Robinhood Chain testnet, and the daily snapshots continue |
 | 25 February 2027 | The submission package: the paper, the deck, the dataset, the demo |
 | 8 March 2027 | The results |
+| Whenever the programme reopens | The proposal, with the literature review attached. There is no deadline and no application window to miss. |

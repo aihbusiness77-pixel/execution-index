@@ -4,11 +4,11 @@ Everything a judge sees, in one place. English only, no emoji, no unsupported cl
 
 ## 1. Positioning sentence
 
-> Execution Index is the first public, reproducible measurement of how swaps actually execute on Arbitrum, and a pre-trade check built on it.
+> Execution Index is the first continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it.
 
 The first mention in any document or spoken introduction carries the qualifier "execution quality index", so the sentence is spoken as:
 
-> Execution Index is an execution quality index: the first public, reproducible measurement of how swaps actually execute on Arbitrum, and a pre-trade check built on it.
+> Execution Index is an execution quality index: the first continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it.
 
 ## 2. Deck outline (six slides, no more)
 
@@ -43,10 +43,10 @@ that one, not this table.
 
 ## 4. Judge Q&A bank
 
-Twelve hostile questions, each with a short answer.
+Seventeen hostile questions, each with a short answer.
 
 | Question | Answer |
-|---|---|
+|---|---|---|
 | How do you know the reference price is right? | It is the price implied by the previous Swap event in the same pool. Uniswap V3 pool prices only change on swaps, so this is exact, not an estimate. We validate it against an independent market quote: a reconstructed USDC/WETH mid of 1,472.09 against a public quote near 1,477. |
 | Your method needs archive state. How do you avoid it? | We do not need it. We collect forward in time and reconstruct the reference from the previous event. That is why the project has continuous collection since December. |
 | Does this detect sandwiches? | It does not attribute sandwiches. It measures the ordering effect, which is the price movement caused by earlier swaps in the same block, and we label it a proxy. Without traces it cannot be attributed to a specific attacker transaction, and the paper says so. |
@@ -59,8 +59,11 @@ Twelve hostile questions, each with a short answer.
 | How is this different from Tenderly simulation? | Simulation tells you what your transaction would do. We measure what actually happened to other people's transactions, at market level, over time, and we give you the distribution rather than a single simulated outcome. |
 | Who uses this? | Users deciding route and size, aggregators benchmarking their own execution, and the chain team measuring what retail users actually experience. The first two are the tool, the third is the dataset. |
 | You are one person. Why should we believe this continues? | Because the collector, the metrics and the snapshot are automated and already running, and the paper and the dataset are public. The roadmap is written as dated milestones that can be checked without trusting me. |
-| What is the roadmap after the hackathon? | Daily public snapshots, venue coverage extension, the `Check` tool on Arbitrum One and Robinhood Chain, and the Flashbots research submission on the same dataset. |
+| What is the roadmap after the hackathon? | Daily public snapshots, venue coverage extension, the `Check` tool on Arbitrum One and Robinhood Chain, and the measurement raised in the Flashbots research repository on the same dataset. |
 | What would you do with the grant money? | Extend the pool universe to the tail and to other venues, add the venue recommendation to `Check`, and fund a second monitored pool set on Robinhood Chain. The spend is published with the snapshots. |
+| Has somebody already measured this? | Yes, and we say so. Adams and colleagues measured what a DEX swap costs on two Ethereum pools, and there is published work comparing execution across layer two chains and measuring MEV on Arbitrum over years. The review is in `paper/references.md`, with thirty references. We do not claim the question is new. What does not exist is the index: continuously published, per-swap, pre-registered, with the fee separated and the reference price reconstructed from the chain. |
+| Your own second implementation does not convince me, because you wrote both. | Correct, and we label it as an internal cross check everywhere it appears. So we wrote the task down: one pool, one block range, the input data, the expected output, and every precision rule, in `docs/REPRODUCE-M1.md`. A pull request with a diff is worth more to us than one without, and a test in the suite holds a third implementation written with exact rational arithmetic. |
+| One window of one day on 47 pools is not a study. | It is a bootstrap, and the paper says so. What makes it more than a sample is that the collection is continuous and the method is fixed: the series is still running, every publication is pinned to the windows it was computed from, and the coverage section of every snapshot says which blocks were measured and which were missed. The series, not the first window, is the artifact. |
 
 ## 5. Sponsor fit slide
 
@@ -71,6 +74,13 @@ Content, in this order:
 3. `Check` gives Arbitrum users a way to see execution cost before signing, and is usable by any wallet or aggregator as an open source component.
 4. Roadmap with dated milestones, which is the currency of the milestone based payout structure.
 5. USDG: the snapshot and the tool settle nothing today, but the deployment includes a USDG denominated reference path for the benchmark, so the integration is real and visible. If USDG liquidity on the target pools is insufficient at build time, this bullet is removed rather than faked.
+
+Bullet 1 is a claim about the state of the world, so it is used only if
+the deployment has happened and the addresses are in the README. If the
+wallet was not funded, the bullet is replaced by the tool and the dataset,
+which are live now, and the slide does not mention a deployment that did
+not happen. The rule for this kit is that a slide never states something
+that is not true on the day it is shown.
 
 ## 6. Category map slide
 
@@ -88,20 +98,24 @@ Content, in this order:
 | Technical: public dataset and method | January 25, 2027 | Repository with reproduction script |
 | Technical: weekly snapshot automation | February 1, 2027 | Scheduled workflow, four consecutive snapshots |
 | Product: `Check` on both testnets | February 7, 2027 | Live URLs, contract addresses |
-| Product: paper and FRP submission | February 7, 2027 | Public draft, application confirmation |
+| Product: paper and FRP material | February 7, 2027 | Public draft, and an issue opened in the Flashbots research repository |
 | Go to market: four published snapshots and an open issue inviting external pools | February 20, 2027 | Snapshot archive, public issue |
 | User growth: open the tool for external wallet and aggregator integrations | March 15, 2027 | Integration guide, first external usage |
 
-## 8. Flashbots application alignment
+## 8. Flashbots alignment
 
-Deliverable is the same body of work: a public blog post or arXiv paper plus a presentation, with a public repository.
+**The grant programme is paused.** The research repository states that grant
+giving through FRP is paused and that the programme remains open to
+collaboration. There is no application window and no prize to target. What
+is open, and cheap, is an issue in `github.com/flashbots/mev-research` that
+points at the public measurement. The deliverable, if the programme
+reopens, is the same body of work: a public blog post or arXiv paper plus a
+presentation, with a public repository.
 
 | FRP | Fit | Condition |
 |---|---|---|
-| FRP-56, MEV Value Chains Across L2 Sequencing Designs | Our ordering effect and per venue results are exactly a value chain measurement on an L2 | Use if M4 and M5 produce venue level differences |
-| FRP-43, Can Sandwich Attacks Benefit their Victims | Our ordering effect and the trader's own headroom give the victims' realised outcome next to the attack's footprint | Use if the ordering proxy yields a testable population. Note that M3 is not a limit hit count: a successful Uniswap V3 trade can never violate its own bound, so the metric is the downside the order accepted and how much of it was used |
-
-Terms: $10K on contracting, $5K on deliverable, rolling applications, no deadline, public output required.
+| FRP-56, MEV Value Chains Across L2 Sequencing Designs | Partial. The project measures the retail trader line of the value chain on one chain, what retail flow pays beyond the disclosed fee, and the ordering effect inside a block. It does not measure block speed, sequencer revenue, arbitrage frequency or liquidity provider losses, so it cannot answer FRP-56's three research questions on its own | Contribute to the Arbitrum arm, rather than claiming the question |
+| FRP-43, Can Sandwich Attacks Benefit their Victims | Weak. The project does not attribute sandwiches, and says so: without traces the ordering effect cannot be tied to a specific attacker transaction. What it has is the trader's own headroom, how much of the downside the order accepted and how much of it was used, at market level, over time, on a rollup | A candidate input for the victim-side analysis, not the analysis itself. Note that M3 is not a limit hit count: a successful Uniswap V3 trade can never violate its own bound, so the metric is the downside the order accepted and how much of it was used |
 
 ## 9. Submission checklist
 
@@ -111,11 +125,14 @@ Terms: $10K on contracting, $5K on deliverable, rolling applications, no deadlin
 | Deck, six slides, English, no emoji | Done, `DECK.md`, with speaker notes and a test that checks its numbers against the summary |
 | Demo video, 90 seconds, uploaded | Not started, script is in `README.md` section 12 |
 | Live public URL for the snapshot | Done, `github.com/aihbusiness77-pixel/execution-index`, with a release per publication |
+| Live public URL for the tool | Done, `https://aihbusiness77-pixel.github.io/execution-index/`, published from the repository by GitHub Pages |
 | Repository public, with license | Done, pushed to `main`, MIT licensed, with `CITATION.cff` |
-| Reproduction command tested from a fresh clone | The contract is tested against the committed archive; a fresh clone is pending |
+| Reproduction command tested from a fresh clone | Done, on December 15, 2026: a new clone and `python scripts/verify_published.py` reproduced the published numbers from the archive, offline |
 | Both deployment addresses in the README | Planned, needs the wallet |
 | Dataset link and provenance | Done, `data/` and `METHODOLOGY.md` section 3 |
 | Paper or blog draft public | Draft written, `paper/index.md`, with three generated figures in `paper/figures/` |
+| Prior work reviewed and the novelty claim narrowed | Done, `paper/references.md`, thirty references verified against their publishers, with the closest prior work named and two overclaims withdrawn |
+| The independent implementation request is an executable task | Done, `docs/REPRODUCE-M1.md` with the input, the expected output and every precision rule, checked by a third implementation in the test suite |
 | Figures generated by a script, numbers tested | Done, `scripts/figures.py`, and `tests/test_figures.py` checks them |
 | Roadmap with milestones | Done, `docs/planning/TIMELINE.md` |
 | All five official FAQ questions answered in `DECISIONS.md` | Four open, `HANDOFF.md` section H3 |

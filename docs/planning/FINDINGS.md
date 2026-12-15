@@ -542,7 +542,125 @@ announced".
 The next thing to do is the one thing the page cannot do: the
 registration, the two faucet claims and the four questions.
 
-## F19: Pending
+## F19: The Flashbots grant programme is paused, December 15, 2026
+
+The plan carried a Flashbots application with a deadline of February 7,
+2027 and a payout of $15,000, on the strength of a second-hand note. The
+source was read directly on December 15, 2026, and the plan was wrong on
+both counts.
+
+| Fact | Where it says it | What it settles |
+|---|---|---|
+| "Please note that grant giving through FRP is currently paused, but we remain open to collaboration through the program." | `https://github.com/flashbots/mev-research` (README) | There is no grant to apply for. The collaboration path stays open. |
+| "Please note that FRP is currently paused, so new submissions will not be processed. Follow this template for new research proposals..." | `https://github.com/flashbots/mev-research/blob/main/FRP-template.md` | The template is still published, and still usable when the programme reopens, but a pull request today would not be processed. |
+| "No, grant fellows are accepted on a rolling basis" | `grants.md` | There is no deadline to miss. The February 7 date in the plan was invented, not inherited. |
+| "The grant is a total of $15k sent in two instalments. The first instalment of $10k is sent upfront, the second instalment of $5k is sent once the deliverables have been completed." | `grants.md` | The $10K and $5K figures were right about the historical terms, and wrong about the present: the programme is paused. |
+| "A contributor is anyone who is not an MEV Fellow but contributes meaningful artifacts to FRPs... Opening or answering issues in this repository are ways to signal interest and demonstrate qualification as a contributor." | `process.md` | The cheap, open route: an issue in the repository. It costs one issue and no form. |
+| `FRPs/active/` holds FRP-43 (Can Sandwich Attacks Benefit their Victims, @benber86, 2024-03-28) and FRP-56 (MEV Value Chains Across L2 Sequencing Designs, Ruizhe Jia and Shihao Yu, 2026-01-16) | The repository tree | Both were read in full. Neither is a match: FRP-56 asks about block speed and sequencing rules and the natural experiment on Base, FRP-43 asks about victim-benefit sandwiches and their attribution. |
+
+Two corrections follow, and they are recorded in `docs/planning/FRP.md`,
+`docs/planning/DECISIONS.md` D16 and `docs/planning/HANDOFF.md` H6.
+
+1. The Flashbots route stops being a money target and becomes a
+   collaboration move: one issue in the research repository that points at
+   the public measurement and asks whether it is useful for the Arbitrum
+   arm of FRP-56.
+2. The earlier fit claim, "our ordering effect and per venue results are
+   exactly a value chain measurement on an L2", was an overstatement. The
+   project measures the retail trader line of the value chain on one
+   chain. It does not measure block speed, sequencer revenue, arbitrage
+   frequency or liquidity provider losses, so it cannot answer FRP-56's
+   questions on its own.
+
+The lesson for the rest of the plan is the one the Buildathon rules make
+expensive: every prize claim in the documents has to name its source and
+its date, because a plausible second-hand figure is the easiest kind of
+number to be wrong about. The Buildathon prize table was already read
+from the official page, and it is quoted in F18.
+
+What remains worth doing is unchanged and is worth doing anyway: the
+public paper, the public dataset, the presentation, and a second
+implementation by another author. The proposal template also asks for a
+literature review, which the project does not have yet and which the paper
+needs too. That is now the single largest writing task left.
+
+## F20: The literature review found closer prior work than the project had claimed, December 15, 2026
+
+The review was written because the Flashbots proposal template asks for
+one and because the paper needed it. Every source was read from its
+publisher or from its arXiv record on that day; the search method and its
+gaps are in `paper/references.md`.
+
+| What was found | Reference | What it changes |
+|---|---|---|
+| A per-swap cost measurement on a DEX, with slippage decomposed into benign and adversarial components and a reordering slippage measure that needs no quoted price and no mempool | Adams, Chan, Markovich and Wan, "Don't Let MEV Slip", arXiv:2309.13648 | The closest prior work. It measured two Ethereum pools against a reference price taken from the Uniswap interface, at a point in time, without separating the disclosed fee. The project does not claim the question is new. |
+| A comparison of gas-adjusted execution across layer two chains, including Arbitrum | Austin Adams, "Layer 2 be or Layer not 2 be", arXiv:2403.09494 | The claim "the first measurement of how swaps execute on Arbitrum" is not supportable. The defensible claim is narrower: continuously published, pre-registered, per-swap. |
+| MEV prevalence, profit, cost and competition across Ethereum, Arbitrum, Optimism and zkSync over nearly three years | Torres, Mamuti, Weintraub, Nita-Rotaru and Shinde, "Rolling in the Shadows", arXiv:2405.00138 | "Execution quality is not measured on Arbitrum" is not supportable either. |
+| A large scale study of Arbitrum's Timeboost, 48.5 million express lane transactions | Messias and Torres, arXiv:2509.22143 | The ordering effect of M4 is worth measuring continuously against a known state of Arbitrum ordering. |
+| Eighteen months of Arbitrum high frequency swapping, with a reproducible pipeline | Chen, Chen, Cai and Liu, arXiv:2609.14481 | The most recent Arbitrum specific measurement work; it is about the composition of flow, not its cost. |
+| A published daily index of Uniswap activity across networks, including Arbitrum | Chemaya, Cong, Jorgensen, Liu and Zhang, *Scientific Data* 12, 40 (2025) | The closest public index. Its unit is the day and its content is adoption, not execution cost. |
+| A public package that parses Uniswap events with pool state, transaction order and gas | Hansson, "dexamine", arXiv:2609.10407 | The closest public tooling, and the closest competitor to the collector here, which is Ethereum only and has no metric layer. |
+
+Two claims were withdrawn. The first is "the first public, reproducible
+measurement of how swaps actually execute on Arbitrum", which appeared in
+the README, the paper, the rank kit and the planning documents. The second
+is the implication that execution quality is not measured on Arbitrum at
+all, which the paper's own first draft carried. The narrowed claim, which
+survives, is: the first continuously published, pre-registered, per-swap
+execution quality index on Arbitrum One, with the disclosed fee separated
+from the rest of the cost, the reference price reconstructed from the
+chain, and the distribution delivered to the trader before the trade.
+
+The four properties that separate an index from a measurement came out of
+this review rather than out of the plan: continuous publication,
+pre-registration, a reference price from the chain rather than a user
+interface, and delivery to the person about to trade.
+
+`DECISIONS.md` D37 records the correction, `docs/limitations.md` section
+14 states the limits of the review, and `tests/test_references.py` holds
+the review to its rules: every reference resolves, every identifier in
+the text matches the identifier in the link, every citation in the paper
+exists, and the withdrawn claim cannot return to a document a judge
+reads.
+
+## F21: The request for an independent implementation became a task, December 15, 2026
+
+The project has asked for an independent implementation of M1 more
+strongly than for anything else. The request was a paragraph, and a
+paragraph is not something an outsider can act on without reading the
+whole methodology and building their own expected values.
+
+The task is now written down: `docs/REPRODUCE-M1.md`, with the input in
+`data/repro/m1_task_usdc_weth.csv`, the expected per-swap output in
+`data/repro/m1_expected_usdc_weth.csv`, and the expected summary in
+`data/repro/m1_expected_usdc_weth.json`.
+
+| Property | Value |
+|---|---|
+| Pool | USDC / WETH 0.05 percent, `0xc6962004f452be9203591991d15f6b388e09e8d0`, the deepest pool in the frozen universe, with a fixed fee of 500 parts per million |
+| Range | Blocks 533063585 to 533113584 on Arbitrum One, about 3.5 hours |
+| Rows | 2,740 in the input: one seed and 2,739 scored swaps |
+| Headline set | 2,421 swaps, the other 318 below the 100 US dollar floor |
+| Gross median | 5.2651 basis points, headline set |
+| Excess median | 0.2651 basis points, headline set |
+| Gross, excess, p10, p90, p99, mean, min, max | Published in the summary file for the headline set and for the unfiltered set |
+| Threshold shares | 1, 5, 10, 50 and 100 basis points, counted on the exact values, for both sets |
+| Rules stated | Exact rational arithmetic, the reference price from the previous swap event, one rounding at the end with halves away from zero, the nearest rank percentile, the floor, and the strict comparison against a threshold |
+| Check | The expected values were cross-checked against the production pipeline over the same pool and the same range, and the statistics agree exactly |
+| Third implementation | The test suite holds an independent implementation, written with exact rational arithmetic and written differently from the production code, and compares it against every row of the expected table |
+
+Two decisions inside the task are worth recording. The input carries the
+token price the collector recorded, frozen in the file, because the floor
+is part of the published metric and a task that left it out would be a
+task for a different metric. And no notional in the task is within
+twenty cents of the floor, so no implementation can disagree with
+another about which side of it a swap falls on because of floating point:
+the closest is 99.77374893999999, which is below.
+
+`DECISIONS.md` D38 records the decision, `METHODOLOGY.md` section 5.5
+points at the task, and `CONTRIBUTING.md` leads with it.
+
+## F22: Pending
 
 | Item | Expected date |
 |---|---|
@@ -550,5 +668,6 @@ registration, the two faucet claims and the four questions.
 | First seven day continuous collection window | January 10, 2027 |
 | First weekly snapshot | January 15, 2027 |
 | Validation results against external labels | January 20, 2027 |
-| Independent reimplementation of M1 by a second person | Open, the highest value contribution the project asks for |
+| Independent reimplementation of M1 by a second person | Open, the task is written down, the highest value contribution the project asks for |
+| A second look at the grey literature the first search did not cover | Open, before the submission |
 

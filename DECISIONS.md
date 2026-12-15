@@ -769,6 +769,130 @@ the platform is busy and the delay was measured at up to twenty minutes.
 The cost is a file and a push in every cycle. The benefit is a series
 that is collected once, by one link, and a history that says so.
 
+## D36. The Flashbots grant programme is paused, so the route is collaboration
+
+The plan carried a Flashbots application with a deadline of February 7,
+2027 and a payout of $15,000, on the strength of a second-hand note. The
+source was read directly on December 15, 2026. The repository says that
+"grant giving through FRP is currently paused, but we remain open to
+collaboration through the program", and the proposal template says that
+"FRP is currently paused, so new submissions will not be processed".
+
+So the deadline was invented and the money is not on offer. The route that
+survives is the one the process document names: opening an issue in the
+research repository is a way to signal interest and demonstrate
+qualification as a contributor. One issue, one account, no form, and no
+window to miss.
+
+The fit was also overstated. The earlier line, "our ordering effect and
+per venue results are exactly a value chain measurement on an L2", was
+wrong: the project measures the retail trader line of the value chain on
+one chain. It does not measure block speed, sequencer revenue, arbitrage
+frequency or liquidity provider losses, so it cannot answer FRP-56's three
+research questions on its own, and it does not attribute sandwiches, so it
+cannot answer FRP-43's either. It is a contribution to the Arbitrum arm of
+FRP-56, and it says so.
+
+The rule that follows is the one the rest of the plan already follows for
+the Buildathon prize table: every prize claim names its source and its
+date, because a plausible second-hand figure is the easiest kind of number
+to be wrong about. The full reading is in `docs/planning/FINDINGS.md` F19.
+
+What is left of the route is worth keeping for a second reason: the
+proposal template asks for a literature review, and the paper needs one
+too. That is now the largest writing task the project has.
+
+## D37. The novelty claim is narrowed to what the literature supports
+
+The repository said the project was "the first public, reproducible
+measurement of how swaps actually execute on Arbitrum". A literature
+review written on December 15, 2026, with every source verified against
+its publisher, does not support that sentence.
+
+The closest work is close. Adams, Chan, Markovich and Wan measured the
+cost of trading on a DEX for two Uniswap pools on Ethereum, decomposed
+slippage into benign and adversarial components, and introduced a
+reordering slippage measure that needs no quoted price and no mempool.
+Austin Adams compared gas-adjusted execution across layer two chains,
+including Arbitrum. Torres and colleagues measured MEV prevalence, profit
+and competition across Ethereum, Arbitrum, Optimism and zkSync over nearly
+three years. Messias and Torres measured Arbitrum's Timeboost over 48.5
+million express lane transactions. Chen and colleagues measured
+high-frequency swapping on Arbitrum over eighteen months. Chemaya and
+colleagues published a daily index of Uniswap activity across networks
+that includes Arbitrum. The paper's own first draft, before the review,
+was one of the places that overclaimed.
+
+The claim that survives is narrower and still worth making: the first
+continuously published, pre-registered, per-swap execution quality index
+on Arbitrum One, with the disclosed fee separated from the rest of the
+cost, the reference price reconstructed from the chain, and the
+distribution readable by the trader before the trade.
+
+Four properties are what separate an index from a measurement, and the
+review is what established that they are the right four: continuous
+publication, pre-registration, a reference price that comes from the
+chain rather than a user interface, and delivery to the person about to
+trade.
+
+The review is `paper/references.md`. It states how the search was run,
+what it did not cover, and which two claims it forced the project to
+give up. `DECISIONS.md` is the place where a claim changes, so the
+correction is recorded here as well as there.
+
+## D38. The request for an independent implementation becomes a task with an input and an expected output
+
+The project has asked for an independent implementation of M1 since the
+beginning, and it is the contribution it asks for most strongly. The
+request was a request: a paragraph in `CONTRIBUTING.md` and a line in
+`METHODOLOGY.md` section 5.5. Somebody outside the project could have
+acted on it, but only by reading the whole methodology, choosing a pool
+and a day, working out the precision rules from the production code, and
+building their own expected values. In practice that is a request that
+only a reader with a lot of patience acts on, and the project wanted the
+contribution more than it wanted the credit for asking.
+
+So the task is written down. `docs/REPRODUCE-M1.md` is the specification:
+one pool over one block range on Arbitrum One, the input file in
+`data/repro/`, the expected per-swap output, the expected summary, and
+every rule that changes a number. The rules are the ones the production
+code follows, and they are stated exactly: the reference price is the
+price the previous swap in the same pool left behind, both prices are
+exact rationals, the shortfall is rounded once at the end to four decimal
+places with halves away from zero, the percentile is the nearest rank
+percentile, and the threshold shares are counted on the exact values
+rather than on the rounded ones.
+
+Three properties make the package worth more than a document.
+
+1. **The input is chain data and nothing else.** No calldata, no USD
+   price history, no derived field, so an implementation cannot lean on
+   any of this project's machinery.
+2. **The expected values are the production values.** The task package
+   was cross-checked against the production pipeline over the same pool
+   and the same range, and the headline statistics agree exactly: 2,421
+   swaps above the floor, a gross median of 5.2651 basis points and an
+   excess median of 0.2651 basis points. A disagreement is therefore a
+   disagreement about the production pipeline, which is the thing worth
+   finding.
+3. **The package carries a third implementation.** The test suite holds
+   an independent implementation, written with exact rational arithmetic
+   and written differently from the production code, and compares it
+   against every row of the expected table. So the task is checked before
+   it is handed to anybody.
+
+One decision is worth naming: the task covers the metric as published,
+including the pre-registered notional floor, and it publishes the
+unfiltered distribution beside it. The input carries the token price the
+collector recorded, frozen, so that the floor can be applied without a
+price feed. No notional in the task is within twenty cents of the floor,
+so no implementation can disagree with another about which side of it a
+swap falls on because of floating point.
+
+The standing rule, which came out of the Flashbots correction, applies
+here too: a request that names what it wants is worth much more than a
+request that names a wish.
+
 ## Open questions
 
 | ID | Question | Owner | State on December 15, 2026 |
@@ -777,7 +901,7 @@ that is collected once, by one link, and a history that says so.
 | O2 | Does one submission win one prize, or can it win several? | Needs an answer from the Buildathon organisers. | Open. The page lists a general category, a promising products category and a grants pool for the buildathon, and does not say whether they are exclusive. |
 | O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Needs an answer from the Buildathon organisers. | Open. |
 | O4 | Are travel costs covered for the Founder House award? | Needs an answer from the Buildathon organisers. | Open. The page says nothing about travel, flights, hotels or accommodation. The founder house is $235,000 and it is in person, so this decides whether it is reachable at all. |
-| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. | Open. |
+| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. | Open, and the question is now low priority: the research repository states that grant giving through FRP is paused, so there is no application to be eligible for. It was read on December 15, 2026 and recorded in `docs/planning/FRP.md`. |
 
 The contact address for O1 to O4 is `openhouse@arbitrum.foundation`, and
 the questions can also be asked in the Arbitrum Discord. The page and

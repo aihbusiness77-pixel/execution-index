@@ -297,3 +297,31 @@ publication. It cannot be updated without a new publication, and a reader
 who wants the latest has to look for the highest publication number. That
 is the intent rather than a defect: the index is dated, and the date is
 part of the claim.
+
+## 14. The literature review is not systematic, and the novelty claim is narrow
+
+**What it prevents.** The project cannot claim that it is the first
+research on any of this. The review in `paper/references.md` found
+closer work than the project had claimed: a per-swap cost measurement on
+two Ethereum DEX pools with a decomposition into benign and adversarial
+components, a comparison of gas-adjusted execution across layer two
+chains including Arbitrum, a multi-year measurement of MEV on Arbitrum,
+a large scale study of Arbitrum's Timeboost, an eighteen month
+measurement of high frequency swapping on Arbitrum, and a published daily
+index of Uniswap activity across networks that includes Arbitrum.
+
+**What it affects.** The novelty claim, which was narrowed to what the
+literature supports: the first continuously published, pre-registered,
+per-swap execution quality index on Arbitrum One, with the disclosed fee
+separated from the rest of the cost. Two weaker claims that appeared in
+earlier drafts were withdrawn, and `DECISIONS.md` D37 records the
+correction.
+
+**What the project does.** It publishes the review with its search method
+and, more importantly, with what the search did not cover: no systematic
+review protocol, no survey of grey literature such as conference talks,
+blog posts, exchange dashboards or protocol research notes, and English
+language records only. The grey literature is the most likely place for
+the review to be incomplete, and a reviewer who finds overlapping work
+there has the standing to say so. The project would rather publish that
+gap than imply a completeness it cannot claim.

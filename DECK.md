@@ -16,7 +16,7 @@ The ninety second demo script, which is a different artifact, is in
 **Arbitrum publishes throughput. It does not publish execution quality.**
 
 - Swaps cost more than their fee
-- No free, reproducible quality metric exists
+- No continuous per-swap quality index
 - Fee tables are not measurements
 - Price trackers report spot, not outcome
 
@@ -33,6 +33,15 @@ Speaker notes:
 > without reconstructing the price the event was measured against.
 > Sandwich studies are incident studies of specific attacks, not a
 > continuous index over ordinary flow.
+>
+> To be exact about what exists: there is published research on what a DEX
+> swap costs. Adams and colleagues measured slippage on Uniswap and split
+> it into benign and adversarial parts. There is a paper comparing
+> execution across layer two chains, including Arbitrum. There is a
+> multi-year measurement of MEV on Arbitrum. We did not discover the
+> question. What does not exist is the index: a continuously published,
+> per-swap distribution over a frozen universe, with the fee separated
+> from the rest of the cost, and a pre-trade tool built on it.
 
 ---
 
@@ -169,7 +178,7 @@ Speaker notes:
 - `Check`: pre-trade cost estimate, live
 - Published index on chain, testnets
 - Every publication kept on chain
-- External reimplementation wanted
+- External reimplementation task published
 - Every number in the repository
 
 Speaker notes:
@@ -193,7 +202,10 @@ Speaker notes:
 > The highest value thing that could happen to this project is somebody
 > else writing the metric a third time, in another language, and diffing
 > the outputs against ours. That is open, and it is the first thing we ask
-> for in the contribution guide.
+> for in the contribution guide. We did not leave it as a request: the
+> task is written down, with one pool, one block range, the input data,
+> the expected output and every precision rule. It can be carried out in
+> an afternoon, and a difference is worth more to us than agreement.
 
 **The live page:** <https://aihbusiness77-pixel.github.io/execution-index/>
 

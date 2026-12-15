@@ -6,7 +6,7 @@ Execution quality measurement for Arbitrum swaps.
 |---|---|
 | Project name | Execution Index |
 | Tagline | Quoted price vs realized price, measured. |
-| Spoken line (official) | Execution Index is the first public, reproducible measurement of how swaps actually execute on Arbitrum. |
+| Spoken line (official) | Execution Index is the first continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it. |
 | Spoken line (demo hook) | Most swaps quote a price. Execution Index shows what you will actually get. |
 | Product view | Check |
 | Repository | `execution-index` |
@@ -67,7 +67,7 @@ Confirmed from the official site: solo participation is allowed, existing projec
 
 Founder House phase ($235K, in person, São Paulo) is out of scope: it requires travel and the team has zero budget and no travel availability.
 
-Secondary path with the same artifact: Flashbots MEV Fellowship ($15K, rolling, no deadline), via one of the active Flashbots Research Proposals.
+Secondary path with the same artifact: the Flashbots research programme. Grant giving through FRP is paused, as read on December 15, 2026, so this is a collaboration path rather than a prize: an issue in `github.com/flashbots/mev-research` pointing at the public measurement. The earlier plan in this file, which treated it as a rolling $15,000 grant with a February 7 deadline, was wrong on both counts and is corrected in `docs/planning/FRP.md`.
 
 ## 5. Naming and language policy
 

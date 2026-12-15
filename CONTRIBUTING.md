@@ -24,12 +24,19 @@ universe, and the change has to be visible.
 - **An independent implementation of M1** in another language or by another
   person, on one pool over one day, with the outputs diffed. This is the
   single highest value contribution available and it is listed as open in
-  the methodology. The repository already contains a second implementation
-  written by the same author, in `validation/independent_m1.py`; it caught a
-  real arithmetic defect, and the test suite runs it on every push. It is
-  labelled as an internal cross check everywhere it appears, because it
-  cannot catch a misconception that the author holds twice. An external one
-  can.
+  the methodology. The task is written down, with the input data, the
+  expected output and every precision rule: see
+  [`docs/REPRODUCE-M1.md`](docs/REPRODUCE-M1.md). Clone the repository and
+  run it; nothing needs an account, a paid service or a private key. The
+  repository already contains a second implementation written by the same
+  author, in `validation/independent_m1.py`; it caught a real arithmetic
+  defect, and the test suite runs it on every push. It is labelled as an
+  internal cross check everywhere it appears, because it cannot catch a
+  misconception that the author holds twice. An external one can. A
+  pull request whose diff is not zero is a better contribution than one
+  whose diff is zero: a disagreement is a defect in this repository's
+  method or arithmetic, and the smallest disagreement is worth more than
+  the largest.
 - **A venue identification** for an address that is currently labelled
   unidentified, with the evidence: verified contract source, deployment
   registry, or observed behaviour.

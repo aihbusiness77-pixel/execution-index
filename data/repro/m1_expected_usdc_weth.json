@@ -1,0 +1,76 @@
+{
+  "fee_bps": 5.0,
+  "fee_ppm": 500,
+  "floor_rule": "notional_usd is the input amount in whole tokens times price_token_in_usd; the floor is notional_usd >= 100",
+  "from_block": 533063585,
+  "headline": {
+    "excess": {
+      "max": 5.439,
+      "mean": 0.3745,
+      "median": 0.2651,
+      "min": 0.0359,
+      "n": 2421,
+      "p10": 0.1193,
+      "p90": 0.7758,
+      "p99": 1.3647
+    },
+    "gross": {
+      "max": 10.439,
+      "mean": 5.3745,
+      "median": 5.2651,
+      "min": 5.0359,
+      "n": 2421,
+      "p10": 5.1193,
+      "p90": 5.7758,
+      "p99": 6.3647
+    },
+    "swaps": 2421,
+    "swaps_below_floor": 318,
+    "threshold_shares_pct": {
+      "worse_than_100bps": 0.0,
+      "worse_than_10bps": 0.0,
+      "worse_than_1bps": 3.4696,
+      "worse_than_50bps": 0.0,
+      "worse_than_5bps": 0.0413
+    }
+  },
+  "min_notional_usd": 100.0,
+  "percentile_rule": "nearest rank, index = ceil(fraction * n) - 1",
+  "pool_address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+  "rounding_rule": "one rounding at the end, to four decimal places, halves away from zero",
+  "rows_in": 2740,
+  "swaps_measured": 2739,
+  "task": "m1-usdc_weth",
+  "threshold_rule": "the shares are counted on the exact rational excess, not on the rounded value",
+  "to_block": 533113584,
+  "unfiltered": {
+    "excess": {
+      "max": 64.4444,
+      "mean": 0.3632,
+      "median": 0.2471,
+      "min": 0.0013,
+      "n": 2739,
+      "p10": 0.0369,
+      "p90": 0.76,
+      "p99": 1.3725
+    },
+    "gross": {
+      "max": 69.4444,
+      "mean": 5.3632,
+      "median": 5.2471,
+      "min": 5.0013,
+      "n": 2739,
+      "p10": 5.0369,
+      "p90": 5.76,
+      "p99": 6.3725
+    },
+    "swaps": 2739,
+    "threshold_shares_pct": {
+      "worse_than_100bps": 0.0,
+      "worse_than_10bps": 0.0365,
+      "worse_than_1bps": 3.2494,
+      "worse_than_50bps": 0.0365,
+      "worse_than_5bps": 0.1095
+    }
+  }
+}

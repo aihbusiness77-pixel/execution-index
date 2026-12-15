@@ -14,7 +14,7 @@ Each risk has an early warning signal, a mitigation, and a pivot. A pivot is a c
 - Likelihood: medium. The deep pools are already clean, so the interesting signal must come from tail pools, large sizes, limit hits and venue differences.
 - Signal: after P1, M1 shows a near zero spread on the tail sample too.
 - Mitigation: M3 and M5 do not depend on price impact, so a flat M1 still leaves a publishable result.
-- Pivot: reposition the paper from "where execution quality breaks" to "the first public baseline of execution quality on Arbitrum, and a method to detect its breakdown as it changes". This is a weaker but still legitimate contribution, and it matches the FRP-56 angle of value chains across L2 sequencing designs.
+- Pivot: reposition the paper from "where execution quality breaks" to "the first public baseline of execution quality on Arbitrum, and a method to detect its breakdown as it changes". This is a weaker but still legitimate contribution, and it fits the retail trader line of the FRP-56 angle of value chains across L2 sequencing designs.
 
 ## R3: Scope creep
 

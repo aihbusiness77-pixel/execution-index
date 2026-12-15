@@ -21,10 +21,11 @@ copied number goes stale the moment the collector commits a window.
 | The published snapshot, the row table, the release asset | Published and checked | Nothing |
 | The publication of the whole series | Published as `2026-12-15T095811Z`, 43 windows, 439,124 blocks, 174,030 swaps, its own release and an immutable row table | Nothing |
 | The paper, the deck, the figures, the `Check` page | Written, and every number in them is checked by the test suite | Nothing |
+| The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
 | The contract, the signer, the deployment | Compiled, tested on a local chain, ready to deploy | Testnet funds, which need a browser (H4) |
 | The Buildathon registration | Not done | An account (H2) |
 | The four official questions | Not asked | A person in the Arbitrum Discord (H3) |
-| The Flashbots application | Material is drafted | A person to submit it before February 7, 2027 (H6) |
+| The Flashbots proposal | Material is drafted, but the grant programme is paused | A person to open an issue in the Flashbots research repository, which is open (H6) |
 | The demo video | Scripted | A voice (H5) |
 
 Two things need a person today, and both are small: register for the
@@ -224,14 +225,30 @@ seen the project, and ask them the three questions it invites:
 
 The answers are in `METHODOLOGY.md` sections 4.1 to 4.3.
 
-## H6. The Flashbots application (by February 7, 2027)
+## H6. The Flashbots collaboration path (no deadline)
 
-The Flashbots Fellowship Rolling Applications are open and the deadline is
-earlier than the Buildathon's. The same artifact is reused: the paper,
-the dataset and the code.
+**The grant programme is paused.** The Flashbots research repository says on
+its front page: "grant giving through FRP is currently paused, but we remain
+open to collaboration through the program." The proposal template says the
+same: "FRP is currently paused, so new submissions will not be processed."
 
-Confirm the current terms and the application form at
-flashbots.net before February 7. Two questions to resolve:
+Earlier drafts of this file carried a deadline of February 7, 2027 and a
+$15,000 payout. Both were wrong, and both were corrected on December 15,
+2026 against the source. There is no deadline to miss, because
+applications are rolling, and there is no grant to apply for, because the
+programme is paused.
+
+What is still open is the collaboration path, and it is cheap: open an
+issue in `github.com/flashbots/mev-research` that points at the public
+measurement and asks whether it is useful for the Arbitrum arm of FRP-56.
+The process document says that "Opening or answering issues in this
+repository are ways to signal interest and demonstrate qualification as a
+contributor." One issue, one GitHub account, no form.
+
+The same artifact is reused: the paper, the dataset and the code. The
+proposal text, if the programme reopens, is in `docs/planning/FRP.md`,
+which also carries the literature review status and the two questions that
+were still open:
 
 - Does the Fellowship require a mainnet deployment? `DECISIONS.md` O5.
 - Is a measurement artifact eligible, or is it expected to be a product?
@@ -263,6 +280,39 @@ cannot catch a misconception that the author holds twice, because both
 implementations would be wrong in the same direction and the diff would be
 clean. An external one can, and it remains the highest value contribution
 available.
+
+**What changed on December 15, 2026: the request became a task.** It used
+to be a paragraph that an outsider would have had to turn into a task
+themselves, which in practice means it would not have been done. Now:
+
+| Part | Where |
+|---|---|
+| The specification, with every rule that changes a number | `docs/REPRODUCE-M1.md` |
+| The input: chain data only, 2,740 rows for one pool over one block range | `data/repro/m1_task_usdc_weth.csv` |
+| The expected per-swap output | `data/repro/m1_expected_usdc_weth.csv` |
+| The expected summary | `data/repro/m1_expected_usdc_weth.json` |
+| The check that the package is self-consistent | `python scripts/make_repro_task.py --verify` |
+| A third implementation, written differently, against every row | `tests/test_repro_task.py` |
+
+The expected values are the values the production pipeline produces for
+the same pool over the same range, so a disagreement is a disagreement
+about the production pipeline.
+
+**What this item still needs from a person.** Nothing is required, and
+that is the point of the change: the task can be handed to anybody with
+a repository and an afternoon. The only thing a person can add is the
+diff itself. The places worth posting it, in the order the project
+prefers them:
+
+1. The issue tracker of this repository, as an issue titled
+   "Independent M1 reimplementation: [your language]".
+2. The pull request route, which adds the implementation and the diff.
+3. The Flashbots research repository, if the answer to the question about
+   the measurement is wanted there too.
+
+Do not write the specification again when posting it. Link to
+`docs/REPRODUCE-M1.md` and let the file be the specification, so that
+there is one version of it rather than two.
 
 ## What is already done, for reference
 

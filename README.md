@@ -46,9 +46,17 @@ question:
 - **Sandwich studies** exist, but they are event studies of specific
   incidents, not a continuous index over ordinary flow.
 
-What is missing is the boring middle: a continuous, public, reproducible
-measurement of ordinary swap execution over a defined universe, with the
-method fixed in advance.
+Published research is close on some of this. Adams and colleagues measured
+what trading on a DEX costs, decomposed slippage into benign and
+adversarial components, and compared gas-adjusted execution across layer
+two chains; a public daily index of Uniswap activity covers Arbitrum as
+well. The review in [`paper/references.md`](paper/references.md) states
+what each of them measured and what they did not.
+
+What is missing is the boring middle: a continuously published, public,
+reproducible measurement of ordinary swap execution over a defined
+universe, with the fee separated from the rest of the cost, the method
+fixed in advance, and the result readable by the person about to trade.
 
 ## 3. Contribution
 
@@ -414,6 +422,25 @@ against the published summary, checks that the values shown by the Check
 page are the published values rather than stale copies, and checks that the
 figures on disk are exactly what the figure script produces.
 
+### Reproduce the metric yourself
+
+The project asks for one contribution more than any other: an
+implementation of M1 written by somebody else, whose output is diffed
+against ours. That request is now a task with an input, an expected
+output and every precision rule written down:
+
+```bash
+python scripts/make_repro_task.py --verify
+```
+
+The task is one pool over one block range on Arbitrum One: 2,740 rows of
+chain data in `data/repro/`, the expected per-swap output, and the
+expected summary. The specification is
+[`docs/REPRODUCE-M1.md`](docs/REPRODUCE-M1.md). A pull request whose diff
+is not zero is worth more than one whose diff is zero: a disagreement is
+a defect in this repository's method or arithmetic, and the smallest one
+is worth more than the largest.
+
 ## 9. Architecture
 
 ```
@@ -429,13 +456,15 @@ execution_index/
   dataset.py     The collected dataset: the live window plus the archive
   collector.py   Raw NDJSON collection
   snapshot.py    Dated snapshot, machine readable output and diffs
-scripts/         collect, compute, profiles, re-decode, fixtures, figures, pipeline
+scripts/         collect, compute, profiles, re-decode, fixtures, figures, pipeline,
+                 and the external reproduction task
 tests/           the offline test suite, including the golden fixtures
 validation/      a second implementation of M1, used as a cross check
 app/             Check, a static page with no backend
-data/            frozen universe, raw records, derived tables, fixtures
+data/            frozen universe, raw records, derived tables, fixtures,
+                 and the frozen external reproduction task
 snapshots/       dated published snapshots
-paper/           the paper source and its generated figures
+paper/           the paper source, its generated figures and its references
 ```
 
 Design constraints that shaped it:

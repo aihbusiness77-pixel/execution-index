@@ -53,12 +53,16 @@ if [ "$COLLECT" = "1" ]; then
   echo "5/5 checking the published numbers against the archive"
   "$PYTHON" scripts/verify_published.py
 else
-  echo "1/2 rebuilding the published numbers from the committed archive"
+  echo "1/3 rebuilding the published numbers from the committed archive"
   "$PYTHON" scripts/verify_published.py
 
   echo
-  echo "2/2 replaying the golden fixtures"
+  echo "2/3 replaying the golden fixtures"
   "$PYTHON" scripts/verify_fixtures.py
+
+  echo
+  echo "3/3 verifying the external reproduction task"
+  "$PYTHON" scripts/make_repro_task.py --verify
 fi
 
 echo

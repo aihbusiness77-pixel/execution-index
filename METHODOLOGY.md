@@ -23,6 +23,23 @@ The tracked universe is frozen in `data/pools.json` and is selected by a
 documented rule, not by its results. See `data/pools.json` for the inclusion
 criteria, the selection timestamp and the on-chain metadata of every pool.
 
+### 1.1 The questions this measurement answers
+
+The metric set exists to answer three questions. They are stated here so
+that a proposal, a paper or a collaborator can point at them without
+reading the whole document.
+
+| ID | Question | Answered by |
+|---|---|---|
+| RQ1 | What does a swap on Arbitrum One actually cost, beyond the fee the pool publishes, and how is that cost distributed across the flow? | M1, with the size curve of M2 |
+| RQ2 | How much of the downside a trader accepts is visible to anyone other than the trader? | M3 |
+| RQ3 | How much of the cost comes from the order of transactions inside a block, and does it differ across venues and trade sizes? | M4 and M5 |
+
+The three questions were fixed with the metric set at the pre-registration
+commit. This section restates them; it adds no definition, no threshold,
+no filter and no published number, and it is recorded in the change log
+below.
+
 ## 2. Definitions
 
 For a Uniswap V3 style swap executed on Arbitrum:
@@ -259,6 +276,22 @@ snapshot.
 An independent implementation of M1 by a second person or a second language,
 on at least one pool over one day, with the outputs diffed. Status: open.
 
+The task is written down, so that it can be carried out rather than
+merely requested. `docs/REPRODUCE-M1.md` states the metric as an
+executable specification, and the repository holds the input, the
+expected output and the rules: one pool, one block range, 2,740 rows of
+chain data, and the expected per-swap and summary values. The package is
+built by `scripts/make_repro_task.py` and checked by
+`scripts/make_repro_task.py --verify`, which recomputes the expected
+output from the committed input and compares it with the committed
+expected output. A test carries a third implementation, written with
+exact rational arithmetic and written differently from the production
+code, and compares it against every row of the expected table.
+
+The expected values are the values the production pipeline produces for
+the same pool over the same range, so a disagreement is a disagreement
+about the production pipeline.
+
 A second implementation by the same author now exists, in
 `validation/independent_m1.py`. It shares no code with the production
 package: it derives the event topic with its own Keccak-256, decodes the
@@ -312,6 +345,7 @@ reimplementation closes that gap, so the request for one stays open.
 | 2026-12-15 | The collection run dispatches the next one, the schedule becomes a backstop, and the window bound is raised to 50,000 blocks | GitHub delays scheduled workflows when the platform is busy, and the series was measured with gaps of more than an hour. The window bound is set well above the roughly 8,000 blocks that the chain advances in ten minutes, so that a cycle that is missed is covered by the next one. This changes when the measurement is taken, not what it measures: the gaps that the earlier schedule left are published as gaps, and the bound closes them |
 | 2026-12-15 | The threshold shares are counted on the exact values rather than on the published values | The published value of a shortfall is rounded once, to four decimal places, and the threshold shares were derived from those rounded values. A swap whose exact excess is 1.00004 basis points is worse than one basis point, and its published value of 1.0 is not. The comparison is now made on the exact rational value, which is what the definition says, and the published share is the share of the exact measurement. The change moves the share of swaps worse than one basis point from 22.507 percent to 22.509 percent over 114,125 headline swaps, because three swaps sit within half of the last published digit of the threshold. No definition, threshold, filter or fee treatment changed |
 | 2026-12-15 | The archived windows collected before December 15 were converted so that every integer amount is a decimal string | The collector wrote the amounts as JSON numbers until the policy in D32 was implemented, so the early windows held two forms of the same field and a reader whose parser maps numbers to doubles would lose the last digits of the amounts in them. The conversion is lossless and it is checked rather than asserted: every record is read as an integer, the rewritten record is read again, and the two are compared field by field before the window is put in place. The published measurement did not move: the row table of the publication is byte identical before and after, with the same SHA-256, and the archive costs 2,244 bytes more, which is 0.01 percent. No definition, threshold, filter, fee treatment or published number changed |
+| 2026-12-15 | Section 1.1 states the three research questions the metric set answers | The questions were already fixed with the metric set at the pre-registration commit and are implied by the paper's opening, but they were never written down in one place. A collaborator, a proposal or a judge should not have to infer them from five metric definitions. The section restates them and points at the metric that answers each one. No definition, threshold, filter, fee treatment or published number changed, and the pre-registration commit and its tag are unchanged |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count

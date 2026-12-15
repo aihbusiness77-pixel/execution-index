@@ -49,7 +49,9 @@ knowledge, not published continuously for ordinary flow. Existing public
 data is abundant and mostly unusable for this question: price trackers
 report spot and volume, pool explorers show the raw event, aggregator APIs
 quote routes, and sandwich studies are event studies of specific incidents
-rather than an index over ordinary flow.
+rather than an index over ordinary flow. The closest published work is
+reviewed in [`references.md`](references.md), which also records the two
+claims this paper withdrew after that review.
 
 This paper presents **Execution Index**, a continuous, public,
 reproducible measurement of ordinary swap execution over a defined universe
@@ -78,29 +80,59 @@ a long series.
 
 # 2. Position of this work
 
-We position Execution Index against three kinds of existing work.
+The full review, with every source verified against its publisher, is
+[`references.md`](references.md). This section states the position.
 
-**Price and volume trackers** (GeckoTerminal, DexScreener, and similar)
-answer "what is the price and how much traded". They do not measure the
-realized outcome of individual executions against the price that was quoted
-to the trader, and they do not separate the fee from the rest of the cost.
+**Transaction cost analysis in finance** supplies the discipline rather
+than the setting. Implementation shortfall [R1] is the difference between
+the price a decision was taken at and the price the execution obtained,
+and the argument of that literature is that it should be decomposed and
+distributed rather than averaged. Almgren and Chriss [R2] separate the
+cost into a temporary and a permanent component, and Kyle [R3] gives the
+market impact of a trade. Execution Index applies this to an AMM swap,
+where the impact curve is deterministic rather than estimated, and where
+the reference price is reconstructible because a pool's price only changes
+when a swap touches it [R5].
 
-**Pool explorers and raw event archives** answer "what happened in this
-swap". They show the Swap event but do not reconstruct the reference price
-that the swap was measured against. Reconstructing that reference is the
-whole problem: without it, the event cannot be scored.
+**Automated market maker research** explains the shape of the cost but not
+its distribution. The liquidity and price accuracy literature [R6], [R7],
+[R8], [R9] explains why the depth that serves a large trade is not the
+depth that appears on a quote, and the optimal execution work [R10]
+derives the impact curve for an AMM. None of it publishes what ordinary
+flow actually paid, per swap, on a rollup.
 
-**Sandwich and MEV studies** answer "was this transaction attacked". They
-are incident studies, often on a single victim, and they require trace or
-archive access that public endpoints do not provide. Execution Index does
-not claim sandwich attribution. It reports a measurable proxy, the
-intra-block ordering effect, and says so plainly.
+**Decentralized exchange cost measurement** is the closest prior work, and
+it is close. Berg and colleagues found that nearly 30 percent of analysed
+trades execute at an unfavourable rate [R11]. Adams and colleagues
+measured the cost of trading on a DEX for two Uniswap pools on Ethereum,
+using quoted prices from the Uniswap interface, decomposed slippage into
+benign and adversarial components, and introduced a reordering slippage
+measure that needs no quoted price and no mempool [R12]. Austin Adams then
+compared gas-adjusted execution on layer two chains, including Arbitrum
+[R13]. These are careful measurements and the present work does not claim
+to have discovered the question.
 
-Execution Index is closest in spirit to the transaction cost analysis and
-implementation shortfall literature in finance, applied to on-chain AMM
-swaps. It borrows the discipline of that literature: a reference price, a
-signed shortfall, a decomposition into components, and a published
-distribution rather than a summary statistic.
+**The gap is the difference between a measurement and an index.** R12
+measures two pools, on one chain, at a point in time, against a reference
+price taken from a user interface, without separating the disclosed fee
+from the rest of the cost. R13 compares execution across chains at the
+chain level. R27 publishes a daily index of Uniswap activity across
+networks, with the day as its unit and adoption as its content. What is
+not published, to the best of this review, is a continuously published,
+per-swap execution quality distribution on a layer two chain over a
+frozen, documented universe, with the fee separated from the rest of the
+cost, the method pre-registered before the numbers, the reference price
+reconstructed from the chain, and the distribution delivered to the person
+about to trade.
+
+Two claims were withdrawn as a result of this review, and one of them
+was in this paper's own first draft. "The first public measurement of how
+swaps execute on Arbitrum" is not supportable: R13 measures execution on
+layer two chains and R18 measures MEV on Arbitrum over nearly three
+years. The defensible claim is narrower and still worth making: the first
+continuously published, pre-registered, per-swap execution quality index
+on Arbitrum One, with the fee separated from the rest of the cost.
+`DECISIONS.md` D37 records the correction.
 
 # 3. Data
 
@@ -673,6 +705,7 @@ the contribution guide.
 | One window, starting in December 2026 | No historical periods, so seasonal and regime effects are not visible. This is a bootstrap result. |
 | Profile decoders are a measurement technique, not a proof | Positions are discovered on one half of the window and validated on the disjoint other half, and the held-out consistency rate is published. |
 | The on-chain publication is on testnets | It is an attestation that the publication was made deliberately, not a mainnet deployment. The measurement is on Arbitrum One and the attestation names the network it is on. |
+| The literature review is not systematic | The review in `references.md` searched arXiv and Crossref and did not survey grey literature, so a closer prior work may exist in conference talks, blog posts, dashboards or protocol notes. The novelty claim is narrowed to what the review supports, and `DECISIONS.md` D37 records the two claims it withdrew. |
 
 # 7. Reproducibility
 
@@ -724,7 +757,29 @@ anything if the two disagree. It writes plain SVG with no dependencies and
 no timestamps, so the files in `paper/figures/` are byte identical to what
 the script produces, and the test suite checks that.
 
-## 7.1 The publication on chain
+## 7.1 The independent reimplementation task
+
+Reproducibility that only the author can demonstrate is not much of a
+reproducibility claim. The project therefore asks for an implementation
+of M1 written by somebody else, and the request is written down as a
+task rather than left as an invitation.
+
+`docs/REPRODUCE-M1.md` is the specification: one pool over one block
+range on Arbitrum One, the input file in `data/repro/`, the expected
+per-swap output and the expected summary, and every rule that changes a
+number, including the exact rational arithmetic, the single rounding at
+the end, the nearest rank percentile and the counting of the threshold
+shares on the exact values rather than on the rounded ones. The expected
+values are the values the production pipeline produces for that pool over
+that range.
+
+A test in the suite carries a third implementation, written with exact
+rational arithmetic and written differently from the production code, and
+compares it against every row of the expected table. A disagreement is
+treated as a defect in this paper's method, not as a failure by whoever
+reports it.
+
+## 7.2 The publication on chain
 
 A measurement that exists only in one repository can be argued with, and the
 argument is always about whether the numbers were produced honestly. The
@@ -765,6 +820,15 @@ trader can see: it is a private executor. A public measurement of realized
 execution quality is therefore not a complement to what traders already
 know. On Arbitrum One, it is a large part of what they can know.
 
+The claim is narrow on purpose. The review in
+[`references.md`](references.md) found prior work that measured swap costs
+on Ethereum, compared execution across layer two chains, and measured MEV
+on Arbitrum over years. What this work adds is not the existence of the
+question. It is a continuously published, pre-registered, per-swap index
+over a frozen universe on Arbitrum One, with the disclosed fee separated
+from the rest of the cost, the reference price reconstructed from the
+chain, and the distribution handed to the trader before the trade.
+
 # Appendix A. Metric definitions in brief
 
 Full definitions, thresholds, filters and the change log are in
@@ -783,3 +847,11 @@ Full definitions, thresholds, filters and the change log are in
 | Headroom | The distance between the trader's output bound and the output the swap produced, in basis points of the realized output. |
 | Notional floor | 100 US dollars, applied identically to every pool and venue, fixed before the final numbers were published. |
 | Reporting thresholds | 1, 5, 10, 50 and 100 basis points, fixed before the final numbers were published, all always reported. |
+
+# References
+
+The full reference list, with the search that produced it and the limits
+of that search, is in [`references.md`](references.md). Every source in it
+was read from its publisher or from its arXiv record on December 15, 2026.
+The references are numbered `R1` to `R30` there, and this paper cites them
+by that number.

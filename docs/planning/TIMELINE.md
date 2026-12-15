@@ -11,7 +11,7 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Feb 28, 2027 | Buildathon build window closes | Official site |
 | Mar 1, 2027 | Submission deadline and registration close | Official site |
 | Mar 8, 2027 | Results announced | Official site |
-| Rolling | Flashbots Fellowship applications | Flashbots grants terms |
+| Rolling | Flashbots Fellowship applications | Flashbots grants terms, read December 15, 2026: grant giving through FRP is paused, applications are rolling |
 
 ## Internal milestones
 
@@ -34,6 +34,8 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Dec 15 | The storage rule fixed in advance | The archive passes 500 MB, the calldata is dropped from the new windows, the row table moves to a release | P1.6 | Done, `DECISIONS.md` D27 to D29 |
 | Dec 15 | The index published on chain | The contract is compiled, tested on a local chain and ready to deploy | P3.6 | Done, the deployment waits for testnet funds, which need a browser |
 | Dec 15 | The archive publishes what it costs | The size, the bytes a record costs, the rate of the chain and the day the threshold arrives are in every snapshot | P1.6 | Done, `DECISIONS.md` D31 |
+| Dec 15 | The literature review | Thirty references, every one verified against its publisher or its arXiv record, with the search method and its gaps stated | P2.5 | Done, `paper/references.md`, and it narrowed the novelty claim and withdrew two of them |
+| Dec 15 | The independent reimplementation request becomes a task | An input, an expected output, every precision rule written down, and a third implementation checking the package | P1.2 | Done, `docs/REPRODUCE-M1.md` and `data/repro/` |
 | Dec 17 | Scheduled collector live | Ten minute cycle, first week uninterrupted | P0.2, GitHub Actions quota | Running, the chain dispatches itself and the schedule is the backstop |
 | Dec 20 | Official rules questions answered | O1 to O4 closed in `DECISIONS.md` | Founder action | Open |
 | Dec 21 | M3 validated against a second implementation | Precision and recall reported | P1.2 | Open, the highest value contribution |
@@ -45,10 +47,10 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Jan 25 | README complete, paper draft complete | Every number maps to script and commit | P2.3, P2.5 | Open |
 | Jan 25 | `reproduce.sh` verified from fresh clone | Byte identical output | P2.2 | Open, the contract is now tested against the archive |
 | Jan 26 | `Check` v1 usable | Three clicks to a result | P3.1 | Done, the page exists and its values are tested |
-| Jan 26 | FRP decision locked | O5 closed | P3.5 | Open |
+| Jan 26 | FRP decision locked | O5 closed | P3.5 | Open, and the programme it targets is paused, so the decision is a collaboration move rather than an application |
 | Feb 1 | Demo script rehearsed twice | 90 seconds, no dead air | P3.2 | Open, the script is drafted in the README |
-| Feb 5 | Q&A bank complete | 12 hostile questions answered from memory | P3.3 | Open |
-| Feb 7 | **Flashbots FRP application submitted** | Confirmation received | P3.5 | Open |
+| Feb 5 | Q&A bank complete | 17 hostile questions answered from memory | P3.3 | Open, the bank has 17 questions in `RANK-KIT.md` and needs a rehearsal with a stranger |
+| Feb 7 | Flashbots research repository issue opened | The measurement is in front of the team that owns the question | P3.5 | Open, no deadline is missed if it slips |
 | Feb 7 | Both testnet deployments live | Addresses in README | P3.6 | Open |
 | Feb 8 | Buildathon window opens | Workshops attended | P4.1 | Open |
 | Feb 15 | Second and third snapshots published | Continuity visible | P4.2 | Open |
