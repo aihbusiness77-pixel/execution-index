@@ -753,7 +753,19 @@ def _row_diff(rows: list[dict]) -> dict[str, Any]:
     if not os.path.exists(path):
         path = os.path.join("data", "derived", "swaps.csv")
     if not os.path.exists(path):
-        return {"compared": 0, "differences": 0, "note": "the published rows are missing"}
+        # The shape of the report does not depend on whether the published
+        # rows are in the working tree. The row table is a release asset
+        # rather than a committed file, so a fresh checkout does not have
+        # it, and a reader of the report should not have to guess which
+        # keys are missing.
+        return {
+            "compared": 0,
+            "differences": 0,
+            "worst_difference_bps": 0.0,
+            "tolerance_bps": TOLERANCE,
+            "sample": [],
+            "note": "the published rows are missing",
+        }
 
     published_rows: dict[tuple[str, str, int], dict] = {}
     with open_text(path) as handle:

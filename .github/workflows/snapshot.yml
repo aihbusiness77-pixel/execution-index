@@ -25,7 +25,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: write
+  # Its own group, not the one the collector uses. The collector holds its
+  # lock for the minutes it takes to collect and to commit, and it
+  # dispatches itself every ten minutes. With a shared group the pending
+  # snapshot was replaced by the next dispatch and never ran: the daily
+  # snapshot was cancelled, twice, and the series had no daily record.
+  # A conflict between the two jobs is handled by the rebase below.
+  group: snapshot
   cancel-in-progress: false
 
 jobs:
@@ -76,6 +82,12 @@ jobs:
             # is not thrown away because of that.
             if ! git push; then
               git pull --rebase origin main
+              # The archive may have grown while the snapshot was being
+              # computed, so the index is rebuilt from the rebased tree
+              # and the commit is amended before it is pushed again.
+              python scripts/archive_raw.py --reindex --archive data/archive
+              git add data/archive/index.json
+              git commit --amend --no-edit
               git push
             fi
           fi

@@ -55,6 +55,20 @@ def run_validation(output: str) -> dict:
         return json.load(handle)
 
 
+def published_rows_present() -> bool:
+    """Whether the published row table is in the working tree.
+
+    The row table is a release asset rather than a committed file, so a
+    fresh checkout does not have it. The cross check of the statistics
+    runs either way; the check of the rows runs when the table is there,
+    and the CI downloads it from the release so that it runs there too.
+    """
+    for name in ("swaps.csv.xz", "swaps.csv"):
+        if os.path.exists(os.path.join(ROOT, "data", "derived", name)):
+            return True
+    return False
+
+
 class TestIndependentReimplementation(unittest.TestCase):
     def test_the_local_keccak_is_keccak(self) -> None:
         # The validation module derives the event topic with its own
@@ -86,12 +100,14 @@ class TestIndependentReimplementation(unittest.TestCase):
             "the independent implementation disagrees with the published rows",
         )
         self.assertEqual(
-            report["row_diff"]["compared"],
-            published["M1"]["unfiltered_gross"]["n"],
-        )
-        self.assertEqual(
             report["independent_m1"]["headline"],
             published["M1"]["swaps_above_floor"],
+        )
+        if not published_rows_present():
+            self.skipTest("the published row table is not in the working tree")
+        self.assertEqual(
+            report["row_diff"]["compared"],
+            published["M1"]["unfiltered_gross"]["n"],
         )
 
     def test_every_published_row_is_the_rounded_exact_value(self) -> None:
@@ -99,6 +115,8 @@ class TestIndependentReimplementation(unittest.TestCase):
         # rational values, so no published row may differ from the
         # independent implementation by more than half of the last
         # published digit.
+        if not published_rows_present():
+            self.skipTest("the published row table is not in the working tree")
         with tempfile.TemporaryDirectory(prefix="execution-index-validation-") as directory:
             report = run_validation(os.path.join(directory, "independent_m1.json"))
 

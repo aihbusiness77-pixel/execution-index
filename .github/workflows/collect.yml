@@ -36,15 +36,20 @@ permissions:
   # The dispatch of the next run needs this.
   actions: write
 
-concurrency:
-  group: write
-  cancel-in-progress: false
-
 jobs:
   collect:
     name: Collect and publish
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # The lock is on the job that writes, not on the workflow. The job
+    # that dispatches the next run waits for the next ten minute
+    # boundary, and it used to hold this lock while it waited, which
+    # starved the daily snapshot: the snapshot was pending, the next
+    # dispatch replaced it, and the snapshot never ran. The write lock is
+    # only held for the minutes it takes to collect and to commit.
+    concurrency:
+      group: write
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,17 +113,28 @@ jobs:
             fi
           fi
 
-      - name: Dispatch the next collection
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  dispatch:
+    name: Dispatch the next collection
+    needs: collect
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for the next ten minute boundary
         run: |
           # Wait for the next ten minute boundary, so the windows are
           # aligned and the chain of runs does not run faster than the
-          # chain itself.
+          # chain itself. The wait is here, in a job that does not hold
+          # the write lock, so that the daily snapshot is not kept out of
+          # the queue while the chain waits.
           now=$(date -u +%s)
           next=$(( (now / 600 + 1) * 600 ))
           sleep $(( next - now ))
+
+      - name: Dispatch the next collection
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
           gh api --method POST \
             "repos/${{ github.repository }}/actions/workflows/collect.yml/dispatches" \
             -f ref=main

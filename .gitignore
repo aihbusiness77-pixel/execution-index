@@ -60,7 +60,13 @@ data/raw/selector_lookup.json
 # nothing else, and it is never committed.
 .secrets/
 
-# Build and packaging
-build/
-dist/
+# Build and packaging.
+#
+# The rule is anchored at the root, so it does not swallow the compiled
+# contract artifact under contracts/build, which is committed: the CI
+# recompiles the contract and compares the result with the committed one.
+# A committed artifact that is not committed is an artifact that nobody
+# checks.
+/build/
+/dist/
 *.whl

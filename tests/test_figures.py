@@ -43,8 +43,8 @@ class TestFigures(unittest.TestCase):
             cls.summary = json.load(handle)
         cls.windows = cls.summary.get("dataset", {}).get("window_names") or []
 
-    def regenerate(self) -> dict[str, str]:
-        """Run the figure script into a temporary directory.
+    def build_rows(self, directory: str) -> str:
+        """Rebuild the published row table from the archive.
 
         The row table is not committed to the repository: it is a release
         asset, because the series grows by about a hundred thousand rows a
@@ -53,8 +53,6 @@ class TestFigures(unittest.TestCase):
         same thing a reader would do, and that also checks that the
         committed figures can be rebuilt from the archive alone.
         """
-        directory = tempfile.mkdtemp(prefix="execution-index-figures-")
-        self.addCleanup(shutil.rmtree, directory, True)
         rows = os.path.join(directory, "swaps.csv.xz")
         computed = subprocess.run(
             [
@@ -73,6 +71,13 @@ class TestFigures(unittest.TestCase):
             text=True,
         )
         self.assertEqual(computed.returncode, 0, computed.stderr)
+        return rows
+
+    def regenerate(self) -> dict[str, str]:
+        """Run the figure script into a temporary directory."""
+        directory = tempfile.mkdtemp(prefix="execution-index-figures-")
+        self.addCleanup(shutil.rmtree, directory, True)
+        rows = self.build_rows(directory)
         result = subprocess.run(
             [
                 sys.executable,
@@ -162,7 +167,8 @@ class TestFigures(unittest.TestCase):
         # quietly disagree with the published numbers.
         directory = tempfile.mkdtemp(prefix="execution-index-figures-bad-")
         self.addCleanup(shutil.rmtree, directory, True)
-        summary_path = os.path.join(directory, "summary.json")
+        rows = self.build_rows(directory)
+        summary_path = os.path.join(directory, "broken-summary.json")
         with open(summary_path, "w", encoding="utf-8") as handle:
             broken = json.loads(json.dumps(self.summary))
             broken["M1"]["excess_beyond_disclosed_fee"]["median"] = 99.0
@@ -173,6 +179,8 @@ class TestFigures(unittest.TestCase):
                 SCRIPT,
                 "--summary",
                 summary_path,
+                "--rows",
+                rows,
                 "--out",
                 os.path.join(directory, "figures"),
             ],

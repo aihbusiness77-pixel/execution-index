@@ -34,6 +34,30 @@ jobs:
       - name: Check the Python version
         run: python --version
 
+      - name: Download the published row table
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The published row table is a release asset rather than a
+          # committed file, so a fresh checkout does not have it. The
+          # checks that compare every published row against an
+          # independent implementation need it, so it is downloaded from
+          # the release that carries it. The download is not fatal: a
+          # publication that has not been released yet simply skips those
+          # checks, and the digest in the published snapshot is checked
+          # whenever the file is there.
+          date=$(python - <<'PY'
+          import json
+          with open("data/derived/summary.json", encoding="utf-8") as handle:
+              print(json.load(handle).get("dataset", {}).get("date", ""))
+          PY
+          )
+          if [ -n "$date" ]; then
+            gh release download "data-$date" --pattern "swaps.csv.xz" --dir data/derived \
+              || echo "the release data-$date does not carry the row table yet"
+          fi
+          ls -l data/derived/ || true
+
       - name: Run the test suite
         run: python -m unittest discover -s tests -v
 
@@ -43,7 +67,7 @@ jobs:
       - name: Check that the published venue registry matches the code
         run: python scripts/build_venues.py --check
 
-      - name: Check that the published row table matches its published digest
+      - name: Check that the metrics survive the loss of the transaction calldata
         run: python scripts/check_calldata_pruning.py
 
       - name: Check that the published numbers are reproduced from the archive
