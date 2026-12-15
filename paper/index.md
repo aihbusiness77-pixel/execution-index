@@ -646,7 +646,7 @@ the contribution guide.
 | Public endpoints have no archive state and no traces | No counterfactual replay, no exact sandwich attribution, no historical quote reconstruction. M4 is a proxy and is labelled as one. |
 | The reference price assumes the pool price only changes on swaps | Holds for Uniswap V3 style pools, which is what the universe contains. It would not hold for a pool with a different price mechanism. |
 | The fee could not be read on chain for 898 swaps | The effect is bounded in section 5.7 and moves the median by at most 0.099 basis points. |
-| The trader's own bound is unrecoverable for 98.9 percent of swaps | Bounds the reach of M3. The coverage figure is the headline of M3, not a footnote. |
+| The trader's own bound is unrecoverable for 98.03 percent of swaps | Bounds the reach of M3. The coverage figure is the headline of M3, not a footnote. |
 | Venue inference uses the transaction target | A share of swaps cannot be attributed to a named venue. The unlabelled share is published. |
 | The universe is 47 pools selected by volume | It is not the whole market, and the low volume tail is deliberately small. The selection rule is published and the universe is frozen. |
 | USD notional uses a public price source | Notional bucketing is approximate for volatile assets. The price is refreshed at collection time. |
@@ -706,11 +706,11 @@ the script produces, and the test suite checks that.
 # 8. Conclusion
 
 On Arbitrum One, the median swap on a liquid concentrated liquidity pool
-costs 5.3 basis points, of which 5 basis points is the fee the pool
-publishes. The remaining 0.38 basis points is the median, but the
-distribution is the story: one swap in six pays more than a basis point
-beyond the fee, and the tail reaches twenty-nine basis points in ordinary
-trade sizes.
+costs 5.34 basis points, of which 5 basis points is the fee the pool
+publishes. The remaining 0.43 basis points is the median, but the
+distribution is the story: 18% of swaps pay more than a basis point
+beyond the fee, and the tail reaches 44.9 basis points in ordinary trade
+sizes.
 
 Two findings are, in our judgement, the more transferable ones. The first
 is that intra-block ordering is a minor component on this universe, which

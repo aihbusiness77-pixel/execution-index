@@ -555,24 +555,26 @@ vectors, and against a reference implementation when one is installed.
 
 ## 12. Demo script
 
-Ninety seconds.
+Ninety seconds. Every number in it is the published one, and the published
+one is checked against the archive by the test suite.
 
 > On Arbitrum, a trader sees a quoted price and a fee. Neither is a
 > measurement of what the trade will cost. Execution Index measures it.
 >
-> Here is one collection window on Arbitrum One: 19,913 blocks, about
-> eighty-three minutes, 4,796 swaps. The median swap costs 5.3 basis points
-> gross. That is almost exactly the fee, because the dominant pool tier
-> charges 5 basis points. Remove the fee the pool publishes, and the median
-> swap costs 0.38 basis points more than the quoted price. But one swap in
-> six costs more than a basis point, and one in a hundred costs more than
-> five.
+> Here is the published series on Arbitrum One: 79,393 blocks, about six
+> hours of chain, 25,885 swaps in 39 pools, no gap in the coverage. The
+> median swap costs 5.34 basis points gross. That is almost exactly the
+> fee, because the dominant pool tier charges 5 basis points. Remove the
+> fee the pool publishes, and the median swap costs 0.43 basis points more
+> than the quoted price. But 18% of swaps cost more than a basis point
+> beyond that fee, and one in a hundred costs more than five.
 >
 > Now the part that surprised us. We tried to read the slippage bound each
-> trader set. We could recover it for 1.1% of swaps. The rest of Arbitrum
-> routes through private executors that do not publish an interface. For the
-> trades we can read, a quarter set no bound at all, and of those that did,
-> 93% received exactly the floor they asked for.
+> trader set. We could recover it for 1.97% of swaps. The rest of Arbitrum
+> routes through private executors that do not publish an interface. For
+> the trades we can read, 12% set no bound at all, and of those that did,
+> 87% received at least the floor they asked for, and not one received
+> less.
 >
 > So on Arbitrum, protection is mostly not a number. It is a private
 > executor. We publish the distribution instead, every window, from public
@@ -593,12 +595,12 @@ Ninety seconds.
 | The Check page, with its values checked against the published data | Done |
 | The submission deck and the paper's figures | Done, `DECK.md` and `paper/figures/`, both tested |
 | The dataset layer: the archive is the database, the gaps are published | Done |
-| Continuous scheduled collection | Awaiting a repository to run it in |
-| Long series across regimes | Requires the collection to run |
+| Continuous scheduled collection | Running, every ten minutes, dispatching itself, with the schedule as the backstop |
+| Long series across regimes | Running: the series grows every cycle, and each publication covers the whole series |
 | A second implementation of M1, used as a cross check | Done, in `validation/`, and it runs on every push |
 | An external reimplementation of M1 | Open |
 | The paper | Written, at `paper/index.md`, with three generated figures |
-| Testnet deployments | Planned |
+| The index published on chain | The contract is compiled, tested on a local chain and ready to deploy; the deployment waits for testnet funds, which need a browser |
 
 ## 14. Known limitations
 
@@ -608,8 +610,9 @@ that matter most:
 - **No archive state and no traces on public endpoints.** The ordering
   effect is a proxy for intra-block adverse selection. It cannot be
   attributed to a specific attacker transaction.
-- **The trader's own bound is mostly not recoverable.** 98.9% of swaps in
-  this window route through unpublished private executors.
+- **The trader's own bound is mostly not recoverable.** 98.03% of the
+  headline swaps in this publication route through unpublished private
+  executors.
 - **Venue labels are inferred from the transaction target.** A share of
   swaps cannot be attributed to a named venue.
 - **The dataset starts in December 2026.** No historical periods, so

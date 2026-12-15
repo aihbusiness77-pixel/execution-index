@@ -72,20 +72,23 @@ Speaker notes:
 - p99: 4.8266 bps
 - Worst ordinary trade: 44.9082 bps
 - 18.027% pay over one basis point
+- Gross, including the pool fee: median 5.3427 bps
 
-Series: 2026-12-15, blocks 533063508 to 533142813, 39 pools, 17,685 swaps
+Series: 2026-12-15, 79,393 blocks with no gap, 39 pools, 17,685 swaps
 above the pre-registered 100 USD floor.
 
 Speaker notes:
 
 > Five collection windows on Arbitrum One, one day of continuous
 > collection: twenty five thousand eight hundred and eighty five swaps,
-> thirty nine pools, no missing blocks.
+> thirty nine pools, seventy nine thousand three hundred and ninety three
+> blocks, no missing blocks.
 >
 > The median swap costs 0.4349 basis points more than the quoted price,
 > beyond the fee the pool publishes. The p90 is 1.409. The p99 is 4.8266.
 > The worst trade in an ordinary size bucket is 44.9082 basis points, which
-> is more than the median trade pays in total.
+> is more than the median trade pays in total. In gross terms the median
+> swap costs 5.3427 basis points, and five of those are the fee.
 >
 > The distribution is the finding, not the median. One swap in five costs
 > more than a basis point beyond the published fee. One in a hundred costs
