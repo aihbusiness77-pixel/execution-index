@@ -64,7 +64,7 @@
    *
    * Addresses, fee tiers, protocols, and total USD reserves come from
    * data/pools.json. quote1Per0 is the pool mid after the last Swap event
-   * observed for that pool in the published raw window, expressed as token1
+   * observed for that pool in the published collection windows, expressed as token1
    * per token0. quoteBlock records the block from which that quote came.
    */
   const POOLS = Object.freeze([
@@ -529,7 +529,7 @@
     /*
      * Model:
      * 1. The quoted price is the selected pool's static snapshot mid. It is a
-     *    reference from the published raw window, not a live quote.
+     *    reference from the published collection windows, not a live quote.
      * 2. The selected pool's fee tier contributes feePpm / 100 bps.
      * 3. Price impact uses a constant-product planning approximation. Half of
      *    the published total USD reserve is assigned to each side, giving an

@@ -86,7 +86,7 @@ artifacts:
 | Excess percentiles (median, p90, p99) | `data/derived/summary.json`, M1 `excess_beyond_disclosed_fee` |
 | Threshold shares | `data/derived/summary.json`, M1 `excess_threshold_shares_pct` |
 | Pool addresses, fee tiers, reserves, token pairs | `data/pools.json` |
-| Pool mids | The last observed `sqrtPriceX96` per pool in the published raw window |
+| Pool mids | The last observed `sqrtPriceX96` per pool in the published collection windows |
 | Token prices | `data/prices.json` |
 
 ## Validation
