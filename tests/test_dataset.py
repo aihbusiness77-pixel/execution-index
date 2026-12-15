@@ -147,6 +147,62 @@ class TestDataset(unittest.TestCase):
         self.assertGreaterEqual(coverage["windows"], 1)
         self.assertEqual(coverage["gap_blocks"], 0)
 
+    def test_the_cost_of_the_archive_is_measured(self) -> None:
+        coverage = dataset.coverage(None, ARCHIVE, None, "2026-12-15")
+        storage = coverage["storage"]
+        self.assertGreater(storage["archive_bytes"], 0)
+        self.assertGreater(storage["stored_records"], 0)
+        self.assertGreater(storage["bytes_per_record"], 0)
+        self.assertGreater(storage["bytes_per_block"], 0)
+        self.assertGreater(storage["marginal_bytes_per_block"], 0)
+        # The rate of the chain is measured, not assumed, and the
+        # projection follows from it.
+        self.assertGreater(storage["seconds_per_block"], 0)
+        self.assertGreater(storage["blocks_per_day"], 0)
+        self.assertGreater(storage["bytes_per_day"], 0)
+        self.assertIsNotNone(storage["chain_rate_source"])
+
+    def test_the_projection_is_anchored_on_the_date(self) -> None:
+        early = dataset.coverage(None, ARCHIVE, None, "2026-12-15")["storage"]
+        late = dataset.coverage(None, ARCHIVE, None, "2027-02-01")["storage"]
+        self.assertEqual(early["archive_bytes"], late["archive_bytes"])
+        self.assertEqual(early["bytes_per_day"], late["bytes_per_day"])
+        self.assertGreater(early["days_to_deadline"], late["days_to_deadline"])
+        self.assertGreater(
+            early["projected_bytes_at_deadline"],
+            late["projected_bytes_at_deadline"],
+        )
+
+    def test_the_rate_of_the_chain_is_measured_from_the_windows(self) -> None:
+        # Two windows that record the head of the chain and its timestamp
+        # measure the chain's rate between them, without a wall clock.
+        write_window(
+            os.path.join(self.raw, "swaps_20260101T000000Z.ndjson"),
+            [record(100)],
+            {
+                "from_block": 100,
+                "to_block": 100,
+                "records": 1,
+                "head_block": 1000,
+                "head_timestamp": 1000,
+            },
+        )
+        write_window(
+            os.path.join(self.raw, "swaps_20260101T010000Z.ndjson"),
+            [record(200)],
+            {
+                "from_block": 200,
+                "to_block": 200,
+                "records": 1,
+                "head_block": 1600,
+                "head_timestamp": 1060,
+            },
+        )
+        storage = dataset.coverage(self.raw, self.archive, None, "2026-12-15")["storage"]
+        # Six hundred blocks in sixty seconds is ten blocks a second.
+        self.assertAlmostEqual(storage["blocks_per_day"], 864000.0, places=3)
+        self.assertIn("the heads recorded in the windows", storage["chain_rate_source"])
+
     def test_an_xz_window_is_read(self) -> None:
         window = os.path.join(self.raw, "swaps_20260101T020000Z.ndjson")
         write_window(window, [record(300)], {"from_block": 300, "to_block": 300, "records": 1})

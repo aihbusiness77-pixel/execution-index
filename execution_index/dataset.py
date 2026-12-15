@@ -20,11 +20,13 @@ it orders. The metrics decide what a record means.
 
 from __future__ import annotations
 
+import datetime
 import gzip
 import json
 import lzma
 import os
 from bisect import bisect_right
+from statistics import median
 from typing import Any, Iterator
 
 RAW_SUFFIX = ".ndjson"
@@ -33,6 +35,16 @@ ARCHIVE_SUFFIXES = (".ndjson.gz", ".ndjson.xz")
 # How many identities are kept while de-duplicating. The set is pruned
 # after every window, so the limit only decides how often that happens.
 PRUNE_LIMIT = 50_000
+
+# The storage rule, fixed before the measurement rather than after it.
+# When the archive passes this size, the transaction calldata is dropped
+# from the windows collected after that date. See DECISIONS.md D27 for the
+# rule and D31 for the measurement that fixed it.
+STORAGE_THRESHOLD_BYTES = 500 * 1024 * 1024
+
+# The day the submission has to be in. The archive is projected against
+# it, because the archive has to be clonable by then.
+SUBMISSION_DEADLINE = "2027-03-01"
 
 
 def _paths(directory: str | None, suffixes: tuple[str, ...]) -> list[str]:
@@ -384,6 +396,8 @@ def window_ranges(
                     "records": metadata.get("records"),
                     "bytes": os.path.getsize(path),
                     "requested": True,
+                    "head_block": metadata.get("head_block"),
+                    "head_timestamp": metadata.get("head_timestamp"),
                 }
             )
             continue
@@ -406,15 +420,189 @@ def window_ranges(
                 "records": records,
                 "bytes": os.path.getsize(path),
                 "requested": False,
+                "head_block": None,
+                "head_timestamp": None,
             }
         )
     return ranges
+
+
+def _window_start(name: str) -> datetime.datetime | None:
+    """The moment a window was started, from the name it carries.
+
+    The collector names a window after the moment it began, and the head
+    of the chain at that moment is the last block of the window. Two
+    windows therefore measure the chain's progress between them, which
+    is how the rate of the chain is measured here rather than assumed.
+    """
+    stem = name
+    for suffix in (".ndjson.xz", ".ndjson.gz", ".ndjson"):
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+            break
+    if "_" not in stem:
+        return None
+    try:
+        return datetime.datetime.strptime(
+            stem.split("_", 1)[1], "%Y%m%dT%H%M%SZ"
+        ).replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        return None
+
+
+def _chain_rate() -> dict[str, Any] | None:
+    """The committed measurement of the chain's own rate.
+
+    The windows of the archive carry the head of the chain and its
+    timestamp, so the rate is measured by the archive itself. The
+    windows that were collected before that field existed do not, and
+    for them the rate is read from `data/chain.json`, which holds a
+    dated measurement taken from the chain with `scripts/measure_chain.py`.
+    """
+    path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data",
+        "chain.json",
+    )
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return None
+    blocks_per_day = payload.get("blocks_per_day")
+    seconds_per_block = payload.get("seconds_per_block")
+    if not blocks_per_day or not seconds_per_block:
+        return None
+    return {
+        "blocks_per_day": float(blocks_per_day),
+        "seconds_per_block": float(seconds_per_block),
+        "source": "data/chain.json, measured from the chain",
+    }
+
+
+def storage_facts(
+    ranges: list[dict[str, Any]],
+    paths: list[str] | None = None,
+    date: str | None = None,
+) -> dict[str, Any]:
+    """What the archive costs, and what it will cost.
+
+    The archive is the database, and a database that cannot be cloned is
+    not a public dataset. The facts here are measured from the archive
+    itself: the bytes it holds, the records it holds, the bytes a block
+    of chain costs, and the rate at which the chain produces blocks.
+
+    Nothing here depends on the wall clock. The projection is anchored on
+    the date of the snapshot and on the chain's own rate, so the numbers
+    are reproduced from the archive alone.
+    """
+    archive_bytes = sum(int(entry.get("bytes") or 0) for entry in ranges)
+    stored_records = sum(
+        int(entry.get("records") or 0)
+        for entry in ranges
+        if entry.get("records") is not None
+    )
+    covered_blocks = sum(
+        max(0, int(entry["to_block"]) - int(entry["from_block"]) + 1)
+        for entry in ranges
+        if entry.get("from_block") is not None and entry.get("to_block") is not None
+    )
+
+    # The marginal rate: what a new window costs. The median over the
+    # windows is used rather than the mean, because one window may have
+    # been collected twice, and a duplicate is not a rate.
+    window_rates = []
+    for entry in ranges:
+        if entry.get("from_block") is None or entry.get("to_block") is None:
+            continue
+        blocks = int(entry["to_block"]) - int(entry["from_block"]) + 1
+        if blocks > 0:
+            window_rates.append(int(entry.get("bytes") or 0) / blocks)
+    marginal_bytes_per_block = median(window_rates) if window_rates else None
+
+    # The chain's clock. Every window records the head of the chain at
+    # the moment it was planned, and the timestamp of that head, so two
+    # windows measure how fast the chain runs between them. The rate is
+    # taken from the archive when the archive carries it, and from the
+    # committed measurement of the chain when it does not.
+    points = sorted(
+        (int(entry["head_timestamp"]), int(entry["head_block"]))
+        for entry in ranges
+        if entry.get("head_block") is not None and entry.get("head_timestamp") is not None
+    )
+    rates = []
+    for (time_a, block_a), (time_b, block_b) in zip(points, points[1:]):
+        span = time_b - time_a
+        if span > 0 and block_b > block_a:
+            rates.append((block_b - block_a) / span)
+
+    seconds_per_block = None
+    blocks_per_day = None
+    rate_source = None
+    if rates:
+        blocks_per_second = median(rates)
+        seconds_per_block = 1 / blocks_per_second
+        blocks_per_day = blocks_per_second * 86400
+        rate_source = "the heads recorded in the windows of the archive"
+    else:
+        measured = _chain_rate()
+        if measured:
+            blocks_per_day = measured["blocks_per_day"]
+            seconds_per_block = measured["seconds_per_block"]
+            rate_source = measured["source"]
+
+    bytes_per_day = None
+    if marginal_bytes_per_block is not None and blocks_per_day is not None:
+        bytes_per_day = marginal_bytes_per_block * blocks_per_day
+
+    facts: dict[str, Any] = {
+        "archive_bytes": archive_bytes,
+        "stored_records": stored_records,
+        "bytes_per_record": archive_bytes / stored_records if stored_records else None,
+        "bytes_per_block": archive_bytes / covered_blocks if covered_blocks else None,
+        "marginal_bytes_per_block": marginal_bytes_per_block,
+        "seconds_per_block": seconds_per_block,
+        "blocks_per_day": blocks_per_day,
+        "bytes_per_day": bytes_per_day,
+        "chain_rate_source": rate_source,
+        "threshold_bytes": STORAGE_THRESHOLD_BYTES,
+    }
+
+    if bytes_per_day:
+        facts["projected_bytes_30_days"] = archive_bytes + int(bytes_per_day * 30)
+        remaining = STORAGE_THRESHOLD_BYTES - archive_bytes
+        facts["days_to_threshold"] = remaining / bytes_per_day if remaining > 0 else 0.0
+    else:
+        facts["projected_bytes_30_days"] = None
+        facts["days_to_threshold"] = None
+
+    if date:
+        try:
+            start = datetime.date.fromisoformat(date)
+            end = datetime.date.fromisoformat(SUBMISSION_DEADLINE)
+        except ValueError:
+            start = end = None
+        if start and end:
+            days = (end - start).days
+            facts["deadline"] = SUBMISSION_DEADLINE
+            facts["days_to_deadline"] = days
+            if bytes_per_day:
+                facts["projected_bytes_at_deadline"] = archive_bytes + int(
+                    bytes_per_day * max(0, days)
+                )
+            else:
+                facts["projected_bytes_at_deadline"] = None
+
+    return facts
 
 
 def coverage(
     raw_directory: str | None = None,
     archive_directory: str | None = None,
     windows: list[str] | None = None,
+    date: str | None = None,
 ) -> dict[str, Any]:
     """What the dataset covers, and where it has holes.
 
@@ -453,7 +641,8 @@ def coverage(
     span = 0
     if merged:
         span = merged[-1][1] - merged[0][0] + 1
-    return {
+    paths = window_paths(raw_directory, archive_directory, windows)
+    result = {
         "windows": len(ranges),
         "archived_windows": sum(1 for entry in ranges if entry["archived"]),
         "first_block": merged[0][0] if merged else None,
@@ -472,4 +661,12 @@ def coverage(
         # It is the size of the windows the snapshot covers, so that it
         # stays a property of the pinned measurement.
         "archive_bytes": sum(int(entry.get("bytes") or 0) for entry in ranges),
+        # The cost of the archive and what it will cost, measured from the
+        # archive itself. The projection is anchored on the date of the
+        # snapshot and on the chain's own block rate, so it is reproduced
+        # from the archive alone.
+        "storage": storage_facts(ranges, paths, date),
     }
+    if date:
+        result["date"] = date
+    return result

@@ -87,6 +87,8 @@ def collect(
     fee_schedule_path: str | None = None,
     state_rpc: JsonRpc | None = None,
     fee_probe_step: int = 500,
+    head_block: int | None = None,
+    head_timestamp: int | None = None,
 ) -> dict[str, Any]:
     """Collect swaps for the universe over a block range into an NDJSON file."""
     os.makedirs(out_directory, exist_ok=True)
@@ -257,6 +259,13 @@ def collect(
         "from_block": from_block,
         "to_block": to_block,
         "blocks": to_block - from_block + 1,
+        # The head of the chain at the moment the window was planned. The
+        # window may stop short of it, because the window is bounded, and
+        # the head is what says how fast the chain is running. Two
+        # windows carry it, so the rate of the chain is measured by the
+        # archive rather than assumed by it.
+        "head_block": head_block,
+        "head_timestamp": head_timestamp,
         "pools": len(universe),
         "pools_failed": pools_failed,
         "records": len(records),

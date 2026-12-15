@@ -45,13 +45,15 @@ def fee_map() -> dict[str, int]:
     }
 
 
-def compute_from_the_archive(windows: list[str] | None = None) -> dict:
+def compute_from_the_archive(
+    windows: list[str] | None = None, date: str | None = None
+) -> dict:
     """The published result, recomputed from the committed archive."""
     swaps = metrics.load_raw(
         None, fee_map=fee_map(), archive_directory=ARCHIVE, windows=windows
     )
     result = metrics.compute(swaps)
-    result["dataset"] = dataset.coverage(None, ARCHIVE, windows)
+    result["dataset"] = dataset.coverage(None, ARCHIVE, windows, date)
     return result
 
 
@@ -106,7 +108,8 @@ class TestReproducibilityContract(unittest.TestCase):
 
     def test_the_metrics_are_reproducible_from_the_archive(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
-        result = compute_from_the_archive(windows)
+        date = self.published.get("dataset", {}).get("date")
+        result = compute_from_the_archive(windows, date)
         self.assertTrue(result["M1"]["swaps_above_floor"], "the archived window did not load")
 
         published = dict(self.published)
@@ -163,8 +166,8 @@ class TestReproducibilityContract(unittest.TestCase):
 
     def test_the_snapshot_is_stable_across_runs(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
-        result = compute_from_the_archive(windows)
         date = published_date()
+        result = compute_from_the_archive(windows, date)
 
         first = tempfile.mkdtemp(prefix="execution-index-check-")
         second = tempfile.mkdtemp(prefix="execution-index-check-")
@@ -186,8 +189,8 @@ class TestReproducibilityContract(unittest.TestCase):
 
     def test_the_published_snapshot_matches_the_recomputed_one(self) -> None:
         windows = self.published.get("dataset", {}).get("window_names")
-        result = compute_from_the_archive(windows)
         date = published_date()
+        result = compute_from_the_archive(windows, date)
 
         output = tempfile.mkdtemp(prefix="execution-index-check-")
         try:

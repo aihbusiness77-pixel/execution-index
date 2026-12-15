@@ -20,6 +20,7 @@ exactly as it was.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -82,7 +83,9 @@ def main() -> int:
     if not result["coverage"]["swaps_measured"]:
         print("no raw records found", file=sys.stderr)
         return 1
-    result["dataset"] = dataset.coverage(args.raw, args.archive, windows)
+    result["dataset"] = dataset.coverage(
+        args.raw, args.archive, windows, args.date or datetime.date.today().isoformat()
+    )
     paths = write_snapshot(
         result, args.snapshots, args.derived, args.date, publish=args.publish
     )

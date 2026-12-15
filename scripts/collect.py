@@ -141,6 +141,20 @@ def main() -> int:
 
     tx_rpc = JsonRpc(args.tx_rpc)
     state_rpc = JsonRpc(args.state_rpc)
+
+    # The head of the chain and its timestamp. The window may stop short
+    # of the head, because the window is bounded, so the head is recorded
+    # separately: it is what lets the archive measure the rate of the
+    # chain instead of assuming it.
+    head_block = latest
+    head_timestamp = None
+    try:
+        head = rpc.call("eth_getBlockByNumber", [hex(latest), False])
+        if head and "timestamp" in head:
+            head_timestamp = int(head["timestamp"], 16)
+    except Exception as exc:
+        print(f"the head block could not be read: {exc}")
+
     summary = collect(
         rpc=rpc,
         universe=universe,
@@ -153,6 +167,8 @@ def main() -> int:
         tx_rpc=tx_rpc,
         fee_schedule_path=args.fee_schedule,
         state_rpc=state_rpc,
+        head_block=head_block,
+        head_timestamp=head_timestamp,
     )
 
     # A window with a hole in it is not published. If a pool could not be

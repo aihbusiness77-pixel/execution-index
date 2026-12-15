@@ -1,0 +1,13 @@
+{
+  "blocks": 79392,
+  "blocks_per_day": 282096.92383615725,
+  "chain": "Arbitrum One",
+  "chain_id": 42161,
+  "endpoint": "https://arb1.arbitrum.io/rpc",
+  "from_block": 533063429,
+  "head_at_measurement": 533457711,
+  "measured_from": "eth_getBlockByNumber on the public endpoint",
+  "seconds": 24316,
+  "seconds_per_block": 0.3062777106005643,
+  "to_block": 533142821
+}

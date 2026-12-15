@@ -62,7 +62,12 @@ def main() -> int:
     if not result["coverage"]["swaps_measured"]:
         print(f"the archive at {args.archive} holds no records", file=sys.stderr)
         return 1
-    result["dataset"] = dataset.coverage(None, args.archive, windows)
+    result["dataset"] = dataset.coverage(
+        None,
+        args.archive,
+        windows,
+        published.get("dataset", {}).get("date"),
+    )
 
     for key in ENVELOPE_KEYS:
         published.pop(key, None)

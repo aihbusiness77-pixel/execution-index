@@ -162,6 +162,78 @@ def render(result: dict[str, Any], snapshot_date: str, published: bool = False) 
         archive_bytes = dataset_info.get("archive_bytes")
         if archive_bytes:
             lines.append(f"| Archive size | {archive_bytes:,} bytes |")
+        storage = dataset_info.get("storage") or {}
+        if storage:
+            lines.append("")
+            lines.append(
+                "The archive is the database, so its cost is measured rather than "
+                "guessed. The growth rate below is the rate of the chain, not the "
+                "rate of the schedule: the block time is measured from the chain "
+                "and the bytes a block costs are the measured size of the windows. "
+                "The projection starts from the size of the windows this snapshot "
+                "covers. A published snapshot is pinned to them, so it carries the "
+                "projection of that set; the daily series snapshots cover the whole "
+                "archive and carry the projection of the archive itself."
+            )
+            lines.append("")
+            lines.append("| Field | Value |")
+            lines.append("|---|---|")
+            if storage.get("stored_records"):
+                lines.append(f"| Stored records | {storage['stored_records']:,} |")
+            if storage.get("bytes_per_record"):
+                lines.append(
+                    f"| Bytes per stored record | {storage['bytes_per_record']:.1f} |"
+                )
+            if storage.get("bytes_per_block"):
+                lines.append(
+                    f"| Bytes per block of chain covered | {storage['bytes_per_block']:.1f} |"
+                )
+            if storage.get("marginal_bytes_per_block"):
+                lines.append(
+                    f"| Bytes a new window costs, per block | "
+                    f"{storage['marginal_bytes_per_block']:.1f} |"
+                )
+            if storage.get("seconds_per_block"):
+                lines.append(
+                    f"| Chain block time, measured | "
+                    f"{storage['seconds_per_block']:.3f} seconds |"
+                )
+            if storage.get("blocks_per_day"):
+                lines.append(
+                    f"| Chain blocks a day | {storage['blocks_per_day']:,.0f} |"
+                )
+            if storage.get("bytes_per_day"):
+                lines.append(
+                    f"| Archive growth a day, at that rate | "
+                    f"{storage['bytes_per_day']:,.0f} bytes |"
+                )
+            if storage.get("projected_bytes_30_days"):
+                lines.append(
+                    f"| This dataset after 30 days at that rate | "
+                    f"{storage['projected_bytes_30_days']:,} bytes |"
+                )
+            if storage.get("threshold_bytes"):
+                lines.append(
+                    f"| The pre-registered storage threshold | "
+                    f"{storage['threshold_bytes']:,} bytes |"
+                )
+            if storage.get("days_to_threshold") is not None:
+                lines.append(
+                    f"| Days until this dataset passes it | "
+                    f"{storage['days_to_threshold']:.1f} |"
+                )
+            if storage.get("deadline"):
+                lines.append(f"| Submission deadline | {storage['deadline']} |")
+            if storage.get("days_to_deadline") is not None:
+                lines.append(
+                    f"| Days from this snapshot to the deadline | "
+                    f"{storage['days_to_deadline']} |"
+                )
+            if storage.get("projected_bytes_at_deadline"):
+                lines.append(
+                    f"| Projected size of this dataset at the deadline | "
+                    f"{storage['projected_bytes_at_deadline']:,} bytes |"
+                )
         gaps = dataset_info.get("gaps", [])
         if gaps:
             lines.append("")
@@ -406,6 +478,13 @@ def write_snapshot(
 
     payload = {key: value for key, value in result.items() if key not in ("_rows", "_rows_path")}
     payload["generated_at"] = datetime.now(timezone.utc).isoformat()
+
+    # The date of the snapshot belongs to the dataset it describes, so
+    # that the published derivation carries it and the storage projection
+    # can be reproduced from the archive alone.
+    dataset_section = payload.get("dataset")
+    if isinstance(dataset_section, dict):
+        dataset_section.setdefault("date", snapshot_date)
 
     # The row table is written before the snapshot that describes it, so
     # that the snapshot can carry the digest of the table. A reader who

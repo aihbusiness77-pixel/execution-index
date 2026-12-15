@@ -7,7 +7,7 @@
  * sign a transaction, or connect to a wallet.
  *
  * Published values below are copied from:
- *   data/derived/summary.json  (generated 2026-12-15T04:16:37.272297+00:00)
+ *   data/derived/summary.json  (generated 2026-12-15T06:31:05.167641+00:00)
  *   data/pools.json            (pool fees, addresses, and USD reserves)
  *   data/prices.json           (static token reference prices, fetched
  *                               2026-12-13T22:58:46.179039Z)
