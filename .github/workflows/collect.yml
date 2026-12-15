@@ -18,6 +18,14 @@ name: Collect
 # one, and the schedule is the backstop that restarts the chain if it
 # breaks. A dispatch made with the repository token does create a new
 # run, which is the exception the platform documents.
+#
+# The backstop used to start a run of its own every half hour, and every
+# one of those runs dispatched a successor, so the chain forked: four
+# runs started at every ten minute boundary, one collected the window
+# and three were cancelled by the concurrency group. The backstop now
+# reads the heartbeat of the chain first, and does nothing at all when
+# the chain is alive. It only collects and dispatches when the chain has
+# stopped, which is the one case in which the chain needs it.
 
 on:
   schedule:
@@ -37,8 +45,43 @@ permissions:
   actions: write
 
 jobs:
+  heartbeat:
+    name: Is the chain alive
+    # The backstop asks this question before it does anything. When the
+    # chain is alive the answer is yes, and the run ends here without
+    # collecting a window and without dispatching a successor, so the
+    # chain stays a chain.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      alive: ${{ steps.check.outputs.alive }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/*/
+            /scripts/
+            /data/collector_state.json
+          sparse-checkout-cone-mode: false
+
+      - name: Read the heartbeat
+        id: check
+        # The collector writes the time of its last run into the state
+        # file every cycle, and that file is committed with the window.
+        # A heartbeat that is older than a cycle and a half means the
+        # chain has stopped.
+        run: python scripts/chain_heartbeat.py --max-age-minutes 25
+
   collect:
     name: Collect and publish
+    needs: heartbeat
+    # A dispatch is a link of the chain and always collects. A scheduled
+    # run collects only when the chain is broken; otherwise it is a no-op.
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.heartbeat.outputs.alive != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The lock is on the job that writes, not on the workflow. The job
@@ -115,8 +158,12 @@ jobs:
 
   dispatch:
     name: Dispatch the next collection
-    needs: collect
-    if: always()
+    needs: [heartbeat, collect]
+    # The successor of a link of the chain is dispatched even when the
+    # collection failed, because a window that failed is collected again
+    # by the next cycle. A scheduled run that found the chain alive
+    # dispatches nothing: that is what keeps the chain from forking.
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.heartbeat.outputs.alive != 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -1,8 +1,8 @@
 """The collection workflow must have everything the collector reads.
 
 The collection job checks out the repository sparsely, because the archive
-is large and the job only adds to it. A sparse checkout that leaves out a
-file the collector reads does not fail loudly: the file is simply absent,
+is large and the job only adds to it. A sparse checkout that leaves out
+a file the collector reads does not fail loudly: the file is simply absent,
 and whatever depends on it quietly degrades. That happened once: the
 profiles of the trader's output bound were not in the checkout, so the
 bounds that the empirical profiles locate were decoded at load time but
@@ -10,6 +10,15 @@ not stored with the records, and the stored fields and the decoded fields
 disagreed.
 
 The check is here so that it cannot happen again silently.
+
+The workflow also carries the backstop that restarts the chain when it
+breaks. The backstop used to start a run of its own every half hour, and
+every one of those runs dispatched a successor, so the chain forked: four
+runs started at every ten minute boundary, one of them collected the
+window and the other three were cancelled by the concurrency group. The
+backstop now reads the heartbeat of the chain first and does nothing when
+the chain is alive. The checks here are about that, because the shape of
+the chain is the thing that is easy to break by accident and hard to see.
 """
 
 from __future__ import annotations
@@ -31,11 +40,38 @@ REQUIRED = (
 )
 
 
-def sparse_checkout_patterns() -> list[str]:
+def workflow_text() -> str:
     with open(WORKFLOW, "r", encoding="utf-8") as handle:
-        text = handle.read()
+        return handle.read()
+
+
+def job_bodies(text: str) -> dict[str, str]:
+    """The body of every job, keyed by the job's name.
+
+    The workflow is read as text rather than parsed, because the project
+    has no third party dependencies and a YAML parser is one. The jobs
+    are the only keys that sit at two spaces of indentation, which is
+    enough to find them.
+    """
+    jobs: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in text.splitlines():
+        match = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        if match:
+            current = match.group(1)
+            jobs[current] = []
+            continue
+        if current is not None:
+            jobs[current].append(line)
+    return {name: "\n".join(lines) for name, lines in jobs.items()}
+
+
+def sparse_checkout_patterns(job: str = "collect") -> list[str]:
+    """The sparse checkout of one job."""
+    bodies = job_bodies(workflow_text())
+    body = bodies.get(job, "")
     match = re.search(
-        r"sparse-checkout:\s*\|\n(?P<body>(?:\s{12}.*\n)+)", text
+        r"sparse-checkout:\s*\|\n(?P<body>(?:\s{12}.*\n)+)", body
     )
     if match is None:
         return []
@@ -71,6 +107,41 @@ class TestCollectionCheckout(unittest.TestCase):
         patterns = sparse_checkout_patterns()
         self.assertNotIn("/data/archive/", patterns)
         self.assertIn("/data/archive/index.json", patterns)
+
+    def test_the_backstop_reads_the_heartbeat(self) -> None:
+        # The backstop needs the state file, because the time of the last
+        # collection is the heartbeat of the chain, and it needs the script
+        # that reads it.
+        patterns = sparse_checkout_patterns("heartbeat")
+        self.assertIn("/data/collector_state.json", patterns)
+        self.assertIn("/scripts/", patterns)
+        self.assertIn("chain_heartbeat.py", workflow_text())
+
+
+class TestTheChain(unittest.TestCase):
+    """The chain must stay a chain."""
+
+    def test_a_dispatch_always_collects(self) -> None:
+        body = job_bodies(workflow_text()).get("collect", "")
+        self.assertIn("github.event_name == 'workflow_dispatch'", body)
+
+    def test_a_scheduled_run_collects_only_when_the_chain_is_broken(self) -> None:
+        body = job_bodies(workflow_text()).get("collect", "")
+        self.assertIn("needs.heartbeat.outputs.alive != 'true'", body)
+
+    def test_a_scheduled_run_dispatches_nothing_while_the_chain_is_alive(self) -> None:
+        # This is the check that stops the fork. A scheduled run that
+        # finds the chain alive must not dispatch a successor, because
+        # the successor would dispatch another one, and the chain would
+        # double every half hour.
+        body = job_bodies(workflow_text()).get("dispatch", "")
+        self.assertIn("needs.heartbeat.outputs.alive != 'true'", body)
+
+    def test_the_backstop_is_a_schedule_and_not_a_dispatch(self) -> None:
+        text = workflow_text()
+        self.assertIn("cron:", text)
+        body = job_bodies(text).get("heartbeat", "")
+        self.assertIn("github.event_name == 'schedule'", body)
 
 
 if __name__ == "__main__":
