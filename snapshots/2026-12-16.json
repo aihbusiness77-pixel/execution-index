@@ -1,0 +1,3309 @@
+{
+  "M1": {
+    "below_floor_excess": {
+      "max": 460710178.8361,
+      "mean": 15335.1925,
+      "median": 1.0101,
+      "min": -12.6984,
+      "n": 105344,
+      "p10": 0.0199,
+      "p90": 3.211,
+      "p99": 6.4506
+    },
+    "definition": "realized price against the pre-swap mid price",
+    "excess_beyond_disclosed_fee": {
+      "max": 53380.7357,
+      "mean": 1.1451,
+      "median": 0.4566,
+      "min": -11.3458,
+      "n": 190188,
+      "p10": 0.0957,
+      "p90": 1.7837,
+      "p99": 6.8772
+    },
+    "excess_threshold_shares_pct": {
+      "worse_than_100bps": 0.003,
+      "worse_than_10bps": 0.453,
+      "worse_than_1bps": 22.385,
+      "worse_than_50bps": 0.018,
+      "worse_than_5bps": 1.95
+    },
+    "gross": {
+      "max": 53385.7357,
+      "mean": 6.7151,
+      "median": 5.3788,
+      "min": 0.0901,
+      "n": 190188,
+      "p10": 4.1805,
+      "p90": 6.6372,
+      "p99": 32.917
+    },
+    "gross_includes_pool_fee": true,
+    "gross_threshold_shares_pct": {
+      "worse_than_100bps": 0.006,
+      "worse_than_10bps": 4.743,
+      "worse_than_1bps": 99.554,
+      "worse_than_50bps": 0.084,
+      "worse_than_5bps": 86.515
+    },
+    "min_notional_usd": 100.0,
+    "swaps_above_floor": 190188,
+    "swaps_below_floor": 105344,
+    "unfiltered_excess_beyond_disclosed_fee": {
+      "max": 460710178.8361,
+      "mean": 5467.0503,
+      "median": 0.5713,
+      "min": -12.6984,
+      "n": 295532,
+      "p10": 0.0532,
+      "p90": 2.6694,
+      "p99": 6.6754
+    },
+    "unfiltered_excess_threshold_shares_pct": {
+      "worse_than_100bps": 0.031,
+      "worse_than_10bps": 0.431,
+      "worse_than_1bps": 32.356,
+      "worse_than_50bps": 0.047,
+      "worse_than_5bps": 1.954
+    },
+    "unfiltered_gross": {
+      "max": 460710179.8361,
+      "mean": 5474.2553,
+      "median": 5.4039,
+      "min": 0.0,
+      "n": 295532,
+      "p10": 3.7057,
+      "p90": 30.3418,
+      "p99": 34.0778
+    }
+  },
+  "M2": {
+    "buckets": {
+      "100_1k": {
+        "max_excess_bps": 128.4183,
+        "median_excess_bps": 0.4405,
+        "median_gross_bps": 5.3629,
+        "n": 159669,
+        "p90_excess_bps": 1.8104,
+        "p99_excess_bps": 6.9681
+      },
+      "10k_100k": {
+        "max_excess_bps": 23.2659,
+        "median_excess_bps": 0.7405,
+        "median_gross_bps": 5.713,
+        "n": 914,
+        "p90_excess_bps": 4.5831,
+        "p99_excess_bps": 13.1562
+      },
+      "1k_10k": {
+        "max_excess_bps": 93.6447,
+        "median_excess_bps": 0.5159,
+        "median_gross_bps": 5.4946,
+        "n": 29575,
+        "p90_excess_bps": 1.6097,
+        "p99_excess_bps": 5.1246
+      },
+      "over_100k": {
+        "max_excess_bps": 53380.7357,
+        "median_excess_bps": 0.0716,
+        "median_gross_bps": 0.1616,
+        "n": 30,
+        "p90_excess_bps": 8.4708,
+        "p99_excess_bps": 53380.7357
+      },
+      "under_100": {
+        "max_excess_bps": 460710178.8361,
+        "median_excess_bps": 1.0101,
+        "median_gross_bps": 5.64,
+        "n": 105344,
+        "p90_excess_bps": 3.211,
+        "p99_excess_bps": 6.4506
+      }
+    },
+    "definition": "shortfall grouped by notional size bucket, excess beyond the disclosed fee",
+    "swaps_without_price": 0
+  },
+  "M3": {
+    "bounded_share_of_recovered_pct": 70.752,
+    "bounded_swaps": 1807,
+    "coverage": {
+      "coverage_pct": 1.343,
+      "swaps_total": 190188,
+      "swaps_with_recovered_order": 2554
+    },
+    "definition": "the trader's own output bound, recovered from router calldata",
+    "exact_output_share_pct": 3.289,
+    "excess_shortfall_of_exhausted_bps": {
+      "max": 17.1008,
+      "mean": 1.7177,
+      "median": 0.9339,
+      "min": -2.1814,
+      "n": 1188,
+      "p10": 0.526,
+      "p90": 4.1757,
+      "p99": 10.6499
+    },
+    "headroom_bps": {
+      "max": 1495.6357,
+      "mean": 32.6621,
+      "median": 0.001,
+      "min": 0.0,
+      "n": 1805,
+      "p10": 0.001,
+      "p90": 30.6788,
+      "p99": 499.1458
+    },
+    "headroom_exhausted": 1188,
+    "headroom_exhausted_pct": 65.817,
+    "invalid_bounds": 2,
+    "swaps_with_no_recoverable_bound": 187634,
+    "unprotected_share_pct": 25.959,
+    "validated_bounds": 1805,
+    "violated_bounds": 0
+  },
+  "M4": {
+    "adverse_share_above_5bps_pct": 1.516,
+    "definition": "share of the gross shortfall caused by earlier swaps in the same block",
+    "excess_impact": {
+      "max": 110184.6854,
+      "mean": 1.1493,
+      "median": 0.3862,
+      "min": -110.7926,
+      "n": 190188,
+      "p10": -0.6142,
+      "p90": 1.7244,
+      "p99": 7.3435
+    },
+    "overall": {
+      "max": 115.8147,
+      "mean": -0.0042,
+      "median": 0.0,
+      "min": -56803.9497,
+      "n": 190188,
+      "p10": 0.0,
+      "p90": 0.8779,
+      "p99": 6.5284
+    },
+    "unfiltered_excess_impact": {
+      "max": 460710178.8361,
+      "mean": 5466.9001,
+      "median": 0.4972,
+      "min": -188.7448,
+      "n": 295532,
+      "p10": -0.8897,
+      "p90": 2.7282,
+      "p99": 8.1531
+    },
+    "unfiltered_overall": {
+      "max": 193.0075,
+      "mean": 0.1502,
+      "median": 0.0,
+      "min": -56803.9497,
+      "n": 295532,
+      "p10": 0.0,
+      "p90": 1.1061,
+      "p99": 7.9043
+    }
+  },
+  "M5": {
+    "coverage": {
+      "classified_pct": 86.481,
+      "known_venue_pct": 86.481,
+      "unlabeled_addresses": 501,
+      "unlabeled_destinations_shown": 25,
+      "unlabeled_pct": 13.515
+    },
+    "definition": "execution shortfall grouped by transaction destination",
+    "distinct_destinations": 518,
+    "unlabeled_destinations": [
+      {
+        "address": "0x6a000f20005980200259b80c5102003040001068",
+        "median_excess_bps": 0.1206,
+        "n": 5862,
+        "p90_excess_bps": 1.2838,
+        "selectors": [
+          "0x7f457675",
+          "0x876a02f6",
+          "0xe3ead59e"
+        ]
+      },
+      {
+        "address": "0x32a4e6384c44687f9061977c662949779a39e802",
+        "median_excess_bps": 1.7794,
+        "n": 1797,
+        "p90_excess_bps": 8.4916,
+        "selectors": [
+          "0x00000001"
+        ]
+      },
+      {
+        "address": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+        "median_excess_bps": 0.2684,
+        "n": 1735,
+        "p90_excess_bps": 1.3298,
+        "selectors": [
+          "0xe21fd0e9"
+        ]
+      },
+      {
+        "address": "0xe200007fb83b7916a300dfa97c00000073e2edd2",
+        "median_excess_bps": 0.5899,
+        "n": 1262,
+        "p90_excess_bps": 2.6355,
+        "selectors": [
+          "0x7ef30000",
+          "0x80001362",
+          "0x80001b62",
+          "0x80001f44"
+        ]
+      },
+      {
+        "address": "0x7a5c2f349d614f788b0d7cd439545e4a84e4489b",
+        "median_excess_bps": 0.34,
+        "n": 1199,
+        "p90_excess_bps": 2.2469,
+        "selectors": [
+          "0x38fdeed7"
+        ]
+      },
+      {
+        "address": "0xea84593154d5834ef39b832bf9745126771861a2",
+        "median_excess_bps": 0.9565,
+        "n": 1110,
+        "p90_excess_bps": 4.2496,
+        "selectors": [
+          "0x755f317c"
+        ]
+      },
+      {
+        "address": "0x5971a5aba4d0c033a764d3b780f4daac835ea099",
+        "median_excess_bps": 0.7477,
+        "n": 1080,
+        "p90_excess_bps": 2.6758,
+        "selectors": [
+          "0x0027cbd7",
+          "0x00633da7",
+          "0x0080829d",
+          "0x00d7a4ff"
+        ]
+      },
+      {
+        "address": "0x639b79c815565b40cce50c970613e23b0e0d6e7c",
+        "median_excess_bps": 0.6799,
+        "n": 1016,
+        "p90_excess_bps": 2.4968,
+        "selectors": [
+          "0x4f6b7df0"
+        ]
+      },
+      {
+        "address": "0x99e034d4fa7960553a980bcd11e6fa1cb4ee94e1",
+        "median_excess_bps": 0.728,
+        "n": 1000,
+        "p90_excess_bps": 2.7959,
+        "selectors": [
+          "0xa602d357"
+        ]
+      },
+      {
+        "address": "0x0000000000001ff3684f28c67538d4d072c22734",
+        "median_excess_bps": 0.26,
+        "n": 440,
+        "p90_excess_bps": 1.6586,
+        "selectors": [
+          "0x2213bc0b"
+        ]
+      },
+      {
+        "address": "0x3bbcf1b92147cbbc116e9b5170e6a3cd66ab8247",
+        "median_excess_bps": 0.7079,
+        "n": 432,
+        "p90_excess_bps": 3.4019,
+        "selectors": [
+          "0xd9c8933b"
+        ]
+      },
+      {
+        "address": "0x37819000f3e1937011d6ef5e36b2f40577e57388",
+        "median_excess_bps": 0.2253,
+        "n": 356,
+        "p90_excess_bps": 1.5607,
+        "selectors": [
+          "0x6a761202"
+        ]
+      },
+      {
+        "address": "0x2a359d2fe6723cbe0ebb1073af1558201f957aa6",
+        "median_excess_bps": 0.286,
+        "n": 332,
+        "p90_excess_bps": 1.3185,
+        "selectors": [
+          "0xa33ea7d8"
+        ]
+      },
+      {
+        "address": "0xac2ffe0628b74e49bebabf27a2731a262a4b9159",
+        "median_excess_bps": 5.1382,
+        "n": 327,
+        "p90_excess_bps": 6.3279,
+        "selectors": [
+          "0xbe542586"
+        ]
+      },
+      {
+        "address": "0xabc4b078fbc110161b194ad618d0c8ebb6325c34",
+        "median_excess_bps": 5.695,
+        "n": 299,
+        "p90_excess_bps": 8.7078,
+        "selectors": [
+          "0x00000001"
+        ]
+      },
+      {
+        "address": "0x9452ed6da616783786c6d8aaf73047ecad126c57",
+        "median_excess_bps": 4.6602,
+        "n": 254,
+        "p90_excess_bps": 10.1626,
+        "selectors": [
+          "0xb61d27f6"
+        ]
+      },
+      {
+        "address": "0x2dfc6c8d9f870c78de7e900240a40396e3f7c5d1",
+        "median_excess_bps": 0.0672,
+        "n": 229,
+        "p90_excess_bps": 0.584,
+        "selectors": [
+          "0x67bf9bac"
+        ]
+      },
+      {
+        "address": "0xf9e6d0d6f3a4ce89384a1387a32ac124e5c3cf84",
+        "median_excess_bps": 0.8168,
+        "n": 227,
+        "p90_excess_bps": 1.3745,
+        "selectors": [
+          "0x3c12d3d0",
+          "0x4a1bf18a"
+        ]
+      },
+      {
+        "address": "0x9ee35bf1bd69a03c6f0393582030fce8bb93d418",
+        "median_excess_bps": 0.6937,
+        "n": 218,
+        "p90_excess_bps": 4.0981,
+        "selectors": [
+          "0xa026383e"
+        ]
+      },
+      {
+        "address": "0x20cce25c88506e37d2812961802ce16a66ac5428",
+        "median_excess_bps": 1.4716,
+        "n": 217,
+        "p90_excess_bps": 10.3014,
+        "selectors": [
+          "0xd6144333"
+        ]
+      },
+      {
+        "address": "0x9969fee951e8c7a837442206f7eee144fdb362b1",
+        "median_excess_bps": 1.4633,
+        "n": 187,
+        "p90_excess_bps": 4.4368,
+        "selectors": [
+          "0x6a761202"
+        ]
+      },
+      {
+        "address": "0xe6b82c6eccdfb2d6bc55bb11a61bae5ab2c3f807",
+        "median_excess_bps": 0.8165,
+        "n": 187,
+        "p90_excess_bps": 2.1371,
+        "selectors": [
+          "0x00000001",
+          "0x00000002"
+        ]
+      },
+      {
+        "address": "0x479b2d4c58b9dcc6160bec8a4ace695d356cbf84",
+        "median_excess_bps": 0.347,
+        "n": 174,
+        "p90_excess_bps": 1.0009,
+        "selectors": [
+          "0x83838c85"
+        ]
+      },
+      {
+        "address": "0x57f96440f1b1cad53b40a8924bd540b1279a491c",
+        "median_excess_bps": 0.0875,
+        "n": 152,
+        "p90_excess_bps": 1.7725,
+        "selectors": [
+          "0x3f0bde25"
+        ]
+      },
+      {
+        "address": "0x0345f35756b18376def47ed1e940a73f1df724c1",
+        "median_excess_bps": 0.3882,
+        "n": 151,
+        "p90_excess_bps": 2.5345,
+        "selectors": [
+          "0x8e101362"
+        ]
+      }
+    ],
+    "venues": {
+      "1inch_aggregation_router_v5": {
+        "max_excess_bps": 2.9141,
+        "median_excess_bps": 2.6635,
+        "median_gross_bps": 7.6635,
+        "n": 3,
+        "p90_excess_bps": 2.9141,
+        "p99_excess_bps": 2.9141
+      },
+      "1inch_aggregation_router_v6": {
+        "max_excess_bps": 128.4183,
+        "median_excess_bps": 0.6324,
+        "median_gross_bps": 5.4504,
+        "n": 140,
+        "p90_excess_bps": 5.3306,
+        "p99_excess_bps": 59.4781
+      },
+      "cow_protocol_settlement": {
+        "max_excess_bps": 50.5705,
+        "median_excess_bps": 0.2443,
+        "median_gross_bps": 5.18,
+        "n": 150,
+        "p90_excess_bps": 3.7786,
+        "p99_excess_bps": 49.7455
+      },
+      "revert_finance_v3_utils": {
+        "max_excess_bps": 2.704,
+        "median_excess_bps": 0.0644,
+        "median_gross_bps": 5.0644,
+        "n": 4,
+        "p90_excess_bps": 2.704,
+        "p99_excess_bps": 2.704
+      },
+      "transit_swap_router_v5": {
+        "max_excess_bps": 10.0406,
+        "median_excess_bps": 0.7388,
+        "median_gross_bps": 5.6075,
+        "n": 32,
+        "p90_excess_bps": 3.8117,
+        "p99_excess_bps": 10.0406
+      },
+      "unidentified_arbitrage_executor": {
+        "max_excess_bps": 6.1111,
+        "median_excess_bps": 0.7344,
+        "median_gross_bps": 5.5032,
+        "n": 64,
+        "p90_excess_bps": 3.8341,
+        "p99_excess_bps": 6.1111
+      },
+      "unidentified_direct_execution_contract": {
+        "max_excess_bps": 41.3791,
+        "median_excess_bps": 0.4265,
+        "median_gross_bps": 5.3696,
+        "n": 82063,
+        "p90_excess_bps": 1.4708,
+        "p99_excess_bps": 4.5496
+      },
+      "unidentified_pool_manager_executor": {
+        "max_excess_bps": 23.0436,
+        "median_excess_bps": 0.3593,
+        "median_gross_bps": 5.3208,
+        "n": 8361,
+        "p90_excess_bps": 1.188,
+        "p99_excess_bps": 5.2943
+      },
+      "unidentified_private_swap_router": {
+        "max_excess_bps": 35.4819,
+        "median_excess_bps": 0.549,
+        "median_gross_bps": 5.5178,
+        "n": 20502,
+        "p90_excess_bps": 2.0704,
+        "p99_excess_bps": 6.1712
+      },
+      "unidentified_swap_proxy": {
+        "max_excess_bps": 29.5179,
+        "median_excess_bps": 0.5886,
+        "median_gross_bps": 5.4335,
+        "n": 35708,
+        "p90_excess_bps": 1.8151,
+        "p99_excess_bps": 5.0859
+      },
+      "unidentified_uniswap_v3_adapter": {
+        "max_excess_bps": 35.5663,
+        "median_excess_bps": 0.2498,
+        "median_gross_bps": 5.2492,
+        "n": 13719,
+        "p90_excess_bps": 1.2996,
+        "p99_excess_bps": 4.6163
+      },
+      "uniswap_universal_router": {
+        "max_excess_bps": 25.5053,
+        "median_excess_bps": 1.3192,
+        "median_gross_bps": 6.3223,
+        "n": 161,
+        "p90_excess_bps": 7.1663,
+        "p99_excess_bps": 12.7296
+      },
+      "uniswap_universal_router_deployment": {
+        "max_excess_bps": 93.6447,
+        "median_excess_bps": 0.3187,
+        "median_gross_bps": 5.2674,
+        "n": 2164,
+        "p90_excess_bps": 2.6979,
+        "p99_excess_bps": 10.614
+      },
+      "uniswap_v3_swaprouter": {
+        "max_excess_bps": 29.6082,
+        "median_excess_bps": 0.8594,
+        "median_gross_bps": 5.8594,
+        "n": 382,
+        "p90_excess_bps": 28.7843,
+        "p99_excess_bps": 29.5243
+      },
+      "uniswap_v3_swaprouter02": {
+        "max_excess_bps": 47.1708,
+        "median_excess_bps": 0.6207,
+        "median_gross_bps": 5.6207,
+        "n": 1023,
+        "p90_excess_bps": 1.131,
+        "p99_excess_bps": 12.2391
+      },
+      "unknown": {
+        "max_excess_bps": 15.4023,
+        "median_excess_bps": 0.05,
+        "median_gross_bps": 5.05,
+        "n": 9,
+        "p90_excess_bps": 15.4023,
+        "p99_excess_bps": 15.4023
+      },
+      "unlabeled_router": {
+        "max_excess_bps": 53380.7357,
+        "median_excess_bps": 0.5136,
+        "median_gross_bps": 5.4015,
+        "n": 25703,
+        "p90_excess_bps": 3.5907,
+        "p99_excess_bps": 14.0442
+      }
+    }
+  },
+  "coverage": {
+    "distinct_transactions": 284497,
+    "fee_provenance": {
+      "on_chain": 295532
+    },
+    "first_block": 533063508,
+    "last_block": 533754146,
+    "pools": 39,
+    "pools_with_fee_read_on_chain": 39,
+    "swaps_below_floor": 105344,
+    "swaps_in_headline": 190188,
+    "swaps_measured": 295532,
+    "swaps_with_variable_fee": 64085
+  },
+  "dataset": {
+    "archive_bytes": 41725272,
+    "archived_windows": 217,
+    "covered_blocks": 690723,
+    "date": "2026-12-16",
+    "first_block": 533063429,
+    "gap_blocks": 0,
+    "gaps": [],
+    "last_block": 533754151,
+    "ranges": [
+      {
+        "archived": true,
+        "bytes": 607252,
+        "from_block": 533063429,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 4835,
+        "requested": true,
+        "to_block": 533083420,
+        "window": "swaps_20261214T001115Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 848820,
+        "from_block": 533083224,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 6729,
+        "requested": true,
+        "to_block": 533103223,
+        "window": "swaps_20261214T232520Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 1127664,
+        "from_block": 533103023,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 9227,
+        "requested": true,
+        "to_block": 533123022,
+        "window": "swaps_20261214T234110Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 695528,
+        "from_block": 533122822,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 5303,
+        "requested": true,
+        "to_block": 533142821,
+        "window": "swaps_20261215T005459Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 606684,
+        "from_block": 533063429,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 4835,
+        "requested": true,
+        "to_block": 533083420,
+        "window": "swaps_20261215T020227Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 782600,
+        "from_block": 533142621,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 6182,
+        "requested": true,
+        "to_block": 533162620,
+        "window": "swaps_20261215T023502Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 814748,
+        "from_block": 533162420,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 6193,
+        "requested": true,
+        "to_block": 533182419,
+        "window": "swaps_20261215T041130Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 1849348,
+        "from_block": 533182219,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 14471,
+        "requested": true,
+        "to_block": 533232218,
+        "window": "swaps_20261215T043038Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 2612000,
+        "from_block": 533232018,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 21556,
+        "requested": true,
+        "to_block": 533282017,
+        "window": "swaps_20261215T044007Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 2087632,
+        "from_block": 533281817,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 16196,
+        "requested": true,
+        "to_block": 533331816,
+        "window": "swaps_20261215T054159Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 3974156,
+        "from_block": 533331616,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 31798,
+        "requested": true,
+        "to_block": 533381615,
+        "window": "swaps_20261215T055019Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 2314172,
+        "from_block": 533381415,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 18530,
+        "requested": true,
+        "to_block": 533431414,
+        "window": "swaps_20261215T060023Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 1240456,
+        "from_block": 533431214,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 9411,
+        "requested": true,
+        "to_block": 533454932,
+        "window": "swaps_20261215T061010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 129024,
+        "from_block": 533454732,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 854,
+        "requested": true,
+        "to_block": 533457045,
+        "window": "swaps_20261215T062010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 149820,
+        "from_block": 533456845,
+        "head_block": null,
+        "head_timestamp": null,
+        "records": 947,
+        "requested": true,
+        "to_block": 533459203,
+        "window": "swaps_20261215T063011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 165192,
+        "from_block": 533459003,
+        "head_block": 533461401,
+        "head_timestamp": 1797316811,
+        "records": 1085,
+        "requested": true,
+        "to_block": 533461401,
+        "window": "swaps_20261215T064012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 432768,
+        "from_block": 533461201,
+        "head_block": 533463735,
+        "head_timestamp": 1797317413,
+        "records": 3148,
+        "requested": true,
+        "to_block": 533463735,
+        "window": "swaps_20261215T065015Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 156284,
+        "from_block": 533463535,
+        "head_block": 533466022,
+        "head_timestamp": 1797318016,
+        "records": 1046,
+        "requested": true,
+        "to_block": 533466022,
+        "window": "swaps_20261215T070017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 248868,
+        "from_block": 533465822,
+        "head_block": 533468274,
+        "head_timestamp": 1797318610,
+        "records": 1885,
+        "requested": true,
+        "to_block": 533468274,
+        "window": "swaps_20261215T071011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 233036,
+        "from_block": 533468074,
+        "head_block": 533470504,
+        "head_timestamp": 1797319213,
+        "records": 1710,
+        "requested": true,
+        "to_block": 533470504,
+        "window": "swaps_20261215T072014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 134880,
+        "from_block": 533470304,
+        "head_block": 533472636,
+        "head_timestamp": 1797319812,
+        "records": 1003,
+        "requested": true,
+        "to_block": 533472636,
+        "window": "swaps_20261215T073013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 109424,
+        "from_block": 533472436,
+        "head_block": 533474718,
+        "head_timestamp": 1797320410,
+        "records": 788,
+        "requested": true,
+        "to_block": 533474718,
+        "window": "swaps_20261215T074011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 86164,
+        "from_block": 533474518,
+        "head_block": 533476786,
+        "head_timestamp": 1797321007,
+        "records": 627,
+        "requested": true,
+        "to_block": 533476786,
+        "window": "swaps_20261215T075008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 86888,
+        "from_block": 533476586,
+        "head_block": 533478849,
+        "head_timestamp": 1797321613,
+        "records": 606,
+        "requested": true,
+        "to_block": 533478849,
+        "window": "swaps_20261215T080013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 89104,
+        "from_block": 533478649,
+        "head_block": 533480948,
+        "head_timestamp": 1797322209,
+        "records": 663,
+        "requested": true,
+        "to_block": 533480948,
+        "window": "swaps_20261215T081010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 102052,
+        "from_block": 533480748,
+        "head_block": 533483065,
+        "head_timestamp": 1797322817,
+        "records": 741,
+        "requested": true,
+        "to_block": 533483065,
+        "window": "swaps_20261215T082018Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 191812,
+        "from_block": 533482865,
+        "head_block": 533485262,
+        "head_timestamp": 1797323410,
+        "records": 1415,
+        "requested": true,
+        "to_block": 533485262,
+        "window": "swaps_20261215T083011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 222484,
+        "from_block": 533485062,
+        "head_block": 533487471,
+        "head_timestamp": 1797324012,
+        "records": 1790,
+        "requested": true,
+        "to_block": 533487471,
+        "window": "swaps_20261215T084013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 33060,
+        "from_block": 533487271,
+        "head_block": 533487693,
+        "head_timestamp": 1797324076,
+        "records": 203,
+        "requested": true,
+        "to_block": 533487693,
+        "window": "swaps_20261215T084117Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 228556,
+        "from_block": 533487493,
+        "head_block": 533489650,
+        "head_timestamp": 1797324607,
+        "records": 1644,
+        "requested": true,
+        "to_block": 533489650,
+        "window": "swaps_20261215T085007Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 26444,
+        "from_block": 533489450,
+        "head_block": 533489812,
+        "head_timestamp": 1797324652,
+        "records": 203,
+        "requested": true,
+        "to_block": 533489812,
+        "window": "swaps_20261215T085053Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 119496,
+        "from_block": 533489612,
+        "head_block": 533491825,
+        "head_timestamp": 1797325215,
+        "records": 858,
+        "requested": true,
+        "to_block": 533491825,
+        "window": "swaps_20261215T090016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 42444,
+        "from_block": 533491625,
+        "head_block": 533492015,
+        "head_timestamp": 1797325265,
+        "records": 286,
+        "requested": true,
+        "to_block": 533492015,
+        "window": "swaps_20261215T090106Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 152880,
+        "from_block": 533491815,
+        "head_block": 533493965,
+        "head_timestamp": 1797325806,
+        "records": 1111,
+        "requested": true,
+        "to_block": 533493965,
+        "window": "swaps_20261215T091007Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 29300,
+        "from_block": 533493765,
+        "head_block": 533494116,
+        "head_timestamp": 1797325848,
+        "records": 224,
+        "requested": true,
+        "to_block": 533494116,
+        "window": "swaps_20261215T091050Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 148260,
+        "from_block": 533493916,
+        "head_block": 533496085,
+        "head_timestamp": 1797326409,
+        "records": 1114,
+        "requested": true,
+        "to_block": 533496085,
+        "window": "swaps_20261215T092010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 21084,
+        "from_block": 533495885,
+        "head_block": 533496249,
+        "head_timestamp": 1797326456,
+        "records": 133,
+        "requested": true,
+        "to_block": 533496249,
+        "window": "swaps_20261215T092058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 88756,
+        "from_block": 533496049,
+        "head_block": 533498158,
+        "head_timestamp": 1797327015,
+        "records": 637,
+        "requested": true,
+        "to_block": 533498158,
+        "window": "swaps_20261215T093017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 22028,
+        "from_block": 533497958,
+        "head_block": 533498321,
+        "head_timestamp": 1797327064,
+        "records": 155,
+        "requested": true,
+        "to_block": 533498321,
+        "window": "swaps_20261215T093106Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 127468,
+        "from_block": 533498121,
+        "head_block": 533500204,
+        "head_timestamp": 1797327608,
+        "records": 929,
+        "requested": true,
+        "to_block": 533500204,
+        "window": "swaps_20261215T094010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 30280,
+        "from_block": 533500004,
+        "head_block": 533500367,
+        "head_timestamp": 1797327655,
+        "records": 167,
+        "requested": true,
+        "to_block": 533500367,
+        "window": "swaps_20261215T094056Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 144724,
+        "from_block": 533500167,
+        "head_block": 533502350,
+        "head_timestamp": 1797328207,
+        "records": 993,
+        "requested": true,
+        "to_block": 533502350,
+        "window": "swaps_20261215T095009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 24280,
+        "from_block": 533502150,
+        "head_block": 533502552,
+        "head_timestamp": 1797328262,
+        "records": 150,
+        "requested": true,
+        "to_block": 533502552,
+        "window": "swaps_20261215T095103Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 123720,
+        "from_block": 533502352,
+        "head_block": 533504438,
+        "head_timestamp": 1797328808,
+        "records": 835,
+        "requested": true,
+        "to_block": 533504438,
+        "window": "swaps_20261215T100009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 15424,
+        "from_block": 533504238,
+        "head_block": 533504605,
+        "head_timestamp": 1797328855,
+        "records": 98,
+        "requested": true,
+        "to_block": 533504605,
+        "window": "swaps_20261215T100056Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 183640,
+        "from_block": 533504405,
+        "head_block": 533506635,
+        "head_timestamp": 1797329409,
+        "records": 1425,
+        "requested": true,
+        "to_block": 533506635,
+        "window": "swaps_20261215T101009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 21996,
+        "from_block": 533506435,
+        "head_block": 533506820,
+        "head_timestamp": 1797329457,
+        "records": 134,
+        "requested": true,
+        "to_block": 533506820,
+        "window": "swaps_20261215T101058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 104540,
+        "from_block": 533506620,
+        "head_block": 533508734,
+        "head_timestamp": 1797330007,
+        "records": 738,
+        "requested": true,
+        "to_block": 533508734,
+        "window": "swaps_20261215T102008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 16804,
+        "from_block": 533508534,
+        "head_block": 533508901,
+        "head_timestamp": 1797330055,
+        "records": 87,
+        "requested": true,
+        "to_block": 533508901,
+        "window": "swaps_20261215T102056Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 171512,
+        "from_block": 533508701,
+        "head_block": 533510878,
+        "head_timestamp": 1797330609,
+        "records": 1234,
+        "requested": true,
+        "to_block": 533510878,
+        "window": "swaps_20261215T103010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 30808,
+        "from_block": 533510678,
+        "head_block": 533511058,
+        "head_timestamp": 1797330660,
+        "records": 177,
+        "requested": true,
+        "to_block": 533511058,
+        "window": "swaps_20261215T103101Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 121552,
+        "from_block": 533510858,
+        "head_block": 533513004,
+        "head_timestamp": 1797331208,
+        "records": 883,
+        "requested": true,
+        "to_block": 533513004,
+        "window": "swaps_20261215T104009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 30196,
+        "from_block": 533512804,
+        "head_block": 533513165,
+        "head_timestamp": 1797331254,
+        "records": 198,
+        "requested": true,
+        "to_block": 533513165,
+        "window": "swaps_20261215T104056Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 54380,
+        "from_block": 533512965,
+        "head_block": 533514216,
+        "head_timestamp": 1797331559,
+        "records": 387,
+        "requested": true,
+        "to_block": 533514216,
+        "window": "swaps_20261215T104600Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 50056,
+        "from_block": 533514016,
+        "head_block": 533515105,
+        "head_timestamp": 1797331810,
+        "records": 328,
+        "requested": true,
+        "to_block": 533515105,
+        "window": "swaps_20261215T105011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 24404,
+        "from_block": 533514905,
+        "head_block": 533515256,
+        "head_timestamp": 1797331851,
+        "records": 171,
+        "requested": true,
+        "to_block": 533515256,
+        "window": "swaps_20261215T105052Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 102568,
+        "from_block": 533515056,
+        "head_block": 533517139,
+        "head_timestamp": 1797332407,
+        "records": 742,
+        "requested": true,
+        "to_block": 533517139,
+        "window": "swaps_20261215T110008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 23224,
+        "from_block": 533516939,
+        "head_block": 533517287,
+        "head_timestamp": 1797332448,
+        "records": 139,
+        "requested": true,
+        "to_block": 533517287,
+        "window": "swaps_20261215T110049Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 114844,
+        "from_block": 533517087,
+        "head_block": 533519230,
+        "head_timestamp": 1797333007,
+        "records": 838,
+        "requested": true,
+        "to_block": 533519230,
+        "window": "swaps_20261215T111008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 13556,
+        "from_block": 533519030,
+        "head_block": 533519389,
+        "head_timestamp": 1797333053,
+        "records": 90,
+        "requested": true,
+        "to_block": 533519389,
+        "window": "swaps_20261215T111054Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 106312,
+        "from_block": 533519189,
+        "head_block": 533521484,
+        "head_timestamp": 1797333616,
+        "records": 735,
+        "requested": true,
+        "to_block": 533521484,
+        "window": "swaps_20261215T112017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 24940,
+        "from_block": 533521284,
+        "head_block": 533521665,
+        "head_timestamp": 1797333664,
+        "records": 168,
+        "requested": true,
+        "to_block": 533521665,
+        "window": "swaps_20261215T112105Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 141872,
+        "from_block": 533521465,
+        "head_block": 533523712,
+        "head_timestamp": 1797334207,
+        "records": 1050,
+        "requested": true,
+        "to_block": 533523712,
+        "window": "swaps_20261215T113009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 25840,
+        "from_block": 533523512,
+        "head_block": 533523889,
+        "head_timestamp": 1797334255,
+        "records": 164,
+        "requested": true,
+        "to_block": 533523889,
+        "window": "swaps_20261215T113055Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 155432,
+        "from_block": 533523689,
+        "head_block": 533525994,
+        "head_timestamp": 1797334808,
+        "records": 1191,
+        "requested": true,
+        "to_block": 533525994,
+        "window": "swaps_20261215T114009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 108420,
+        "from_block": 533525794,
+        "head_block": 533528224,
+        "head_timestamp": 1797335406,
+        "records": 787,
+        "requested": true,
+        "to_block": 533528224,
+        "window": "swaps_20261215T115008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 67344,
+        "from_block": 533528024,
+        "head_block": 533530411,
+        "head_timestamp": 1797336008,
+        "records": 490,
+        "requested": true,
+        "to_block": 533530411,
+        "window": "swaps_20261215T120009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 175792,
+        "from_block": 533530211,
+        "head_block": 533532558,
+        "head_timestamp": 1797336609,
+        "records": 1366,
+        "requested": true,
+        "to_block": 533532558,
+        "window": "swaps_20261215T121010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 148776,
+        "from_block": 533532358,
+        "head_block": 533534735,
+        "head_timestamp": 1797337215,
+        "records": 1081,
+        "requested": true,
+        "to_block": 533534735,
+        "window": "swaps_20261215T122017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 180436,
+        "from_block": 533534535,
+        "head_block": 533536913,
+        "head_timestamp": 1797337815,
+        "records": 1349,
+        "requested": true,
+        "to_block": 533536913,
+        "window": "swaps_20261215T123016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 82908,
+        "from_block": 533536713,
+        "head_block": 533537511,
+        "head_timestamp": 1797337973,
+        "records": 620,
+        "requested": true,
+        "to_block": 533537511,
+        "window": "swaps_20261215T123254Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 377768,
+        "from_block": 533537311,
+        "head_block": 533539186,
+        "head_timestamp": 1797338407,
+        "records": 3071,
+        "requested": true,
+        "to_block": 533539186,
+        "window": "swaps_20261215T124008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 52796,
+        "from_block": 533538986,
+        "head_block": 533539362,
+        "head_timestamp": 1797338453,
+        "records": 407,
+        "requested": true,
+        "to_block": 533539362,
+        "window": "swaps_20261215T124054Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 178860,
+        "from_block": 533539162,
+        "head_block": 533541461,
+        "head_timestamp": 1797339015,
+        "records": 1421,
+        "requested": true,
+        "to_block": 533541461,
+        "window": "swaps_20261215T125016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 29036,
+        "from_block": 533541261,
+        "head_block": 533541616,
+        "head_timestamp": 1797339056,
+        "records": 187,
+        "requested": true,
+        "to_block": 533541616,
+        "window": "swaps_20261215T125057Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 141604,
+        "from_block": 533541416,
+        "head_block": 533543682,
+        "head_timestamp": 1797339610,
+        "records": 1111,
+        "requested": true,
+        "to_block": 533543682,
+        "window": "swaps_20261215T130011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 29604,
+        "from_block": 533543482,
+        "head_block": 533543857,
+        "head_timestamp": 1797339657,
+        "records": 216,
+        "requested": true,
+        "to_block": 533543857,
+        "window": "swaps_20261215T130058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 150636,
+        "from_block": 533543657,
+        "head_block": 533545871,
+        "head_timestamp": 1797340208,
+        "records": 1088,
+        "requested": true,
+        "to_block": 533545871,
+        "window": "swaps_20261215T131009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 25592,
+        "from_block": 533545671,
+        "head_block": 533546087,
+        "head_timestamp": 1797340267,
+        "records": 181,
+        "requested": true,
+        "to_block": 533546087,
+        "window": "swaps_20261215T131108Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 120376,
+        "from_block": 533545887,
+        "head_block": 533548074,
+        "head_timestamp": 1797340807,
+        "records": 943,
+        "requested": true,
+        "to_block": 533548074,
+        "window": "swaps_20261215T132008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 13884,
+        "from_block": 533547874,
+        "head_block": 533548234,
+        "head_timestamp": 1797340850,
+        "records": 94,
+        "requested": true,
+        "to_block": 533548234,
+        "window": "swaps_20261215T132051Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 149976,
+        "from_block": 533548034,
+        "head_block": 533550256,
+        "head_timestamp": 1797341407,
+        "records": 1244,
+        "requested": true,
+        "to_block": 533550256,
+        "window": "swaps_20261215T133008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 134544,
+        "from_block": 533550056,
+        "head_block": 533550482,
+        "head_timestamp": 1797341463,
+        "records": 1178,
+        "requested": true,
+        "to_block": 533550482,
+        "window": "swaps_20261215T133104Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 267576,
+        "from_block": 533550282,
+        "head_block": 533552593,
+        "head_timestamp": 1797342012,
+        "records": 2171,
+        "requested": true,
+        "to_block": 533552593,
+        "window": "swaps_20261215T134014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 48284,
+        "from_block": 533552393,
+        "head_block": 533552798,
+        "head_timestamp": 1797342067,
+        "records": 310,
+        "requested": true,
+        "to_block": 533552798,
+        "window": "swaps_20261215T134108Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 142084,
+        "from_block": 533552598,
+        "head_block": 533554851,
+        "head_timestamp": 1797342609,
+        "records": 1090,
+        "requested": true,
+        "to_block": 533554851,
+        "window": "swaps_20261215T135010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 28420,
+        "from_block": 533554651,
+        "head_block": 533555001,
+        "head_timestamp": 1797342649,
+        "records": 169,
+        "requested": true,
+        "to_block": 533555001,
+        "window": "swaps_20261215T135050Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 108288,
+        "from_block": 533554801,
+        "head_block": 533557118,
+        "head_timestamp": 1797343213,
+        "records": 827,
+        "requested": true,
+        "to_block": 533557118,
+        "window": "swaps_20261215T140014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 30656,
+        "from_block": 533556918,
+        "head_block": 533557334,
+        "head_timestamp": 1797343269,
+        "records": 240,
+        "requested": true,
+        "to_block": 533557334,
+        "window": "swaps_20261215T140110Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 138112,
+        "from_block": 533557134,
+        "head_block": 533559401,
+        "head_timestamp": 1797343808,
+        "records": 1059,
+        "requested": true,
+        "to_block": 533559401,
+        "window": "swaps_20261215T141008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 44476,
+        "from_block": 533559201,
+        "head_block": 533559593,
+        "head_timestamp": 1797343856,
+        "records": 305,
+        "requested": true,
+        "to_block": 533559593,
+        "window": "swaps_20261215T141057Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 243460,
+        "from_block": 533559393,
+        "head_block": 533561727,
+        "head_timestamp": 1797344407,
+        "records": 1843,
+        "requested": true,
+        "to_block": 533561727,
+        "window": "swaps_20261215T142008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 44444,
+        "from_block": 533561527,
+        "head_block": 533561922,
+        "head_timestamp": 1797344457,
+        "records": 278,
+        "requested": true,
+        "to_block": 533561922,
+        "window": "swaps_20261215T142058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 151096,
+        "from_block": 533561722,
+        "head_block": 533563592,
+        "head_timestamp": 1797344913,
+        "records": 1155,
+        "requested": true,
+        "to_block": 533563592,
+        "window": "swaps_20261215T142834Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 46948,
+        "from_block": 533563392,
+        "head_block": 533563928,
+        "head_timestamp": 1797345008,
+        "records": 341,
+        "requested": true,
+        "to_block": 533563928,
+        "window": "swaps_20261215T143009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 53624,
+        "from_block": 533563728,
+        "head_block": 533564057,
+        "head_timestamp": 1797345040,
+        "records": 407,
+        "requested": true,
+        "to_block": 533564057,
+        "window": "swaps_20261215T143041Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 375816,
+        "from_block": 533563857,
+        "head_block": 533566277,
+        "head_timestamp": 1797345607,
+        "records": 3048,
+        "requested": true,
+        "to_block": 533566277,
+        "window": "swaps_20261215T144008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 58620,
+        "from_block": 533566077,
+        "head_block": 533566541,
+        "head_timestamp": 1797345673,
+        "records": 451,
+        "requested": true,
+        "to_block": 533566541,
+        "window": "swaps_20261215T144114Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 200656,
+        "from_block": 533566341,
+        "head_block": 533568586,
+        "head_timestamp": 1797346208,
+        "records": 1627,
+        "requested": true,
+        "to_block": 533568586,
+        "window": "swaps_20261215T145009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 31480,
+        "from_block": 533568386,
+        "head_block": 533568774,
+        "head_timestamp": 1797346257,
+        "records": 227,
+        "requested": true,
+        "to_block": 533568774,
+        "window": "swaps_20261215T145058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 259436,
+        "from_block": 533568574,
+        "head_block": 533570912,
+        "head_timestamp": 1797346809,
+        "records": 2016,
+        "requested": true,
+        "to_block": 533570912,
+        "window": "swaps_20261215T150010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 21288,
+        "from_block": 533570712,
+        "head_block": 533571098,
+        "head_timestamp": 1797346857,
+        "records": 138,
+        "requested": true,
+        "to_block": 533571098,
+        "window": "swaps_20261215T150058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 291996,
+        "from_block": 533570898,
+        "head_block": 533573253,
+        "head_timestamp": 1797347408,
+        "records": 2311,
+        "requested": true,
+        "to_block": 533573253,
+        "window": "swaps_20261215T151009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 47492,
+        "from_block": 533573053,
+        "head_block": 533573471,
+        "head_timestamp": 1797347464,
+        "records": 399,
+        "requested": true,
+        "to_block": 533573471,
+        "window": "swaps_20261215T151105Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 232896,
+        "from_block": 533573271,
+        "head_block": 533575577,
+        "head_timestamp": 1797348007,
+        "records": 1823,
+        "requested": true,
+        "to_block": 533575577,
+        "window": "swaps_20261215T152008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 53568,
+        "from_block": 533575377,
+        "head_block": 533575752,
+        "head_timestamp": 1797348053,
+        "records": 423,
+        "requested": true,
+        "to_block": 533575752,
+        "window": "swaps_20261215T152054Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 220416,
+        "from_block": 533575552,
+        "head_block": 533577855,
+        "head_timestamp": 1797348608,
+        "records": 1831,
+        "requested": true,
+        "to_block": 533577855,
+        "window": "swaps_20261215T153009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 28392,
+        "from_block": 533577655,
+        "head_block": 533578053,
+        "head_timestamp": 1797348662,
+        "records": 219,
+        "requested": true,
+        "to_block": 533578053,
+        "window": "swaps_20261215T153103Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 190672,
+        "from_block": 533577853,
+        "head_block": 533580097,
+        "head_timestamp": 1797349207,
+        "records": 1490,
+        "requested": true,
+        "to_block": 533580097,
+        "window": "swaps_20261215T154008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 46992,
+        "from_block": 533579897,
+        "head_block": 533580315,
+        "head_timestamp": 1797349266,
+        "records": 376,
+        "requested": true,
+        "to_block": 533580315,
+        "window": "swaps_20261215T154107Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 211176,
+        "from_block": 533580115,
+        "head_block": 533582345,
+        "head_timestamp": 1797349807,
+        "records": 1716,
+        "requested": true,
+        "to_block": 533582345,
+        "window": "swaps_20261215T155008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 58524,
+        "from_block": 533582145,
+        "head_block": 533582509,
+        "head_timestamp": 1797349851,
+        "records": 451,
+        "requested": true,
+        "to_block": 533582509,
+        "window": "swaps_20261215T155052Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 167764,
+        "from_block": 533582309,
+        "head_block": 533584539,
+        "head_timestamp": 1797350409,
+        "records": 1339,
+        "requested": true,
+        "to_block": 533584539,
+        "window": "swaps_20261215T160010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 37324,
+        "from_block": 533584339,
+        "head_block": 533584731,
+        "head_timestamp": 1797350459,
+        "records": 284,
+        "requested": true,
+        "to_block": 533584731,
+        "window": "swaps_20261215T160101Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 167048,
+        "from_block": 533584531,
+        "head_block": 533586830,
+        "head_timestamp": 1797351015,
+        "records": 1372,
+        "requested": true,
+        "to_block": 533586830,
+        "window": "swaps_20261215T161016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 27256,
+        "from_block": 533586630,
+        "head_block": 533587029,
+        "head_timestamp": 1797351067,
+        "records": 210,
+        "requested": true,
+        "to_block": 533587029,
+        "window": "swaps_20261215T161109Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 150112,
+        "from_block": 533586829,
+        "head_block": 533589004,
+        "head_timestamp": 1797351609,
+        "records": 1221,
+        "requested": true,
+        "to_block": 533589004,
+        "window": "swaps_20261215T162010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 37416,
+        "from_block": 533588804,
+        "head_block": 533589182,
+        "head_timestamp": 1797351657,
+        "records": 283,
+        "requested": true,
+        "to_block": 533589182,
+        "window": "swaps_20261215T162058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 155924,
+        "from_block": 533588982,
+        "head_block": 533591159,
+        "head_timestamp": 1797352209,
+        "records": 1246,
+        "requested": true,
+        "to_block": 533591159,
+        "window": "swaps_20261215T163010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 31748,
+        "from_block": 533590959,
+        "head_block": 533591354,
+        "head_timestamp": 1797352261,
+        "records": 242,
+        "requested": true,
+        "to_block": 533591354,
+        "window": "swaps_20261215T163102Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 127044,
+        "from_block": 533591154,
+        "head_block": 533593270,
+        "head_timestamp": 1797352809,
+        "records": 1033,
+        "requested": true,
+        "to_block": 533593270,
+        "window": "swaps_20261215T164010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 14196,
+        "from_block": 533593070,
+        "head_block": 533593450,
+        "head_timestamp": 1797352856,
+        "records": 104,
+        "requested": true,
+        "to_block": 533593450,
+        "window": "swaps_20261215T164058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 129800,
+        "from_block": 533593250,
+        "head_block": 533595420,
+        "head_timestamp": 1797353408,
+        "records": 1031,
+        "requested": true,
+        "to_block": 533595420,
+        "window": "swaps_20261215T165009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 26272,
+        "from_block": 533595220,
+        "head_block": 533595591,
+        "head_timestamp": 1797353455,
+        "records": 205,
+        "requested": true,
+        "to_block": 533595591,
+        "window": "swaps_20261215T165056Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 132896,
+        "from_block": 533595391,
+        "head_block": 533597610,
+        "head_timestamp": 1797354015,
+        "records": 995,
+        "requested": true,
+        "to_block": 533597610,
+        "window": "swaps_20261215T170016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 26232,
+        "from_block": 533597410,
+        "head_block": 533597763,
+        "head_timestamp": 1797354058,
+        "records": 119,
+        "requested": true,
+        "to_block": 533597763,
+        "window": "swaps_20261215T170059Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 113256,
+        "from_block": 533597563,
+        "head_block": 533599694,
+        "head_timestamp": 1797354609,
+        "records": 768,
+        "requested": true,
+        "to_block": 533599694,
+        "window": "swaps_20261215T171010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 18172,
+        "from_block": 533599494,
+        "head_block": 533599840,
+        "head_timestamp": 1797354653,
+        "records": 124,
+        "requested": true,
+        "to_block": 533599840,
+        "window": "swaps_20261215T171054Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 129732,
+        "from_block": 533599640,
+        "head_block": 533601741,
+        "head_timestamp": 1797355207,
+        "records": 925,
+        "requested": true,
+        "to_block": 533601741,
+        "window": "swaps_20261215T172008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 27476,
+        "from_block": 533601541,
+        "head_block": 533601919,
+        "head_timestamp": 1797355257,
+        "records": 167,
+        "requested": true,
+        "to_block": 533601919,
+        "window": "swaps_20261215T172058Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 110328,
+        "from_block": 533601719,
+        "head_block": 533603801,
+        "head_timestamp": 1797355807,
+        "records": 742,
+        "requested": true,
+        "to_block": 533603801,
+        "window": "swaps_20261215T173009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 24168,
+        "from_block": 533603601,
+        "head_block": 533603969,
+        "head_timestamp": 1797355854,
+        "records": 161,
+        "requested": true,
+        "to_block": 533603969,
+        "window": "swaps_20261215T173055Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 106628,
+        "from_block": 533603769,
+        "head_block": 533605905,
+        "head_timestamp": 1797356406,
+        "records": 750,
+        "requested": true,
+        "to_block": 533605905,
+        "window": "swaps_20261215T174008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 7900,
+        "from_block": 533605705,
+        "head_block": 533606068,
+        "head_timestamp": 1797356452,
+        "records": 29,
+        "requested": true,
+        "to_block": 533606068,
+        "window": "swaps_20261215T174053Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 120132,
+        "from_block": 533605868,
+        "head_block": 533608132,
+        "head_timestamp": 1797357006,
+        "records": 937,
+        "requested": true,
+        "to_block": 533608132,
+        "window": "swaps_20261215T175007Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 15300,
+        "from_block": 533607932,
+        "head_block": 533608313,
+        "head_timestamp": 1797357058,
+        "records": 92,
+        "requested": true,
+        "to_block": 533608313,
+        "window": "swaps_20261215T175059Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 77920,
+        "from_block": 533608113,
+        "head_block": 533609872,
+        "head_timestamp": 1797357506,
+        "records": 560,
+        "requested": true,
+        "to_block": 533609872,
+        "window": "swaps_20261215T175828Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 27128,
+        "from_block": 533609672,
+        "head_block": 533610226,
+        "head_timestamp": 1797357607,
+        "records": 193,
+        "requested": true,
+        "to_block": 533610226,
+        "window": "swaps_20261215T180008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 28060,
+        "from_block": 533610026,
+        "head_block": 533610394,
+        "head_timestamp": 1797357650,
+        "records": 229,
+        "requested": true,
+        "to_block": 533610394,
+        "window": "swaps_20261215T180051Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 439140,
+        "from_block": 533610194,
+        "head_block": 533612511,
+        "head_timestamp": 1797358206,
+        "records": 3589,
+        "requested": true,
+        "to_block": 533612511,
+        "window": "swaps_20261215T181008Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 70748,
+        "from_block": 533612311,
+        "head_block": 533612718,
+        "head_timestamp": 1797358260,
+        "records": 544,
+        "requested": true,
+        "to_block": 533612718,
+        "window": "swaps_20261215T181101Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 273120,
+        "from_block": 533612518,
+        "head_block": 533614761,
+        "head_timestamp": 1797358808,
+        "records": 2231,
+        "requested": true,
+        "to_block": 533614761,
+        "window": "swaps_20261215T182009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 26912,
+        "from_block": 533614561,
+        "head_block": 533614944,
+        "head_timestamp": 1797358858,
+        "records": 189,
+        "requested": true,
+        "to_block": 533614944,
+        "window": "swaps_20261215T182059Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 152408,
+        "from_block": 533614744,
+        "head_block": 533616959,
+        "head_timestamp": 1797359407,
+        "records": 1198,
+        "requested": true,
+        "to_block": 533616959,
+        "window": "swaps_20261215T183009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 31080,
+        "from_block": 533616759,
+        "head_block": 533617138,
+        "head_timestamp": 1797359456,
+        "records": 200,
+        "requested": true,
+        "to_block": 533617138,
+        "window": "swaps_20261215T183057Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 96284,
+        "from_block": 533616938,
+        "head_block": 533619144,
+        "head_timestamp": 1797360008,
+        "records": 729,
+        "requested": true,
+        "to_block": 533619144,
+        "window": "swaps_20261215T184009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 13328,
+        "from_block": 533618944,
+        "head_block": 533619366,
+        "head_timestamp": 1797360070,
+        "records": 80,
+        "requested": true,
+        "to_block": 533619366,
+        "window": "swaps_20261215T184111Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 103736,
+        "from_block": 533619166,
+        "head_block": 533621303,
+        "head_timestamp": 1797360614,
+        "records": 786,
+        "requested": true,
+        "to_block": 533621303,
+        "window": "swaps_20261215T185015Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 18036,
+        "from_block": 533621103,
+        "head_block": 533621449,
+        "head_timestamp": 1797360656,
+        "records": 130,
+        "requested": true,
+        "to_block": 533621449,
+        "window": "swaps_20261215T185057Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 117660,
+        "from_block": 533621249,
+        "head_block": 533623444,
+        "head_timestamp": 1797361215,
+        "records": 919,
+        "requested": true,
+        "to_block": 533623444,
+        "window": "swaps_20261215T190017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 21272,
+        "from_block": 533623244,
+        "head_block": 533623612,
+        "head_timestamp": 1797361262,
+        "records": 179,
+        "requested": true,
+        "to_block": 533623612,
+        "window": "swaps_20261215T190103Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 131400,
+        "from_block": 533623412,
+        "head_block": 533625615,
+        "head_timestamp": 1797361806,
+        "records": 1041,
+        "requested": true,
+        "to_block": 533625615,
+        "window": "swaps_20261215T191007Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 22520,
+        "from_block": 533625415,
+        "head_block": 533625769,
+        "head_timestamp": 1797361850,
+        "records": 161,
+        "requested": true,
+        "to_block": 533625769,
+        "window": "swaps_20261215T191051Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 147620,
+        "from_block": 533625569,
+        "head_block": 533627765,
+        "head_timestamp": 1797362410,
+        "records": 1152,
+        "requested": true,
+        "to_block": 533627765,
+        "window": "swaps_20261215T192011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 33316,
+        "from_block": 533627565,
+        "head_block": 533627940,
+        "head_timestamp": 1797362458,
+        "records": 216,
+        "requested": true,
+        "to_block": 533627940,
+        "window": "swaps_20261215T192059Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 167888,
+        "from_block": 533627740,
+        "head_block": 533629937,
+        "head_timestamp": 1797363008,
+        "records": 1270,
+        "requested": true,
+        "to_block": 533629937,
+        "window": "swaps_20261215T193009Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 28996,
+        "from_block": 533629737,
+        "head_block": 533630091,
+        "head_timestamp": 1797363052,
+        "records": 197,
+        "requested": true,
+        "to_block": 533630091,
+        "window": "swaps_20261215T193053Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 248916,
+        "from_block": 533629891,
+        "head_block": 533634343,
+        "head_timestamp": 1797364293,
+        "records": 1924,
+        "requested": true,
+        "to_block": 533634343,
+        "window": "swaps_20261215T195134Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 71144,
+        "from_block": 533634143,
+        "head_block": 533636052,
+        "head_timestamp": 1797364812,
+        "records": 558,
+        "requested": true,
+        "to_block": 533636052,
+        "window": "swaps_20261215T200013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 125604,
+        "from_block": 533635852,
+        "head_block": 533638152,
+        "head_timestamp": 1797365411,
+        "records": 941,
+        "requested": true,
+        "to_block": 533638152,
+        "window": "swaps_20261215T201012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 79796,
+        "from_block": 533637952,
+        "head_block": 533640267,
+        "head_timestamp": 1797366013,
+        "records": 565,
+        "requested": true,
+        "to_block": 533640267,
+        "window": "swaps_20261215T202014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 93380,
+        "from_block": 533640067,
+        "head_block": 533642377,
+        "head_timestamp": 1797366621,
+        "records": 718,
+        "requested": true,
+        "to_block": 533642377,
+        "window": "swaps_20261215T203022Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 94128,
+        "from_block": 533642177,
+        "head_block": 533644373,
+        "head_timestamp": 1797367218,
+        "records": 758,
+        "requested": true,
+        "to_block": 533644373,
+        "window": "swaps_20261215T204019Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 92992,
+        "from_block": 533644173,
+        "head_block": 533646353,
+        "head_timestamp": 1797367813,
+        "records": 734,
+        "requested": true,
+        "to_block": 533646353,
+        "window": "swaps_20261215T205014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 129064,
+        "from_block": 533646153,
+        "head_block": 533648426,
+        "head_timestamp": 1797368411,
+        "records": 1044,
+        "requested": true,
+        "to_block": 533648426,
+        "window": "swaps_20261215T210012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 99304,
+        "from_block": 533648226,
+        "head_block": 533650454,
+        "head_timestamp": 1797369009,
+        "records": 723,
+        "requested": true,
+        "to_block": 533650454,
+        "window": "swaps_20261215T211010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 67708,
+        "from_block": 533650254,
+        "head_block": 533652489,
+        "head_timestamp": 1797369618,
+        "records": 498,
+        "requested": true,
+        "to_block": 533652489,
+        "window": "swaps_20261215T212019Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 135536,
+        "from_block": 533652289,
+        "head_block": 533654497,
+        "head_timestamp": 1797370210,
+        "records": 972,
+        "requested": true,
+        "to_block": 533654497,
+        "window": "swaps_20261215T213012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 103952,
+        "from_block": 533654297,
+        "head_block": 533656542,
+        "head_timestamp": 1797370810,
+        "records": 750,
+        "requested": true,
+        "to_block": 533656542,
+        "window": "swaps_20261215T214011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 72656,
+        "from_block": 533656342,
+        "head_block": 533658474,
+        "head_timestamp": 1797371410,
+        "records": 500,
+        "requested": true,
+        "to_block": 533658474,
+        "window": "swaps_20261215T215012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 96344,
+        "from_block": 533658274,
+        "head_block": 533660426,
+        "head_timestamp": 1797372015,
+        "records": 682,
+        "requested": true,
+        "to_block": 533660426,
+        "window": "swaps_20261215T220017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 122996,
+        "from_block": 533660226,
+        "head_block": 533662469,
+        "head_timestamp": 1797372609,
+        "records": 924,
+        "requested": true,
+        "to_block": 533662469,
+        "window": "swaps_20261215T221011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 76892,
+        "from_block": 533662269,
+        "head_block": 533664506,
+        "head_timestamp": 1797373218,
+        "records": 541,
+        "requested": true,
+        "to_block": 533664506,
+        "window": "swaps_20261215T222019Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 70488,
+        "from_block": 533664306,
+        "head_block": 533666432,
+        "head_timestamp": 1797373814,
+        "records": 504,
+        "requested": true,
+        "to_block": 533666432,
+        "window": "swaps_20261215T223015Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 124248,
+        "from_block": 533666232,
+        "head_block": 533668399,
+        "head_timestamp": 1797374409,
+        "records": 917,
+        "requested": true,
+        "to_block": 533668399,
+        "window": "swaps_20261215T224010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 103320,
+        "from_block": 533668199,
+        "head_block": 533670352,
+        "head_timestamp": 1797375015,
+        "records": 721,
+        "requested": true,
+        "to_block": 533670352,
+        "window": "swaps_20261215T225016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 88440,
+        "from_block": 533670152,
+        "head_block": 533672307,
+        "head_timestamp": 1797375616,
+        "records": 643,
+        "requested": true,
+        "to_block": 533672307,
+        "window": "swaps_20261215T230018Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 111216,
+        "from_block": 533672107,
+        "head_block": 533674292,
+        "head_timestamp": 1797376210,
+        "records": 806,
+        "requested": true,
+        "to_block": 533674292,
+        "window": "swaps_20261215T231011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 203860,
+        "from_block": 533674092,
+        "head_block": 533676395,
+        "head_timestamp": 1797376811,
+        "records": 1405,
+        "requested": true,
+        "to_block": 533676395,
+        "window": "swaps_20261215T232012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 186744,
+        "from_block": 533676195,
+        "head_block": 533678530,
+        "head_timestamp": 1797377409,
+        "records": 1392,
+        "requested": true,
+        "to_block": 533678530,
+        "window": "swaps_20261215T233449Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 186928,
+        "from_block": 533678330,
+        "head_block": 533680710,
+        "head_timestamp": 1797378023,
+        "records": 1369,
+        "requested": true,
+        "to_block": 533680710,
+        "window": "swaps_20261215T234025Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 126632,
+        "from_block": 533680510,
+        "head_block": 533682671,
+        "head_timestamp": 1797378610,
+        "records": 926,
+        "requested": true,
+        "to_block": 533682671,
+        "window": "swaps_20261215T235012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 106448,
+        "from_block": 533682471,
+        "head_block": 533684643,
+        "head_timestamp": 1797379215,
+        "records": 763,
+        "requested": true,
+        "to_block": 533684643,
+        "window": "swaps_20261216T000016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 144252,
+        "from_block": 533684443,
+        "head_block": 533686807,
+        "head_timestamp": 1797379812,
+        "records": 1120,
+        "requested": true,
+        "to_block": 533686807,
+        "window": "swaps_20261216T001013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 121764,
+        "from_block": 533686607,
+        "head_block": 533688932,
+        "head_timestamp": 1797380410,
+        "records": 946,
+        "requested": true,
+        "to_block": 533688932,
+        "window": "swaps_20261216T002011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 134768,
+        "from_block": 533688732,
+        "head_block": 533691053,
+        "head_timestamp": 1797381012,
+        "records": 1057,
+        "requested": true,
+        "to_block": 533691053,
+        "window": "swaps_20261216T003012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 161396,
+        "from_block": 533690853,
+        "head_block": 533693172,
+        "head_timestamp": 1797381612,
+        "records": 1276,
+        "requested": true,
+        "to_block": 533693172,
+        "window": "swaps_20261216T004013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 100848,
+        "from_block": 533692972,
+        "head_block": 533695229,
+        "head_timestamp": 1797382211,
+        "records": 799,
+        "requested": true,
+        "to_block": 533695229,
+        "window": "swaps_20261216T005012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 124920,
+        "from_block": 533695029,
+        "head_block": 533697341,
+        "head_timestamp": 1797382812,
+        "records": 933,
+        "requested": true,
+        "to_block": 533697341,
+        "window": "swaps_20261216T010013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 131420,
+        "from_block": 533697141,
+        "head_block": 533699555,
+        "head_timestamp": 1797383418,
+        "records": 1048,
+        "requested": true,
+        "to_block": 533699555,
+        "window": "swaps_20261216T011019Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 85556,
+        "from_block": 533699355,
+        "head_block": 533701588,
+        "head_timestamp": 1797384018,
+        "records": 652,
+        "requested": true,
+        "to_block": 533701588,
+        "window": "swaps_20261216T012019Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 118816,
+        "from_block": 533701388,
+        "head_block": 533703690,
+        "head_timestamp": 1797384614,
+        "records": 871,
+        "requested": true,
+        "to_block": 533703690,
+        "window": "swaps_20261216T013015Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 114468,
+        "from_block": 533703490,
+        "head_block": 533705753,
+        "head_timestamp": 1797385210,
+        "records": 896,
+        "requested": true,
+        "to_block": 533705753,
+        "window": "swaps_20261216T014011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 112952,
+        "from_block": 533705553,
+        "head_block": 533707763,
+        "head_timestamp": 1797385809,
+        "records": 873,
+        "requested": true,
+        "to_block": 533707763,
+        "window": "swaps_20261216T015010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 126356,
+        "from_block": 533707563,
+        "head_block": 533709820,
+        "head_timestamp": 1797386411,
+        "records": 1034,
+        "requested": true,
+        "to_block": 533709820,
+        "window": "swaps_20261216T020012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 155424,
+        "from_block": 533709620,
+        "head_block": 533711950,
+        "head_timestamp": 1797387010,
+        "records": 1207,
+        "requested": true,
+        "to_block": 533711950,
+        "window": "swaps_20261216T021011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 106392,
+        "from_block": 533711750,
+        "head_block": 533714091,
+        "head_timestamp": 1797387622,
+        "records": 889,
+        "requested": true,
+        "to_block": 533714091,
+        "window": "swaps_20261216T022023Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 111472,
+        "from_block": 533713891,
+        "head_block": 533716105,
+        "head_timestamp": 1797388213,
+        "records": 895,
+        "requested": true,
+        "to_block": 533716105,
+        "window": "swaps_20261216T023014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 177288,
+        "from_block": 533715905,
+        "head_block": 533718222,
+        "head_timestamp": 1797388809,
+        "records": 1427,
+        "requested": true,
+        "to_block": 533718222,
+        "window": "swaps_20261216T024010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 187652,
+        "from_block": 533718022,
+        "head_block": 533720407,
+        "head_timestamp": 1797389411,
+        "records": 1507,
+        "requested": true,
+        "to_block": 533720407,
+        "window": "swaps_20261216T025012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 94524,
+        "from_block": 533720207,
+        "head_block": 533722455,
+        "head_timestamp": 1797390010,
+        "records": 747,
+        "requested": true,
+        "to_block": 533722455,
+        "window": "swaps_20261216T030011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 110356,
+        "from_block": 533722255,
+        "head_block": 533724541,
+        "head_timestamp": 1797390610,
+        "records": 807,
+        "requested": true,
+        "to_block": 533724541,
+        "window": "swaps_20261216T031011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 136652,
+        "from_block": 533724341,
+        "head_block": 533726622,
+        "head_timestamp": 1797391215,
+        "records": 1010,
+        "requested": true,
+        "to_block": 533726622,
+        "window": "swaps_20261216T032017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 99752,
+        "from_block": 533726422,
+        "head_block": 533728602,
+        "head_timestamp": 1797391814,
+        "records": 693,
+        "requested": true,
+        "to_block": 533728602,
+        "window": "swaps_20261216T033015Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 116516,
+        "from_block": 533728402,
+        "head_block": 533730593,
+        "head_timestamp": 1797392409,
+        "records": 860,
+        "requested": true,
+        "to_block": 533730593,
+        "window": "swaps_20261216T034010Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 103472,
+        "from_block": 533730393,
+        "head_block": 533732526,
+        "head_timestamp": 1797393011,
+        "records": 664,
+        "requested": true,
+        "to_block": 533732526,
+        "window": "swaps_20261216T035012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 77036,
+        "from_block": 533732326,
+        "head_block": 533734470,
+        "head_timestamp": 1797393618,
+        "records": 575,
+        "requested": true,
+        "to_block": 533734470,
+        "window": "swaps_20261216T040018Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 181824,
+        "from_block": 533734270,
+        "head_block": 533736564,
+        "head_timestamp": 1797394213,
+        "records": 1437,
+        "requested": true,
+        "to_block": 533736564,
+        "window": "swaps_20261216T041014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 105060,
+        "from_block": 533736364,
+        "head_block": 533738566,
+        "head_timestamp": 1797394814,
+        "records": 792,
+        "requested": true,
+        "to_block": 533738566,
+        "window": "swaps_20261216T042015Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 73452,
+        "from_block": 533738366,
+        "head_block": 533740577,
+        "head_timestamp": 1797395416,
+        "records": 571,
+        "requested": true,
+        "to_block": 533740577,
+        "window": "swaps_20261216T043017Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 60968,
+        "from_block": 533740377,
+        "head_block": 533742507,
+        "head_timestamp": 1797396011,
+        "records": 465,
+        "requested": true,
+        "to_block": 533742507,
+        "window": "swaps_20261216T044012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 58372,
+        "from_block": 533742307,
+        "head_block": 533744440,
+        "head_timestamp": 1797396610,
+        "records": 449,
+        "requested": true,
+        "to_block": 533744440,
+        "window": "swaps_20261216T045011Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 68052,
+        "from_block": 533744240,
+        "head_block": 533746369,
+        "head_timestamp": 1797397213,
+        "records": 443,
+        "requested": true,
+        "to_block": 533746369,
+        "window": "swaps_20261216T050014Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 138240,
+        "from_block": 533746169,
+        "head_block": 533748346,
+        "head_timestamp": 1797397814,
+        "records": 1088,
+        "requested": true,
+        "to_block": 533748346,
+        "window": "swaps_20261216T051016Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 90188,
+        "from_block": 533748146,
+        "head_block": 533750270,
+        "head_timestamp": 1797398412,
+        "records": 677,
+        "requested": true,
+        "to_block": 533750270,
+        "window": "swaps_20261216T052013Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 93116,
+        "from_block": 533750070,
+        "head_block": 533752207,
+        "head_timestamp": 1797399011,
+        "records": 705,
+        "requested": true,
+        "to_block": 533752207,
+        "window": "swaps_20261216T053012Z.ndjson.xz"
+      },
+      {
+        "archived": true,
+        "bytes": 109736,
+        "from_block": 533752007,
+        "head_block": 533754151,
+        "head_timestamp": 1797399607,
+        "records": 746,
+        "requested": true,
+        "to_block": 533754151,
+        "window": "swaps_20261216T054008Z.ndjson.xz"
+      }
+    ],
+    "span_blocks": 690723,
+    "storage": {
+      "archive_bytes": 41725272,
+      "blocks_per_day": 308347.82608695654,
+      "bytes_per_block": 55.34398866732279,
+      "bytes_per_day": 18504365.242036518,
+      "bytes_per_record": 129.4300523920751,
+      "chain_rate_source": "the heads recorded in the windows of the archive",
+      "days_to_deadline": 75,
+      "days_to_threshold": 26.07831836910343,
+      "deadline": "2027-03-01",
+      "marginal_bytes_per_block": 60.011336797354744,
+      "projected_bytes_30_days": 596856229,
+      "projected_bytes_at_deadline": 1429552665,
+      "seconds_per_block": 0.2802030456852792,
+      "stored_records": 322377,
+      "threshold_bytes": 524288000
+    },
+    "window_names": [
+      "swaps_20261214T001115Z",
+      "swaps_20261214T232520Z",
+      "swaps_20261214T234110Z",
+      "swaps_20261215T005459Z",
+      "swaps_20261215T020227Z",
+      "swaps_20261215T023502Z",
+      "swaps_20261215T041130Z",
+      "swaps_20261215T043038Z",
+      "swaps_20261215T044007Z",
+      "swaps_20261215T054159Z",
+      "swaps_20261215T055019Z",
+      "swaps_20261215T060023Z",
+      "swaps_20261215T061010Z",
+      "swaps_20261215T062010Z",
+      "swaps_20261215T063011Z",
+      "swaps_20261215T064012Z",
+      "swaps_20261215T065015Z",
+      "swaps_20261215T070017Z",
+      "swaps_20261215T071011Z",
+      "swaps_20261215T072014Z",
+      "swaps_20261215T073013Z",
+      "swaps_20261215T074011Z",
+      "swaps_20261215T075008Z",
+      "swaps_20261215T080013Z",
+      "swaps_20261215T081010Z",
+      "swaps_20261215T082018Z",
+      "swaps_20261215T083011Z",
+      "swaps_20261215T084013Z",
+      "swaps_20261215T084117Z",
+      "swaps_20261215T085007Z",
+      "swaps_20261215T085053Z",
+      "swaps_20261215T090016Z",
+      "swaps_20261215T090106Z",
+      "swaps_20261215T091007Z",
+      "swaps_20261215T091050Z",
+      "swaps_20261215T092010Z",
+      "swaps_20261215T092058Z",
+      "swaps_20261215T093017Z",
+      "swaps_20261215T093106Z",
+      "swaps_20261215T094010Z",
+      "swaps_20261215T094056Z",
+      "swaps_20261215T095009Z",
+      "swaps_20261215T095103Z",
+      "swaps_20261215T100009Z",
+      "swaps_20261215T100056Z",
+      "swaps_20261215T101009Z",
+      "swaps_20261215T101058Z",
+      "swaps_20261215T102008Z",
+      "swaps_20261215T102056Z",
+      "swaps_20261215T103010Z",
+      "swaps_20261215T103101Z",
+      "swaps_20261215T104009Z",
+      "swaps_20261215T104056Z",
+      "swaps_20261215T104600Z",
+      "swaps_20261215T105011Z",
+      "swaps_20261215T105052Z",
+      "swaps_20261215T110008Z",
+      "swaps_20261215T110049Z",
+      "swaps_20261215T111008Z",
+      "swaps_20261215T111054Z",
+      "swaps_20261215T112017Z",
+      "swaps_20261215T112105Z",
+      "swaps_20261215T113009Z",
+      "swaps_20261215T113055Z",
+      "swaps_20261215T114009Z",
+      "swaps_20261215T115008Z",
+      "swaps_20261215T120009Z",
+      "swaps_20261215T121010Z",
+      "swaps_20261215T122017Z",
+      "swaps_20261215T123016Z",
+      "swaps_20261215T123254Z",
+      "swaps_20261215T124008Z",
+      "swaps_20261215T124054Z",
+      "swaps_20261215T125016Z",
+      "swaps_20261215T125057Z",
+      "swaps_20261215T130011Z",
+      "swaps_20261215T130058Z",
+      "swaps_20261215T131009Z",
+      "swaps_20261215T131108Z",
+      "swaps_20261215T132008Z",
+      "swaps_20261215T132051Z",
+      "swaps_20261215T133008Z",
+      "swaps_20261215T133104Z",
+      "swaps_20261215T134014Z",
+      "swaps_20261215T134108Z",
+      "swaps_20261215T135010Z",
+      "swaps_20261215T135050Z",
+      "swaps_20261215T140014Z",
+      "swaps_20261215T140110Z",
+      "swaps_20261215T141008Z",
+      "swaps_20261215T141057Z",
+      "swaps_20261215T142008Z",
+      "swaps_20261215T142058Z",
+      "swaps_20261215T142834Z",
+      "swaps_20261215T143009Z",
+      "swaps_20261215T143041Z",
+      "swaps_20261215T144008Z",
+      "swaps_20261215T144114Z",
+      "swaps_20261215T145009Z",
+      "swaps_20261215T145058Z",
+      "swaps_20261215T150010Z",
+      "swaps_20261215T150058Z",
+      "swaps_20261215T151009Z",
+      "swaps_20261215T151105Z",
+      "swaps_20261215T152008Z",
+      "swaps_20261215T152054Z",
+      "swaps_20261215T153009Z",
+      "swaps_20261215T153103Z",
+      "swaps_20261215T154008Z",
+      "swaps_20261215T154107Z",
+      "swaps_20261215T155008Z",
+      "swaps_20261215T155052Z",
+      "swaps_20261215T160010Z",
+      "swaps_20261215T160101Z",
+      "swaps_20261215T161016Z",
+      "swaps_20261215T161109Z",
+      "swaps_20261215T162010Z",
+      "swaps_20261215T162058Z",
+      "swaps_20261215T163010Z",
+      "swaps_20261215T163102Z",
+      "swaps_20261215T164010Z",
+      "swaps_20261215T164058Z",
+      "swaps_20261215T165009Z",
+      "swaps_20261215T165056Z",
+      "swaps_20261215T170016Z",
+      "swaps_20261215T170059Z",
+      "swaps_20261215T171010Z",
+      "swaps_20261215T171054Z",
+      "swaps_20261215T172008Z",
+      "swaps_20261215T172058Z",
+      "swaps_20261215T173009Z",
+      "swaps_20261215T173055Z",
+      "swaps_20261215T174008Z",
+      "swaps_20261215T174053Z",
+      "swaps_20261215T175007Z",
+      "swaps_20261215T175059Z",
+      "swaps_20261215T175828Z",
+      "swaps_20261215T180008Z",
+      "swaps_20261215T180051Z",
+      "swaps_20261215T181008Z",
+      "swaps_20261215T181101Z",
+      "swaps_20261215T182009Z",
+      "swaps_20261215T182059Z",
+      "swaps_20261215T183009Z",
+      "swaps_20261215T183057Z",
+      "swaps_20261215T184009Z",
+      "swaps_20261215T184111Z",
+      "swaps_20261215T185015Z",
+      "swaps_20261215T185057Z",
+      "swaps_20261215T190017Z",
+      "swaps_20261215T190103Z",
+      "swaps_20261215T191007Z",
+      "swaps_20261215T191051Z",
+      "swaps_20261215T192011Z",
+      "swaps_20261215T192059Z",
+      "swaps_20261215T193009Z",
+      "swaps_20261215T193053Z",
+      "swaps_20261215T195134Z",
+      "swaps_20261215T200013Z",
+      "swaps_20261215T201012Z",
+      "swaps_20261215T202014Z",
+      "swaps_20261215T203022Z",
+      "swaps_20261215T204019Z",
+      "swaps_20261215T205014Z",
+      "swaps_20261215T210012Z",
+      "swaps_20261215T211010Z",
+      "swaps_20261215T212019Z",
+      "swaps_20261215T213012Z",
+      "swaps_20261215T214011Z",
+      "swaps_20261215T215012Z",
+      "swaps_20261215T220017Z",
+      "swaps_20261215T221011Z",
+      "swaps_20261215T222019Z",
+      "swaps_20261215T223015Z",
+      "swaps_20261215T224010Z",
+      "swaps_20261215T225016Z",
+      "swaps_20261215T230018Z",
+      "swaps_20261215T231011Z",
+      "swaps_20261215T232012Z",
+      "swaps_20261215T233449Z",
+      "swaps_20261215T234025Z",
+      "swaps_20261215T235012Z",
+      "swaps_20261216T000016Z",
+      "swaps_20261216T001013Z",
+      "swaps_20261216T002011Z",
+      "swaps_20261216T003012Z",
+      "swaps_20261216T004013Z",
+      "swaps_20261216T005012Z",
+      "swaps_20261216T010013Z",
+      "swaps_20261216T011019Z",
+      "swaps_20261216T012019Z",
+      "swaps_20261216T013015Z",
+      "swaps_20261216T014011Z",
+      "swaps_20261216T015010Z",
+      "swaps_20261216T020012Z",
+      "swaps_20261216T021011Z",
+      "swaps_20261216T022023Z",
+      "swaps_20261216T023014Z",
+      "swaps_20261216T024010Z",
+      "swaps_20261216T025012Z",
+      "swaps_20261216T030011Z",
+      "swaps_20261216T031011Z",
+      "swaps_20261216T032017Z",
+      "swaps_20261216T033015Z",
+      "swaps_20261216T034010Z",
+      "swaps_20261216T035012Z",
+      "swaps_20261216T040018Z",
+      "swaps_20261216T041014Z",
+      "swaps_20261216T042015Z",
+      "swaps_20261216T043017Z",
+      "swaps_20261216T044012Z",
+      "swaps_20261216T045011Z",
+      "swaps_20261216T050014Z",
+      "swaps_20261216T051016Z",
+      "swaps_20261216T052013Z",
+      "swaps_20261216T053012Z",
+      "swaps_20261216T054008Z"
+    ],
+    "windows": 217
+  },
+  "fee_sensitivity": {
+    "fee_range_ppm": {
+      "0x09328be718d89228a985471bb470988a34d0b162": [
+        9,
+        12
+      ],
+      "0x30c83aaecc7ceabea96b881a62729a1df366efd5": [
+        339,
+        3000
+      ],
+      "0x6938f149a2b1ca7f4737109ab7d0df0c50b69087": [
+        191,
+        2470
+      ],
+      "0x8e7dfd89de71e4a206295ca68760b2fc58ce053c": [
+        370,
+        2543
+      ],
+      "0xbdf6749254c8760b42f38b9985baaf1cecf17617": [
+        199,
+        1218
+      ],
+      "0xe41723a9fca1eac0f18728d4583510aa7377901b": [
+        1373,
+        3000
+      ]
+    },
+    "if_every_moving_pool_charged_its_highest_fee": {
+      "max": 460710178.8361,
+      "mean": 5464.2587,
+      "median": 0.3796,
+      "min": -26.5869,
+      "n": 295532,
+      "p10": -9.426,
+      "p90": 2.4057,
+      "p99": 5.8639
+    },
+    "if_every_moving_pool_charged_its_lowest_fee": {
+      "max": 460710178.8361,
+      "mean": 5467.2915,
+      "median": 0.7075,
+      "min": -5.0,
+      "n": 295532,
+      "p10": 0.1099,
+      "p90": 3.0278,
+      "p99": 7.7045
+    },
+    "median_shift_bps": {
+      "highest": -0.1917,
+      "lowest": 0.1362
+    },
+    "observed": {
+      "max": 460710178.8361,
+      "mean": 5467.0503,
+      "median": 0.5713,
+      "min": -12.6984,
+      "n": 295532,
+      "p10": 0.0532,
+      "p90": 2.6694,
+      "p99": 6.6754
+    },
+    "pools_with_a_moving_fee": 6
+  },
+  "generated_at": "2026-12-16T05:49:03.752239+00:00"
+}
