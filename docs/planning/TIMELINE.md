@@ -81,7 +81,8 @@ Everything before December 17 is done and committed. The scheduled
 collector, the continuous series, the daily snapshots and the long-run
 results all run as GitHub Actions in the public repository, which exists.
 The one thing the project cannot do by itself is answer the official rules
-questions in O1 to O5, which need a person with an account and a voice.
+questions in O1 to O4 and O6, which need a person with an account and a
+voice.
 
 The testnet wallet is funded and both deployments are live, so that task is
 closed. The addresses are in `HANDOFF.md` and in the README, and
