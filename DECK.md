@@ -230,7 +230,7 @@ Speaker notes:
 - Published index on chain, testnets
 - Every publication kept on chain
 - External reimplementation task published
-- Every number in the repository
+- Every published number re-derived independently
 
 Speaker notes:
 
@@ -258,6 +258,13 @@ Speaker notes:
 > task is written down, with one pool, one block range, the input data,
 > the expected output and every precision rule. It can be carried out in
 > an afternoon, and a difference is worth more to us than agreement.
+>
+> We do not publish a number because the pipeline that produced it agrees
+> with itself. A second implementation, sharing no code with ours,
+> re-derives every published number from the committed archive and compares
+> all one hundred seventy four thousand rows one by one. One hundred
+> seventy four comparisons pass, in half a minute, on every push. It was
+> written by the same author, so we label it that way.
 
 **The live page:** <https://aihbusiness77-pixel.github.io/execution-index/>
 
@@ -295,4 +302,5 @@ Speaker notes:
 | 0.0038 and 4.5301 bps for the two USDG pools | `data/derived/usdg_benchmark.json` |
 | 834 headline USDG swaps, 9 to 12 ppm against 1,373 to 2,582 ppm | `data/derived/usdg_benchmark.json` |
 | 174,069 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
+| 174,030 published rows re-derived, 0 differences | `validation/independent_audit.py` |
 | Commit `3f2c4ec`, tag `pre-registration` | `git show pre-registration` |

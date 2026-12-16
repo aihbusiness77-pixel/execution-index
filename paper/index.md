@@ -716,6 +716,29 @@ artifacts and decoding errors. It cannot catch a misconception that the
 author holds twice, because both implementations would then be wrong in the
 same direction and the diff would be clean.
 
+**A full-archive audit.** The cross check above covers one pool and one
+block range, and it reads the chain rather than the archive. A second
+validation covers the published numbers as a whole, offline:
+`validation/independent_audit.py` re-derives every published number from
+the committed archive with its own price reconstruction, its own rounding,
+its own percentile rule, its own bucket boundaries and its own notional
+computation, and compares the result with every published artifact,
+including all 174,030 rows of the published row table, one row at a time.
+
+| Check | Result |
+|---|---|
+| Swaps re-measured from the committed archive | 174,030, against 174,030 published |
+| M1 with its threshold shares, M2, the USDG benchmark, the size curves | Every published figure matches |
+| The published row table, row by row | 174,030 rows compared, 0 differences, the worst gap 0.00e+00 bps |
+| The release asset | 13,065,348 bytes, the published SHA-256 |
+| Comparisons in one run | 174, all pass |
+
+The audit takes about half a minute and runs on every push. The same
+caveat applies: the author wrote both, so it catches a coding error, a
+stale artifact and a decoding error over the whole archive, and it does not
+catch a misconception held twice. The difference from the cross check above
+is its coverage, not its independence.
+
 **Independent reimplementation.** Status: open. A second implementation of
 M1, by a second person or in a second language, on at least one pool over
 one day, with the outputs diffed, is the single highest value contribution
