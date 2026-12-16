@@ -2,6 +2,7 @@
   "bucket": "10k_100k",
   "formula": "10000 * (input.tradeSize / (inputSideReserveUsd + input.tradeSize))",
   "old_page_commit": "92451dc",
+  "old_page_copy": "data/audit/old_page_app.js",
   "old_page_listed_usdg": false,
   "old_page_path": "app/app.js",
   "old_page_pools": [

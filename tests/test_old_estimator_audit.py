@@ -61,8 +61,22 @@ class OldEstimatorAuditTests(unittest.TestCase):
     def test_the_audit_reads_the_old_page_out_of_the_history(self) -> None:
         self.assertEqual(self.document["old_page_commit"], "92451dc")
         self.assertEqual(self.document["old_page_path"], "app/app.js")
+        self.assertEqual(self.document["old_page_copy"], "data/audit/old_page_app.js")
         self.assertIn("input.tradeSize", self.document["formula"])
         self.assertEqual(self.document["trade_usd"], 10_000.0)
+
+    def test_the_frozen_copy_matches_the_history_when_it_is_there(self) -> None:
+        """The frozen copy is what a shallow clone can read, so it has to be the real file."""
+        proc = subprocess.run(
+            ["git", "show", "92451dc:app/app.js"],
+            capture_output=True,
+            cwd=ROOT,
+        )
+        if proc.returncode != 0:
+            self.skipTest("the checkout does not carry the history")
+        with open(os.path.join(ROOT, "data", "audit", "old_page_app.js"), "rb") as handle:
+            frozen = handle.read()
+        self.assertEqual(frozen, proc.stdout)
 
     def test_the_pinned_numbers_are_the_audited_numbers(self) -> None:
         usdg = self.document["usdg_usdc_reconstruction"]
