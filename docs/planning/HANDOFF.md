@@ -25,14 +25,23 @@ copied number goes stale the moment the collector commits a window.
 | The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
 | The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
 | The Buildathon registration | Done on December 16, 2026 | Nothing |
+| The buildathon project entry | Created and public on December 16, 2026, with the name, the description, the progress note, the tech stack, the category and the GitHub link | The demo video (H5) |
 | The five official questions | Not asked | A person in the Arbitrum Discord (H3) |
 | The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
 | The demo video | Scripted | A voice (H5) |
+| The wallet key | In `.secrets/wallet.json` on one machine, ignored by git, not backed up anywhere | A person: a copy on paper or on a second offline medium |
 
-One thing needs a person today, and it is small: ask the five questions in
-the Arbitrum Discord (H3). The registration (H2) was completed on December
-16, 2026, and the deployment (H4) is done, so what a judge can see on the
-day no longer depends on a faucet.
+Two things need a person today, and both are small: ask the five questions
+in the Arbitrum Discord (H3), and write the wallet key on paper. The
+registration (H2) was completed on December 16, 2026, the project entry is
+public, and the deployment (H4) is done, so what a judge can see on the day
+no longer depends on a faucet.
+
+The wallet key is the one item with no deadline attached to it that still
+matters. The prize is paid in instalments over months, and the key that
+receives it exists in exactly one file on exactly one machine. If that
+machine is lost before March, the prize cannot be moved. Writing the twelve
+words on paper takes five minutes and removes the risk.
 
 The order that unblocks the most work is H3 first, then H5. The questions
 are worth asking before the build window opens, because the answer to O4
@@ -185,6 +194,12 @@ others." The two testnet deployments qualify under it.
 
 Ask them in the Arbitrum Discord, where the organisers are active, and
 record the answers with the date in `docs/planning/DECISIONS.md`.
+
+The invite is <https://discord.gg/Arbitrum>, and the channel the
+buildathon page links is `#open-house`. The Telegram group the buildathon
+card lists is <https://t.me/+ZN77vVNrlUEwNjNi>, and joining it closes the
+first item of the buildathon's own to-do list; it opens in the Telegram
+app rather than in a browser, so it needs the founder's phone or desktop.
 
 ## H4. Fund the testnet wallet, then the deployment is one command
 
