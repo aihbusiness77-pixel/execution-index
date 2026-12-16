@@ -5,8 +5,9 @@ estimate to be worth anything, every number it shows has to be a
 measured number: a planning curve invented for the page is a claim the
 project cannot defend, and the constant product approximation that the
 page used to carry overstated the cost of a 10,000 US dollar swap in
-the deepest USDG pool by a factor of about 1,840, next to the
-measurement of the very same swaps.
+the deepest USDG pool by a factor of 1,841 against the measured median
+gross shortfall of the very same swaps. The audit of that figure is
+`scripts/old_estimator_audit.py`.
 
 This script measures the size curve per pool, with the method of the
 index: the reference price is the price the previous swap in the same

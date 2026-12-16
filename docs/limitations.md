@@ -395,6 +395,8 @@ price impact term beside the measured one, because a modelled term next to
 a measured one is the one place where the project could contradict itself:
 the constant-product allowance that the page carried until December 16,
 2026 overstated the cost of a 10,000 US dollar swap in the deepest USDG
-pool by a factor of about 1,840, and it was removed rather than defended.
+pool by a factor of 1,841 against the measured median gross shortfall of
+the same swaps, and it was removed rather than defended. The audit that
+re-derives that figure from the old page is `scripts/old_estimator_audit.py`.
 The curves are in `data/derived/pool_buckets.json`, they are pinned to the
 published windows, and `scripts/verify_pool_curves.py` regenerates them.

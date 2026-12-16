@@ -1,0 +1,159 @@
+{
+  "bucket": "10k_100k",
+  "formula": "10000 * (input.tradeSize / (inputSideReserveUsd + input.tradeSize))",
+  "old_page_commit": "92451dc",
+  "old_page_listed_usdg": false,
+  "old_page_path": "app/app.js",
+  "old_page_pools": [
+    {
+      "address": "0xc6962004f452be9203591991d15f6b388e09e8d0",
+      "factor_against_measured_median_excess": 2.5,
+      "factor_against_measured_median_gross": 1.4,
+      "fee_ppm": 500,
+      "measured": {
+        "median_excess_bps": 6.2879,
+        "median_gross_bps": 11.2879,
+        "n": 85
+      },
+      "modelled_estimate_bps": 15.8456,
+      "pair": "WETH/USDC",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 18420668.957
+    },
+    {
+      "address": "0x2f5e87c9312fa29aed5c179e456625d79015299c",
+      "factor_against_measured_median_excess": 20.0,
+      "factor_against_measured_median_gross": 3.2,
+      "fee_ppm": 500,
+      "measured": {
+        "median_excess_bps": 0.9619,
+        "median_gross_bps": 5.9619,
+        "n": 283
+      },
+      "modelled_estimate_bps": 19.2061,
+      "pair": "WBTC/WETH",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 14058498.8371
+    },
+    {
+      "address": "0x0e4831319a50228b9e450861297ab92dee15b44f",
+      "factor_against_measured_median_excess": 6.6,
+      "factor_against_measured_median_gross": 4.3,
+      "fee_ppm": 500,
+      "measured": {
+        "median_excess_bps": 9.4126,
+        "median_gross_bps": 14.4126,
+        "n": 2
+      },
+      "modelled_estimate_bps": 61.9821,
+      "pair": "WBTC/USDC",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 3489872.0929
+    },
+    {
+      "address": "0x5969efdde3cf5c0d9a88ae51e47d721096a97203",
+      "factor_against_measured_median_excess": 20.1,
+      "factor_against_measured_median_gross": 9.6,
+      "fee_ppm": 500,
+      "measured": {
+        "median_excess_bps": 4.6277,
+        "median_gross_bps": 9.6277,
+        "n": 1
+      },
+      "modelled_estimate_bps": 92.8132,
+      "pair": "WBTC/USDT",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 2257562.137
+    },
+    {
+      "address": "0xc6f780497a95e246eb9449f5e4770916dcd6396a",
+      "fee_ppm": 500,
+      "measured": null,
+      "modelled_estimate_bps": 137.5935,
+      "pair": "WETH/ARB",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 1488369.5706
+    },
+    {
+      "address": "0x641c00a822e8b671738d32a431a4fb6074e5c79d",
+      "fee_ppm": 500,
+      "measured": null,
+      "modelled_estimate_bps": 61.9043,
+      "pair": "WETH/USDT",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 3494673.3032
+    },
+    {
+      "address": "0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6",
+      "factor_against_measured_median_excess": 3702.1,
+      "factor_against_measured_median_gross": 226.9,
+      "fee_ppm": 100,
+      "measured": {
+        "median_excess_bps": 0.0653,
+        "median_gross_bps": 1.0653,
+        "n": 38
+      },
+      "modelled_estimate_bps": 241.7469,
+      "pair": "USDC/USDT",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 810748.0423
+    },
+    {
+      "address": "0xc473e2aee3441bf9240be85eb122abb059a3b57c",
+      "fee_ppm": 3000,
+      "measured": null,
+      "modelled_estimate_bps": 109.3275,
+      "pair": "WETH/USDC",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 2501192.69
+    },
+    {
+      "address": "0x6985cb98ce393fce8d6272127f39013f61e36166",
+      "fee_ppm": 3000,
+      "measured": null,
+      "modelled_estimate_bps": 701.1744,
+      "pair": "WBTC/USDC",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 277985.1402
+    },
+    {
+      "address": "0x97bca422ec0ee4851f2110ea743c1cd0a14835a1",
+      "fee_ppm": 3000,
+      "measured": null,
+      "modelled_estimate_bps": 2532.5977,
+      "pair": "ARB/USDT",
+      "protocol": "Uniswap V3",
+      "reserve_usd": 59916.9592
+    }
+  ],
+  "published_profiles_bps": {
+    "median": 0.4634,
+    "p90": 1.7922,
+    "p99": 7.0071
+  },
+  "question": "what did the removed constant-product term say, and what did the measurement say",
+  "reading": "The old page listed ten pools and none of them was a USDG pool, so the USDG figures are a reconstruction of the old formula applied to that pool, not a number the page could have shown. The defect was live on the pools the page did list. The factor of about 1,840 is the modelled estimate against the measured median gross shortfall of the same swaps; against the measured median excess it is about 12,812.",
+  "trade_usd": 10000.0,
+  "usdg_usdc_reconstruction": {
+    "address": "0x09328be718d89228a985471bb470988a34d0b162",
+    "bucket": "10k_100k",
+    "factor_against_measured_median_excess": 12812.1,
+    "factor_against_measured_median_gross": 1840.7,
+    "fee_bps": 0.09,
+    "fee_ppm": 9,
+    "impact_alone_against_measured_median_excess": 12806.1,
+    "impact_bps": 193.3726,
+    "measured": {
+      "median_excess_bps": 0.0151,
+      "median_gross_bps": 0.1051,
+      "n": 144
+    },
+    "modelled_estimate_bps": 193.4626,
+    "name": "USDG / USDC 0.001%",
+    "page_number_with_the_median_profile_bps": 193.926,
+    "page_number_with_the_p99_profile_bps": 200.4697,
+    "protocol": "camelot_v3",
+    "reserve_usd": 1014272.7592,
+    "variable_fee": true
+  }
+}

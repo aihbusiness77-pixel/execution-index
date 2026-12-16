@@ -825,14 +825,29 @@ the measurement it sat next to.
 
 **What the check found.** In the deepest USDG pool, the USDG/USDC pool of
 Camelot V3 with a 1.01 million US dollar reserve and a fee of 9 to 12
-parts per million, a 10,000 US dollar trade was estimated at 193.47 basis
-points of cost: 193.373 basis points of "price impact" against 0.09 of fee.
-The measured excess shortfall of the same pool at the same size is 0.0151
-basis points, over 144 measured swaps. The estimate overstated the cost of
-that trade by a factor of about 1,840 (193.47 basis points against 0.11
-measured), and the impact term on its own was about 12,800 times the
-measured excess shortfall of the same pool at the same size. The page was
-live while it did so.
+parts per million, the old formula put the cost of a 10,000 US dollar
+trade at 193.4626 basis points: 193.3726 basis points of constant-product
+"price impact" against 0.09 of fee. The page added the selected percentile
+on top of that, so its default number for the trade was 193.93 basis points
+and its p99 number was 200.47.
+
+The measured counterpart is the same pool at the same size: 144 swaps at or
+above 10,000 US dollars, with a median gross shortfall of 0.1051 basis
+points and a median excess shortfall of 0.0151. The modelled estimate was
+**1,841 times the measured median gross** and **12,812 times the measured
+median excess**; the impact term on its own was 12,806 times the measured
+excess.
+
+**What the page could actually show.** The old page did not list the USDG
+pools at all: its pool table held ten pools and none of them traded USDG,
+so the 193 figure is a reconstruction of what the old formula produced for
+that pool, not a number a reader of the page could have seen. The defect
+itself was live on the pools the page did list. On USDC/USDT the same
+formula put the cost of a 10,000 US dollar trade at 241.747 basis points,
+against a measured median excess of 0.0653 basis points over 38 swaps of
+the same pool and the same size: 3,702 times the measured excess, and 227
+times the measured median gross. On WBTC/USDT it put 92.813 basis points
+against a measured median gross of 9.6277.
 
 **Why it matters more than a bug.** The whole argument of the project is
 that the numbers are measured. A page that adds a modelled term to a
@@ -856,7 +871,48 @@ distribution, so the measurement loop is the index's own; the test suite
 compares the file with the publication and the page with the file, and it
 fails if the page carries a modelled term that is not measured.
 
-## F27: Pending
+**The audit that keeps the numbers honest.** `scripts/old_estimator_audit.py`
+re-derives every figure of this section from the old page in the repository
+history, at commit `92451dc`, and from the committed curves. It writes
+`data/derived/old_estimator_audit.json`, and the test suite fails if that
+file does not match the audit, or if this section stops quoting it. The
+audit is the reason the section can say "1,841" rather than a rounded
+figure: the earlier wording compared 193.47 against a measured 0.11, which
+is the gross shortfall read to two decimals, and 193.47 divided by 0.11 is
+1,759, not 1,840. The factor of 1,841 is 193.4626 against the measured
+0.1051.
+
+## F27: The cash is USDG, and it is staged, December 16, 2026
+
+The page `https://openhouse.arbitrum.io/` was read again on December 16,
+2026, to answer one practical question: where the prize money lands.
+
+| Fact | Where it says it | What it settles |
+|---|---|---|
+| "$335K ACROSS BOTH PHASES, ALL USDG" | The headline of the prize section | The prize is not a bank transfer. It is USDG, the Paxos Global Dollar, on Arbitrum One, to a wallet address. That is why the registration form asks for an Arbitrum One wallet address, and it is why the project measures USDG with its own method: the token the prize is paid in is the token the index is judged on. |
+| "A percentage of each prize is awarded when winners are announced; the remainder is distributed as teams complete milestones (technical development, product roadmap, go-to-market, user growth) agreed with the Arbitrum ecosystem team." | The prize section | The money arrives in instalments over months, not in one transfer. The address in the registration form has to stay usable for the whole of that period, which is a custody question and not a formatting one. |
+| "Please share your Arbitrum One wallet address with us." | The registration form, "About You" | The address is part of the registration itself. It is read once, at registration, and it is the address the organisers will use. |
+
+Two practical consequences, neither of which the project can decide for
+the founder:
+
+1. Receiving USDG needs no gas. Moving it does. The address that is put in
+   the form has to be funded with a little ETH on Arbitrum One before the
+   prize can be moved, or it has to be an address that is already funded.
+2. The project's own publisher wallet, `0xF625594382309B423921A5ED11031d1968069A3a`,
+   can receive the payment, and it is the address that published the
+   contract on both testnets. Its key exists in exactly one file on one
+   machine, `.secrets/wallet.json`, which is ignored by git and is not
+   backed up anywhere else. An instalment plan that runs for months should
+   not depend on one file on one disk.
+
+The wallet the project created is a testnet publisher. It has never sent a
+transaction on Arbitrum One: its balance is 0 wei and its nonce is 0 as of
+December 16, 2026. It is a valid address for the form, and it is the
+address whose deployment history the paper can point at, but it is not
+necessarily the best address for the money.
+
+## F28: Pending
 
 | Item | Expected date |
 |---|---|

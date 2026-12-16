@@ -2,10 +2,11 @@
 
 The page used to carry a constant product planning allowance. Measured
 against the same swaps, that allowance overstated the cost of a 10,000 US
-dollar swap in the deepest USDG pool by a factor of about 1,840, next to
-the measurement of the very same swaps. A number like that does not
-survive a judge who knows what a concentrated liquidity pool does to a
-trade of that size.
+dollar swap in the deepest USDG pool by a factor of 1,841 against the
+measured median gross shortfall of the very same swaps. A number like
+that does not survive a judge who knows what a concentrated liquidity pool
+does to a trade of that size. The audit of that figure is
+`scripts/old_estimator_audit.py`.
 
 The page now estimates from curves that are measured over the committed
 archive with the method of the index. These tests check three things:

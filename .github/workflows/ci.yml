@@ -97,6 +97,9 @@ jobs:
       - name: Check that the measured size curves are reproduced from the archive
         run: python scripts/verify_pool_curves.py
 
+      - name: Check that the audit of the removed constant-product term reproduces
+        run: python scripts/old_estimator_audit.py --check
+
       - name: Check that the committed contract is what the compiler produces
         run: |
           # The compiled artifact is committed so that the project can

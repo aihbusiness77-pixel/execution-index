@@ -1125,9 +1125,14 @@ publication, pinned to the same windows.
 The `Check` page carried a constant-product size impact term next to the
 measured excess percentile. Measured against the same swaps, that term
 overstated the cost of a 10,000 US dollar swap in the deepest USDG pool by
-a factor of about 1,840, and the page was live while it did so. A page
-that is wrong by that factor is worse than no page, because the whole
-argument of the project is that the numbers are measured.
+a factor of 1,841 against the measured median gross shortfall, and by
+12,812 against the measured median excess. The formula was live on the ten
+pools the page listed: on USDC/USDT it put the cost of the same trade at
+241.747 basis points against a measured median excess of 0.0653 basis
+points, 3,702 times the measurement. A page that is wrong by that factor
+is worse than no page, because the whole argument of the project is that
+the numbers are measured. The audit that re-derives these figures from the
+old page in the repository history is `scripts/old_estimator_audit.py`.
 
 The rule this establishes is that the pre-trade estimate is built only from
 measured quantities: the pool's fee, and the measured excess shortfall of
