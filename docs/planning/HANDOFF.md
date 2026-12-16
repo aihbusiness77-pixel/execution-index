@@ -138,6 +138,22 @@ enter is `Execution Index`. The buildathon page also lists a community
 channel to join and the workshop schedule, and the submission itself is
 made from the dashboard during the build window.
 
+**The project entry, created on December 16, 2026.** The entry is created
+and public at `https://arbitrum-saopaulo.hackquest.io/projects/Execution-Index`.
+It carries the project name, the one line intro, the full description, the
+progress note, the tech stack (Python, Solidity, Web3), the DeFi category,
+the team leader and the GitHub link. The project page shows the entry as
+"Below Entry Standard" because the demo video is missing, which is H5.
+
+Three things on that form still need a person, and only one of them is
+needed before the window opens:
+
+| Field | State | What it needs |
+|---|---|---|
+| The demo video | Empty | The 90 second recording, H5, the script is in `README.md` section 12 |
+| The wallet | Not connected | A wallet connection in the founder's own browser. The wallet address is already in the registration form and the page does not need it to be connected twice, so this is a low priority |
+| The pitch video | Empty | Optional, and not required by the entry standard |
+
 The official page is `https://openhouse.arbitrum.io/`, and the contact
 address for the questions of H3 is `openhouse@arbitrum.foundation`.
 
@@ -402,6 +418,7 @@ there is one version of it rather than two.
 | The submission deck | `DECK.md` |
 | The offline test suite | `tests/` |
 | A second implementation of M1, used as a cross check | `validation/independent_m1.py` |
+| The full-archive audit that re-derives every published number | `validation/independent_audit.py`, the eighth step of `scripts/reproduce.sh` |
 | The dataset layer: the archive is the database, the gaps are published | `execution_index/dataset.py` |
 | The scheduled collection workflow | `.github/workflows/collect.yml` |
 | The daily snapshot workflow | `.github/workflows/snapshot.yml` |

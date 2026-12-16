@@ -423,6 +423,46 @@ This is an addition to the method, not a change to it. No metric
 definition, threshold, filter or fee treatment changed, and no published
 number moved. `DECISIONS.md` D46 records the decision.
 
+### 5.9 The full-archive independent audit
+
+The published numbers come out of one pipeline. A pipeline that is wrong is
+wrong consistently, and a test suite that calls the same functions cannot
+see it. `validation/independent_audit.py` re-derives every published number
+from the committed archive with an implementation that shares no code with
+the production package: the price reconstruction, the rounding, the
+percentile rule, the bucket boundaries and the notional computation are
+written a second time, and the prices and the shortfalls are exact
+rationals where the production code uses hand written integer cross
+multiplication.
+
+| Check | Result |
+|---|---|
+| Swaps re-measured from the committed archive | 174,030, against 174,030 published |
+| Coverage | 39 pools, 166,726 distinct transactions, 114,125 headline swaps, 59,905 below the floor |
+| M1, gross and excess, with the threshold shares | Every published figure matches |
+| M2, the five size buckets | Every published figure matches |
+| The published row table, row by row | 174,030 rows compared, 0 differences, the worst gap 0.00e+00 basis points |
+| The release asset | 13,065,348 bytes, SHA-256 `cec71910d076a8ad194e435fb22ccc155420b4327ca7ccc7392d18a7db853bed` |
+| The USDG benchmark, both pools, both selections | Every published figure matches |
+| The measured size curves, the market headline, the market buckets and the 38 pool curves | Every published figure matches |
+
+174 comparisons pass. The run takes about half a minute and it is part of
+`scripts/reproduce.sh`, and the continuous integration runner runs it on
+every push.
+
+The published row table is a release asset rather than a committed file, so
+a fresh clone does not have it. The audit then skips the row by row
+comparison, says that it skipped it, and checks everything else; the
+continuous integration runner downloads the asset first and requires it.
+
+The same caveat as in section 5.5 applies, and it applies for the same
+reason: both implementations were written by the same author, so an
+error of understanding would appear in both and the diff would be clean.
+This audit catches a coding error, a stale artifact and a decoding error
+over the whole archive rather than over one pool. It does not close the gap
+that only an external implementation closes, and the request for one stays
+open.
+
 ## 6. Known limitations, published not optional
 
 | Limitation | Consequence |
@@ -457,6 +497,7 @@ number moved. `DECISIONS.md` D46 records the decision.
 | 2026-12-16 | The figures state the span of the measurement window instead of the date the file was generated | The subtitle of every figure carried the generation timestamp of the summary, so a figure regenerated on a later day produced different bytes for exactly the same measurement, which is the opposite of what the reproducibility contract says. The label is now derived from the collection windows the measurement covers, and it reads 2026-12-14 to 2026-12-15. The three figures were regenerated and every number printed on them is unchanged |
 | 2026-12-16 | Section 5.7 publishes the USDG benchmark, as a dated analysis pinned to the published windows | The buildathon prizes are paid in USDG and the judging criteria give extra consideration to projects that integrate it, and a token that the project claims to measure has to be measured by the same rule as every other token. The pools are found by the USDG token address rather than by name, and the same reference price, fee treatment, exact arithmetic and pre-registered buckets are used: 834 headline USDG swaps, with a median excess shortfall of 0.0038 basis points in USDG/USDC against 4.5301 in USDG/ARB. The analysis is an addition and it is pinned. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 | 2026-12-16 | The pre-trade estimate is rebuilt on measured curves, and the constant product size impact term is removed | The page estimated the cost of a trade as the fee, plus a constant-product planning allowance, plus a published excess percentile, and the allowance was never checked against the measurement it sat next to. In the deepest USDG pool it overstated the cost of a 10,000 US dollar trade by a factor of 1,841 against the measured median gross shortfall of the same swaps, and 12,812 against the measured median excess; the same formula was live on the ten pools the page listed, where it put the cost of that trade in USDC/USDT at 241.747 basis points against a measured median excess of 0.0653. The estimate now uses the pool's fee and the measured excess shortfall of that pool at that notional size, over the committed archive, with the fallbacks and the sample counts stated on the page. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest, and the market buckets of the new file are the published M2 buckets while its headline is the published M1 distribution. The audit of the removed term is `scripts/old_estimator_audit.py` |
+| 2026-12-16 | Section 5.9 publishes the full-archive independent audit, as a validation that runs on every push | Every published number comes out of one pipeline, and a pipeline that is wrong is wrong consistently. `validation/independent_audit.py` re-derives all of them from the committed archive with code that shares nothing with the production package, and compares all 174,030 published rows one by one: 174 comparisons pass and the worst difference in a row is zero. This is a validation and not a change to the method. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count
@@ -528,9 +569,13 @@ and `0xa026383e` at word six. Two candidates were discarded, one because
 the held-out sample reached a different conclusion and one because the
 function did not appear in it at all, and the discarded profiles are
 published beside the surviving ones in `data/calldata_profiles.json`. M3
-coverage moves from 1.144 percent to 1.973 percent. No definition,
-threshold or filter changed; what changed is how much of the bound is
-recoverable, and the number now does not move under the reader's feet.
+coverage moves from 1.144 percent to 1.973 percent over that publication.
+No definition, threshold or filter changed; what changed is how much of the
+bound is recoverable, and the number now does not move under the reader's
+feet. The current publication covers the whole series and its headline
+coverage is 1.441 percent, which is the figure the README, the paper, the
+deck and the page carry; the two numbers are different populations, and
+the diff between the publications is published beside them.
 
 The eighth row changes what the published artifact covers. The first
 window was collected again over the same block range with the endpoint

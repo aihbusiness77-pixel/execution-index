@@ -1153,6 +1153,46 @@ M1 distribution, that the page quotes the file and carries no modelled term
 beside it, and that the page says where the allowance comes from. The
 finding is in `docs/planning/FINDINGS.md` F26.
 
+## D47. Every published number is re-derived by an implementation that shares no code
+
+The published numbers come out of one pipeline, and the test suite calls the
+same functions the pipeline calls. A pipeline that is wrong is wrong
+consistently, so that arrangement cannot see its own blind spot. The second
+implementation of M1 narrows the blind spot over one pool and one block
+range. It does not cover the published numbers as a whole, and it re-reads
+the chain, so it cannot be run by a reader who only has the repository.
+
+`validation/independent_audit.py` closes the second gap. It reads the
+committed archive, re-derives every published number with its own price
+reconstruction, its own rounding, its own percentile rule and its own
+notional computation, and compares the result with every published artifact:
+the coverage counts, the M1 distribution and its threshold shares, the M2
+size buckets, the USDG benchmark, the measured size curves, and all 174,030
+rows of the published row table, one row at a time. The prices and the
+shortfalls are exact rationals where the production code uses hand written
+integer cross multiplication.
+
+The result on the current publication: 174 comparisons pass, the worst
+difference in a published row is zero, the release asset matches its
+published digest and size, and the run takes about half a minute. It is the
+eighth step of `scripts/reproduce.sh` and a step of the continuous
+integration workflow, which downloads the row table first because it is a
+release asset rather than a committed file.
+
+The rule this establishes is that no published number is accepted because
+the pipeline that produced it agrees with itself. A number is published when
+an independent re-derivation over the committed archive reproduces it. The
+audit is not a method change: no metric definition, threshold, filter, fee
+treatment or published number changed, and the publication
+`2026-12-15T095811Z` is the same artifact with the same digest.
+
+The caveat from D18 applies here too and is not hidden: both
+implementations were written by the same author, so an error of
+understanding would appear in both and the diff would be clean. The audit
+catches a coding error, a stale artifact and a decoding error over the whole
+archive. Only an external implementation closes the remaining gap, and
+`docs/REPRODUCE-M1.md` still asks for one.
+
 ## Open questions
 
 | ID | Question | Owner | State on December 16, 2026 |

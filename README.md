@@ -454,6 +454,26 @@ errors. It cannot catch a misconception held twice. An external
 reimplementation is still the most valuable contribution the project asks
 for, and [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to do it.
 
+A second validation covers the whole archive rather than one pool.
+`validation/independent_audit.py` re-derives every published number from
+the committed archive with its own arithmetic and its own statistics, and
+compares the result with every published artifact, including all 174,030
+rows of the published row table, one row at a time.
+
+| Check | Result |
+|---|---|
+| Swaps re-measured from the committed archive | 174,030, against 174,030 published |
+| M1 with the threshold shares, M2, the USDG benchmark, the size curves | Every published figure matches |
+| The published row table, row by row | 174,030 rows, 0 differences, the worst gap 0.00e+00 bps |
+| The release asset | 13,065,348 bytes, the published SHA-256 |
+| Comparisons in one run | 174, all pass |
+
+It runs in about half a minute, as the eighth step of
+`scripts/reproduce.sh` and on every push in the continuous integration
+runner. The same caveat applies: the author wrote both, so it catches a
+coding error, a stale artifact and a decoding error, and it does not catch
+a misconception held twice.
+
 ## 8. Reproduction
 
 ```bash
@@ -464,7 +484,9 @@ bash scripts/reproduce.sh
 
 That rebuilds every published number from the committed archive, offline,
 and checks it against the published summary. It needs Python 3.11 and
-nothing else: no packages, no API keys, no paid services, no gas.
+nothing else: no packages, no API keys, no paid services, no gas. It runs
+eight checks, the last of which re-derives every published number with an
+implementation that shares no code with the production package.
 
 To do the same against the live chain, collecting a fresh window as well:
 
@@ -564,7 +586,8 @@ scripts/         collect, compute, profiles, re-decode, fixtures, figures, pipel
                  the external reproduction task, the reference price sensitivity
                  and the scripted testnet deployment
 tests/           the offline test suite, including the golden fixtures
-validation/      a second implementation of M1, used as a cross check
+validation/      a second implementation of M1, used as a cross check, and a
+                 full-archive audit that re-derives every published number
 app/             Check, a static page with no backend
 data/            frozen universe, raw records, derived tables, fixtures,
                  the frozen external reproduction task and the deployment record
@@ -794,6 +817,7 @@ one is checked against the archive by the test suite.
 | Continuous scheduled collection | Running, every ten minutes, dispatching itself, with the schedule as the backstop |
 | Long series across regimes | Running: the series grows every cycle, and each publication covers the whole series |
 | A second implementation of M1, used as a cross check | Done, in `validation/`, and it runs on every push |
+| A full-archive audit that re-derives every published number with no shared code | Done, in `validation/independent_audit.py`, 174 comparisons, and it runs on every push |
 | An external reimplementation of M1 | Open |
 | The paper | Written, at `paper/index.md`, with three generated figures |
 | The index published on chain | Done: deployed on Arbitrum Sepolia and on the Robinhood Chain testnet, both read back and checked against the published numbers, with the addresses in section 11 and in `data/deployments.json` |

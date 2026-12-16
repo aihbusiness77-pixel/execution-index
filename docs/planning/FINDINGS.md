@@ -946,7 +946,84 @@ address, and the prize is paid in USDG on Arbitrum One. The two facts
 together are why the project measures USDG with its own method: the token
 the prize is paid in is the token the index is judged on.
 
-## F29: Pending
+**The project entry, created the same day.** The entry exists and is
+public at `https://arbitrum-saopaulo.hackquest.io/projects/Execution-Index`.
+It carries the name, the one line intro, the full description, the progress
+note, the tech stack (Python, Solidity, Web3), the DeFi category, the team
+leader and the GitHub link, and the page shows it as "Below Entry Standard"
+because the demo video is not uploaded yet. The video is the founder's
+task, the script is in `README.md` section 12, and it is the last human
+step that the entry itself asks for.
+
+One field on that form is deliberately not filled: the wallet connection.
+Connecting a wallet means signing with a key on a third party site, and the
+address is already in the registration form, so the entry does not need it
+connected twice. The address is the publisher address of the deployed
+contract in any case, and it is recorded in `data/deployments.json`.
+
+## F29: Every published number survives an independent re-derivation, December 16, 2026
+
+The audit asked whether the published numbers are right or only
+self-consistent. The answer is now on the record, and it took one bug in the
+audit itself to get there.
+
+**The bug, first, because it is the kind that eats a night.** The first
+version of the audit computed the mean shortfall by summing exact rational
+numbers. Every swap has a different denominator, so the running sum carries
+the least common multiple of all of them; the integers grow without bound
+and the run slows down until it stops. It burned an hour of CPU on 174,030
+swaps and produced nothing. The mean is computed over the rounded values,
+which is what the published mean is, and the exact values are kept for the
+threshold counts, where a comparison is made and rounding first would
+change the answer. With that fixed, the same audit runs in twenty-five
+seconds. The trap is written down in the file, because the next person to
+write an exact-rational audit will meet it.
+
+**What the audit is.** `validation/independent_audit.py` reads the
+committed archive and re-derives every published number with code that
+shares nothing with the production package: its own price reconstruction,
+its own rounding, its own percentile rule, its own bucket boundaries and
+its own notional computation. It then compares the result with every
+published artifact, and with all 174,030 rows of the published row table,
+one row at a time.
+
+| Check | Result |
+|---|---|
+| Swaps re-measured from the committed archive | 174,030 measured, 174,030 published |
+| Coverage | 39 pools, 166,726 distinct transactions, 114,125 headline swaps, 59,905 below the floor |
+| M1, gross and excess, with the threshold shares | Every published figure matches |
+| M2, the five size buckets | Every published figure matches |
+| The published row table, row by row | 174,030 rows compared, 0 differences, the worst gap 0.00e+00 bps |
+| The release asset | 13,065,348 bytes, SHA-256 `cec71910d076a8ad194e435fb22ccc155420b4327ca7ccc7392d18a7db853bed` |
+| The USDG benchmark, both pools, both selections | Every published figure matches |
+| The size curves: the market headline, the market buckets, the 38 pool curves | Every published figure matches |
+| Comparisons in one run | 174, all pass |
+
+The five checks that failed on the first run were the audit's own key
+names, not the data: it had compared a field called `median` with a field
+called `median_excess_bps`. Every substantive comparison had already passed
+at that point, including the one that matters most, all 174,030 published
+rows matching with a worst gap of zero.
+
+**What it does not do.** Both implementations were written by the same
+author, so an error of understanding would appear in both and the diff
+would be clean. This catches a coding error, a stale artifact and a decoding
+error over the whole archive. It does not close the gap that only an
+external implementation closes, and the request for one stays open. It is
+labelled that way in the README, the methodology and the file itself.
+
+**Where it runs.** It is the eighth step of `scripts/reproduce.sh` and a
+step of the continuous integration workflow, which downloads the published
+row table first because that table is a release asset rather than a
+committed file. A reader with only a clone gets everything except the row
+by row comparison, and the run says which part it skipped.
+
+**The rule this establishes.** No published number is accepted because the
+pipeline that produced it agrees with itself. A number is published when an
+independent re-derivation over the committed archive reproduces it. That is
+`DECISIONS.md` D47.
+
+## F30: Pending
 
 | Item | Expected date |
 |---|---|
