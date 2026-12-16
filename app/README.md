@@ -5,8 +5,8 @@ what a swap on Arbitrum One is likely to cost, in basis points, between the
 quoted price and the realized price.
 
 It is a single static page. There is no build step, no dependency, no
-framework, no CDN link and no network request at runtime. It holds no
-keys, signs no transactions and asks for no funds.
+framework, no CDN link and no network request at runtime. The page holds
+no keys, signs no transactions and asks for no funds.
 
 ## Running it locally
 
@@ -88,6 +88,22 @@ artifacts:
 | Pool addresses, fee tiers, reserves, token pairs | `data/pools.json` |
 | Pool mids | The last observed `sqrtPriceX96` per pool in the published collection windows |
 | Token prices | `data/prices.json` |
+| The on-chain deployments | `data/deployments.json`, written into the page by `scripts/sync_app.py` |
+
+## What the page may link to
+
+The page loads nothing from outside itself: every resource it needs is a
+file in this directory, there is no font from a CDN, no analytics and no
+`fetch`. The test suite holds that.
+
+It does link out in two ways, and both are navigations rather than
+requests. The first is to the repository itself, for the methodology, the
+data, the snapshots and the source. The second is to the block explorer
+of each on-chain deployment, so that the contract address on the page can
+be checked by the reader with one click: an address nobody can open is not
+evidence. The allowed explorer hosts are read from
+`data/deployments.json`, so the exception cannot widen without the test
+noticing.
 
 ## Validation
 

@@ -1,0 +1,140 @@
+{
+  "arbitrum-sepolia": {
+    "address": "0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D",
+    "chain_id": 421614,
+    "deployment_transaction": "0xe780eb432bf226c68cc3a6a1da836980d140f318fdd7cd362b4f38d0fd0be321",
+    "explorer": "https://sepolia.arbiscan.io",
+    "name": "Arbitrum Sepolia",
+    "network": "arbitrum-sepolia",
+    "pools": 39,
+    "publication": "2026-12-15T095811Z",
+    "publication_id": 1,
+    "publisher": "0xF625594382309B423921A5ED11031d1968069A3a",
+    "snapshot": "snapshots/published/2026-12-15T095811Z.json",
+    "snapshot_sha256": "be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b",
+    "swaps": 174030,
+    "transactions": [
+      {
+        "hash": "0xb3a8e387cfdd35ce47d1c8d73c1c1263e995a5cecd1802a1529674dc0571f01c",
+        "signature": "beginPublication(string,string,string,string,uint64)"
+      },
+      {
+        "hash": "0x679a5f4c2c28953b25fad7bec122ceda03d13e9b4769d862526bc6a852cae738",
+        "signature": "publishHeadline(uint256,uint64[])"
+      },
+      {
+        "hash": "0xbd8a7d1253d601fcb7b554dbb239c303f73fb6058ff175eabc932f69f2e7d707",
+        "signature": "publishOverall(uint256,uint64[])"
+      },
+      {
+        "hash": "0x6d6a9ac03746f25974d3f9a45f6d52a40c33be4f03d490088af2c8e4d8b23038",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0xa85089da81ad388b41c3457f4b27dda8cc376ae7b43419aa1b50ac9f925fc555",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0xaa829dae17166dc8b676fd83f80085c96270c4810cac1c31ae5b04c9bb01cd7b",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x5b5e3942e49c4e1afe247f6e42b7105dfdc033de7ba94079c2ca0f36d9301cfb",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x7a13032d1c87523529a67b5fd099196f2aab18612edeeb9e160873a6038a8de9",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x3b57cca27363afc1fed7eee5ca451f2be23debb6cbadda13e29d4ef6596a5cbe",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0xd0bceb6c8155daed4265ae72fc39fbe475a38c3b0d4f5eb352e9a418e10b81d4",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x077ca52a338b86bedaf1327778aa1609b3902c84f118167a93f4e69fc6c47710",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x0b41f952381541da86f86ca5e449a66ccb7e9687d8510c486be30e4c5ce4e932",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0xc11a8d2de2b74243149eafe3d9606e6f07e135eb83612b1e9231ec7e01e0ca49",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      }
+    ]
+  },
+  "robinhood-testnet": {
+    "address": "0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D",
+    "chain_id": 46630,
+    "deployment_transaction": "0x33fd8cd9e430229919a8c60f4e866b5141f2cb14c81c2a927d357d64c768c3c5",
+    "explorer": "https://explorer.testnet.chain.robinhood.com",
+    "name": "Robinhood Chain testnet",
+    "network": "robinhood-testnet",
+    "pools": 39,
+    "publication": "2026-12-15T095811Z",
+    "publication_id": 1,
+    "publisher": "0xF625594382309B423921A5ED11031d1968069A3a",
+    "snapshot": "snapshots/published/2026-12-15T095811Z.json",
+    "snapshot_sha256": "be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b",
+    "swaps": 174030,
+    "transactions": [
+      {
+        "hash": "0x7ba40f08b0d176e8e53e098ef040fb3d22a6a713c190914ff695b4fe4a311454",
+        "signature": "beginPublication(string,string,string,string,uint64)"
+      },
+      {
+        "hash": "0x64cd7b1e89afc832cfb12cbcd16cedb37833a6c3f93cfee04c24d950e846e85e",
+        "signature": "publishHeadline(uint256,uint64[])"
+      },
+      {
+        "hash": "0xe422d382a16b057585486db7be790123152174d3962e6a5df78b43ec45c23ee1",
+        "signature": "publishOverall(uint256,uint64[])"
+      },
+      {
+        "hash": "0x8e7ee2af4843d7f6341c833d56cd898be118a6b0ae3e0fedc1b565d38bbbc718",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x5ce4c2813c73138cc46290798afadfeaa568936e631d3d0d1690dabf6bbe90ae",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x8123c5da8fa544954e3cf60fde74b6cb76bc907b94093362e441d3845e64f9b1",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x81bcbf5773a44795b7b004a51c3cb1447079bf2f05d3611fb08f320f344dde43",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x18d76548b9484175dd60996e5ede6dba194f288c3c24f08109f65975cd6d4bb0",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x6f9b477e8cdf14481e8374824c9dbaa7e2092eec8b4d12f37beeccd6c5e8f318",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x09f21b67260e4f9ea480435b0a164a349ebf16d860cfddb49350980c25c3639f",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x5e8f42e27973b49807baeedf8151cbfbe0ad3253cebaf9c9f78096d16eea6897",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0xe2514a381d060d119645e843e2d381018e543cead3cfe3b09143c99bdcd968d9",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      },
+      {
+        "hash": "0x8456ec2c34759045dad7c7e791a60a5b40b9ef513d43ed6268d2d33fcafd5e12",
+        "signature": "publishPools(uint256,address[],uint32[],uint8[],uint64[])"
+      }
+    ]
+  }
+}

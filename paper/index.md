@@ -45,13 +45,13 @@ This creates three practical gaps.
    what the flow through that pool actually paid.
 
 The measurement that would fill these gaps is well defined but, to our
-knowledge, not published continuously for ordinary flow. Existing public
-data is abundant and mostly unusable for this question: price trackers
-report spot and volume, pool explorers show the raw event, aggregator APIs
-quote routes, and sandwich studies are event studies of specific incidents
-rather than an index over ordinary flow. The closest published work is
-reviewed in [`references.md`](references.md), which also records the two
-claims this paper withdrew after that review.
+knowledge, not published continuously for ordinary flow in the form
+described here. Existing public data is abundant and mostly unusable for
+this question: price trackers report spot and volume, pool explorers show
+the raw event, aggregator APIs quote routes, and sandwich studies are event
+studies of specific incidents rather than an index over ordinary flow. The
+closest published work is reviewed in [`references.md`](references.md),
+which also records the three claims this paper withdrew after that review.
 
 This paper presents **Execution Index**, a continuous, public,
 reproducible measurement of ordinary swap execution over a defined universe
@@ -112,27 +112,57 @@ compared gas-adjusted execution on layer two chains, including Arbitrum
 [R13]. These are careful measurements and the present work does not claim
 to have discovered the question.
 
+**The closest published competitor is a product, not a paper.** ClearTrace
+[R31] publishes an open execution-quality dataset covering Ethereum, Base,
+Arbitrum and Optimism, with a DOI, a dated and hashed scorecard per
+edition, and a written methodology that says what it does and does not
+measure. It reports, for the Uniswap DEX baseline on Arbitrum, a median
+absolute per-fill gap of 14.62 basis points over 562,227 trades, sliced by
+aggregator and by originating frontend. It is better than this paper at
+attribution: its frontend attribution vectors are more developed than this
+project's venue classification, and its sample is larger. It is not a
+footnote, and this paper does not pretend otherwise. The differences that
+matter are specific, and each of them can be checked by a reader against
+ClearTrace's own published material:
+
+| | ClearTrace [R31] | This paper |
+|---|---|---|
+| Published unit | the median, per aggregator and chain | every swap, with its row, in a release asset |
+| Reference price | a minute oracle | the price the previous swap in the same pool left behind |
+| Direction | absolute gap, sign discarded | signed; every swap in this series is worse than the pre-swap mid |
+| Fee | cannot be separated in the on-chain column, by its own note; the quote decomposition is unavailable on 35.8 percent of its rows | separated on every swap, from the fee read on chain per block |
+| Coverage | attributed venues only | every swap in the universe, including the 14.56 percent whose venue cannot be identified and the 98.6 percent whose trader's bound cannot be recovered |
+| Method timing | methodology versions, frozen and hashed snapshots, dated corrections | pre-registered before the numbers, with the thresholds fixed in advance and a change log |
+| Access | a paid product on a paid data platform, with a free data mirror | free, open, reproducible offline from the repository |
+
 **The gap is the difference between a measurement and an index.** R12
 measures two pools, on one chain, at a point in time, against a reference
 price taken from a user interface, without separating the disclosed fee
 from the rest of the cost. R13 compares execution across chains at the
 chain level. R27 publishes a daily index of Uniswap activity across
-networks, with the day as its unit and adoption as its content. What is
-not published, to the best of this review, is a continuously published,
+networks, with the day as its unit and adoption as its content. R31
+publishes medians per venue on four chains, against an oracle, with the
+fee not separable in the column that covers Arbitrum. What is not
+published, to the best of this review, is a continuously published,
 per-swap execution quality distribution on a layer two chain over a
 frozen, documented universe, with the fee separated from the rest of the
-cost, the method pre-registered before the numbers, the reference price
-reconstructed from the chain, and the distribution delivered to the person
-about to trade.
+cost on every row, the method pre-registered before the numbers, the
+reference price reconstructed from the chain, and the distribution
+delivered to the person about to trade.
 
-Two claims were withdrawn as a result of this review, and one of them
-was in this paper's own first draft. "The first public measurement of how
-swaps execute on Arbitrum" is not supportable: R13 measures execution on
-layer two chains and R18 measures MEV on Arbitrum over nearly three
-years. The defensible claim is narrower and still worth making: the first
-continuously published, pre-registered, per-swap execution quality index
-on Arbitrum One, with the fee separated from the rest of the cost.
-`DECISIONS.md` D37 records the correction.
+**Three claims have now been withdrawn.** "The first public measurement of
+how swaps execute on Arbitrum" is not supportable: R13 measures execution
+on layer two chains and R18 measures MEV on Arbitrum over nearly three
+years. "The first continuously published execution quality index on
+Arbitrum" is not supportable either, after R31. The defensible claim is
+narrower and still worth making: a continuously published, pre-registered,
+per-swap execution quality index on Arbitrum One that separates the fee
+the pool charged from the rest of the cost, reconstructs the reference
+price from the chain, publishes the whole distribution rather than a
+median, and covers the swaps nobody can attribute. It is a claim about
+properties, each of which can be checked, rather than about priority,
+which the evidence does not support. `DECISIONS.md` D37 and D39 record the
+corrections.
 
 # 3. Data
 
@@ -418,8 +448,9 @@ alone have an excess median of 0.9291, a p90 of 3.1298 and a p99 of 6.3728.
 The median gross shortfall of 5.3804 basis points is almost exactly the
 5 basis point fee of the dominant pool tier. That tier carries 74.41
 percent of the headline swaps; the next largest, the 30 basis point tier,
-carries 3.54 percent, and 178 distinct fee values appear across the
-series because six of the pools price dynamically. Once the fee is
+carries 3.54 percent. Six of the pools in this publication priced
+dynamically, and their fees took 185 distinct values across the series;
+178 distinct fee values appear among the headline swaps. Once the fee is
 removed, the median excess is 0.4634 basis points. That coincidence is the
 reason both views are published: a single number would have hidden the
 entire decomposition.
@@ -691,12 +722,79 @@ one day, with the outputs diffed, is the single highest value contribution
 the project is asking for. It is listed as open in the methodology and in
 the contribution guide.
 
+## 5.9 The reference price is worth more than the metric
+
+The closest published competitor measures against a minute oracle and
+publishes the median of the absolute per-fill gap [R31]. This paper
+measures against the price the previous swap in the same pool left behind
+and publishes the median of the signed shortfall. Two different
+constructions, two different numbers, and a reader is entitled to ask
+which one is the execution cost.
+
+The question is answerable on this project's own data. The same swaps,
+the same pools, the same blocks and the same exact arithmetic were
+measured against two references: the previous swap in the pool, and the
+pool's own price as of the start of the minute the swap fell in, held
+still for the whole minute, which is the idea behind an oracle
+reference. The command is `python scripts/reference_sensitivity.py`, it
+needs no network access, and it is pinned to the published windows.
+
+| Set | Reference | Swaps | Median signed | Median absolute |
+|---|---|---|---|---|
+| Uniswap v3, notional at least 100 USD | previous swap in the pool | 89,380 | 5.4100 | 5.4100 |
+| Uniswap v3, notional at least 100 USD | the pool price at the start of a 120 block minute | 89,363 | 7.3583 | 7.6856 |
+| Uniswap v3, notional at least 100 USD | the pool price at the start of a 240 block minute | 89,341 | 7.9255 | 8.5929 |
+| Uniswap v3, notional at least 100 USD | the pool price at the start of a 360 block minute | 89,336 | 8.3225 | 9.3534 |
+| every swap, Uniswap v3 pools | previous swap in the pool | 134,943 | 5.4381 | 5.4381 |
+| every swap, Uniswap v3 pools | the pool price at the start of a 240 block minute | 134,877 | 8.4598 | 9.5277 |
+
+Two results follow, and they are the point of the section.
+
+**The choice of reference moves the headline number more than the metric
+does.** Holding the data fixed and changing only the reference moves the
+median absolute gap from 5.4100 to 8.5929 basis points, a shift of 3.1829
+basis points. The median excess shortfall that this paper reports, the
+signal it exists to measure after the fee is removed, is 0.4634 basis
+points. The measurement convention is therefore worth roughly seven times
+the quantity being measured. A paper that reports an execution cost
+without stating its reference price is reporting its own convention more
+than it is reporting the market. This project states its reference,
+reconstructs it from the chain, fixes it before the measurement and
+publishes the sensitivity, which is why the number can be compared with
+any other number at all.
+
+**The gap to the published competitor is mostly convention, and the rest
+is named.** ClearTrace reports 14.62 basis points for the Uniswap DEX
+baseline on Arbitrum [R31]. Applying their idea of the reference to this
+project's own data, over this project's own pools, moves the median
+absolute gap from 5.4100 to 8.5929 basis points, which accounts for about
+a third of the difference between the two published numbers. Three named
+differences remain, and the project does not hide behind them: their
+universe is much larger, 562,227 trades against 89,380 here, and it
+includes the long tail of Uniswap pools and the trades below this
+project's 100 US dollar floor, which is where the tail of the distribution
+lives; their window is a different seven-day period; and their oracle is
+a market-wide time weighted price rather than the pool's own price, which
+carries the dispersion of the wider market as well. The oracle used in
+this table is the most favourable version of a stale reference available,
+because it is the true price of that pair, so 8.5929 is a lower bound for
+what their construction would produce on this universe.
+
+The project does not claim to have reproduced ClearTrace's number. It
+cannot: their universe, their window and their oracle are not published
+at the level of detail a reproduction would need. What it does claim is
+that the two numbers are not comparable by construction, that the largest
+single difference between them is the reference price, and that the
+remaining differences are named rather than waved at.
+
 # 6. Threats to validity
 
 | Threat | Consequence and handling |
 |---|---|
 | Public endpoints have no archive state and no traces | No counterfactual replay, no exact sandwich attribution, no historical quote reconstruction. M4 is a proxy and is labelled as one. |
-| The reference price assumes the pool price only changes on swaps | Holds for Uniswap V3 style pools, which is what the universe contains. It would not hold for a pool with a different price mechanism. |
+| The literature review is not systematic | The review in `references.md` searched arXiv and Crossref, and a second pass searched grey literature, which found a closer prior work: a commercial execution-quality product that covers Arbitrum [R31]. The novelty claim is narrowed to what the review supports, and `DECISIONS.md` D37 and D39 record the three claims it withdrew. Conference talks, protocol research notes and dashboards not reached by either search may still contain overlapping work. |
+| A published competitor measures a different quantity on the same chain | The two are not comparable by construction, and section 5.9 measures how much of the difference is the reference price rather than the market. The competitor's number is not reproduced, because its universe, window and oracle are not published in the detail a reproduction needs, and the paper says so. |
+| The reference price assumes the pool price only changes on swaps | Holds for Uniswap V3 style pools, which is what the universe contains. It would not hold for a pool with a different price mechanism. Section 5.9 quantifies what a different reference would do to the headline number. |
 | The fee could not be read on chain for 898 swaps | The effect is bounded in section 5.7 and moves the median by at most 0.099 basis points. Every fee in the published window is now read on chain at the swap's own block, so this row describes the first window rather than the published one. |
 | The trader's own bound is unrecoverable for 98.56 percent of swaps | Bounds the reach of M3. The coverage figure is the headline of M3, not a footnote. |
 | Venue inference uses the transaction target | A share of swaps cannot be attributed to a named venue. The unlabelled share is published. |
@@ -705,7 +803,6 @@ the contribution guide.
 | One window, starting in December 2026 | No historical periods, so seasonal and regime effects are not visible. This is a bootstrap result. |
 | Profile decoders are a measurement technique, not a proof | Positions are discovered on one half of the window and validated on the disjoint other half, and the held-out consistency rate is published. |
 | The on-chain publication is on testnets | It is an attestation that the publication was made deliberately, not a mainnet deployment. The measurement is on Arbitrum One and the attestation names the network it is on. |
-| The literature review is not systematic | The review in `references.md` searched arXiv and Crossref and did not survey grey literature, so a closer prior work may exist in conference talks, blog posts, dashboards or protocol notes. The novelty claim is narrowed to what the review supports, and `DECISIONS.md` D37 records the two claims it withdrew. |
 
 # 7. Reproducibility
 
@@ -800,7 +897,14 @@ and the contract is read back and compared with the published ones before
 the deployment is recorded.
 
 The deployments are on Arbitrum Sepolia and on the Robinhood Chain testnet,
-both at zero cost. This is a testnet attestation and not a mainnet
+both at zero cost, both at the address
+`0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D`, which is the same address on
+the two chains because it is derived from the publisher and the nonce. Each
+deployment carries the publication `2026-12-15T095811Z`, the snapshot digest
+`be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b`, 39
+pools and 174,030 swaps, and each was read back from the chain after it was
+written: the headline and 113 pool buckets were compared with the published
+ones and they agree. This is a testnet attestation and not a mainnet
 deployment, and the paper does not claim otherwise: the measurement is on
 Arbitrum One, the attestation is the claim that a publication was made
 deliberately and that the numbers in it are the published ones.
@@ -810,7 +914,7 @@ deliberately and that the numbers in it are the published ones.
 On Arbitrum One, the median swap on a liquid concentrated liquidity pool
 costs 5.38 basis points, of which 5 basis points is the fee the pool
 publishes. The remaining 0.46 basis points is the median, but the
-distribution is the story: 22% of swaps pay more than a basis point
+distribution is the story: 22.5% of swaps pay more than a basis point
 beyond the fee, and the tail reaches 128 basis points in ordinary trade
 sizes.
 
@@ -855,6 +959,8 @@ Full definitions, thresholds, filters and the change log are in
 
 The full reference list, with the search that produced it and the limits
 of that search, is in [`references.md`](references.md). Every source in it
-was read from its publisher or from its arXiv record on December 15, 2026.
-The references are numbered `R1` to `R30` there, and this paper cites them
-by that number.
+was read from its publisher, from its arXiv record or from its own
+published dataset on the date stated in that file, December 15, 2026 for
+the first thirty and December 16, 2026 for the thirty-first. The
+references are numbered `R1` to `R31` there, and this paper cites them by
+that number.

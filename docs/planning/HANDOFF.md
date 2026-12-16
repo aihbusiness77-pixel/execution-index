@@ -22,21 +22,18 @@ copied number goes stale the moment the collector commits a window.
 | The publication of the whole series | Published as `2026-12-15T095811Z`, 43 windows, 439,124 blocks, 174,030 swaps, its own release and an immutable row table | Nothing |
 | The paper, the deck, the figures, the `Check` page | Written, and every number in them is checked by the test suite | Nothing |
 | The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
-| The contract, the signer, the deployment | Compiled, tested on a local chain, ready to deploy | Testnet funds, which need a browser (H4) |
+| The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
 | The Buildathon registration | Not done | An account (H2) |
 | The four official questions | Not asked | A person in the Arbitrum Discord (H3) |
-| The Flashbots proposal | Material is drafted, but the grant programme is paused | A person to open an issue in the Flashbots research repository, which is open (H6) |
+| The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
 | The demo video | Scripted | A voice (H5) |
 
 Two things need a person today, and both are small: register for the
 Buildathon (H2), and ask the four questions in the Arbitrum Discord (H3).
-The third, funding the testnet wallet (H4), takes two faucet claims and
-unlocks the on-chain deployments.
 
-The order that unblocks the most work is H4 first, then H2, then H3. The
-deployment is the only one of the three that changes what the project
-can show a judge on the day, and the faucet is the only one of the three
-that can fail for a reason outside the project.
+The order that unblocks the most work is H2 first, then H3. The
+deployment (H4) is done, so what a judge can see on the day no longer
+depends on a faucet.
 
 ## H1. Create the GitHub repository and push (blocking, about twenty minutes)
 
@@ -129,6 +126,11 @@ Four questions in `DECISIONS.md` (O1 to O4) are unanswered and each one
 changes the submission strategy. They are listed in the Arbitrum Open
 House channels and at the workshops.
 
+The text to send is written down and ready to copy, in
+`docs/planning/OFFICIAL-QUESTIONS.md`: a full email to
+`openhouse@arbitrum.foundation` and a four line version for the
+Discord.
+
 | ID | Question | Why it matters |
 |---|---|---|
 | O1 | May a project enter more than one category, and does that affect the ranking? | Decides whether the Promising Products track is a second shot or a distraction. |
@@ -143,9 +145,24 @@ record the answers with the date in `docs/planning/DECISIONS.md`.
 
 ## H4. Fund the testnet wallet, then the deployment is one command
 
-The project signs nothing and custodies nothing, so the wallet is only
-needed for the two optional testnet deployments and for the Arbitrum
-Sepolia registration.
+**Done on 2026-12-16.** Both networks are funded and both deployments are
+live at the same address, because the contract address is derived from the
+publisher and the nonce and both are the same on the two chains:
+
+| Network | Contract | Explorer |
+|---|---|---|
+| Arbitrum Sepolia | `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` | https://sepolia.arbiscan.io/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D |
+| Robinhood Chain testnet | `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` | https://explorer.testnet.chain.robinhood.com/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D |
+
+Each carries the publication `2026-12-15T095811Z`, the snapshot digest
+`be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b`, 39
+pools and 174,030 swaps, and each was read back from the chain after it
+was written: the headline and 113 pool buckets were compared with the
+published ones and they agree. The records are in `data/deployments.json`
+and in the README.
+
+The project custodies nothing. The wallet holds testnet funds and nothing
+else, and it signs the two testnet publications and nothing else.
 
 **The wallet exists.** It was created on 2026-12-15 with
 `python scripts/create_wallet.py`, and its key is in `.secrets/wallet.json`,
@@ -159,15 +176,17 @@ The key holds nothing but testnet funds, and it never leaves the machine.
 Back the file up somewhere safe before the buildathon, and do not commit
 it.
 
-**What is left is the funding, and it needs a browser.** The faucets are
-web pages with a captcha or a login, so they cannot be automated:
+**The funding, for the record.** The faucet claims were made in a browser
+on 2026-12-16. Two keys were pasted into the chat while checking which
+wallet the funds had reached; both belong to empty testnet wallets, so
+nothing was exposed, and neither was used. If a key ever reaches a chat,
+a ticket or a pull request, the rule is: burn it, make a new one, fund
+it and deploy again. `scripts/set_wallet.py` puts a key into the ignored
+file from the clipboard or from standard input, and prints the address the
+key derives to, so the key never has to be typed into a command that
+records it.
 
-| Network | Faucet | What to do |
-|---|---|---|
-| Arbitrum Sepolia | `https://sepolia-faucet.arbitrum.io/` | Open it, paste the address, claim. The official faucet is also reachable from `arbitrum.io` and may ask for a GitHub login. |
-| Robinhood Chain testnet | `https://faucet.testnet.chain.robinhood.com/` | Open it, paste the address, claim. The page asks for a Cloudflare check, so it has to be a person. |
-
-Then the deployment is one command per network:
+The deployment is one command per network:
 
 ```bash
 python scripts/deploy.py --network arbitrum-sepolia
@@ -180,13 +199,25 @@ numbers and records the result in `data/deployments.json`. If the contract
 does not carry the published numbers, the script fails and nothing is
 recorded.
 
+A second deployment on a network that already has one is refused unless
+`--force` is passed, because it would leave the old contract on chain
+carrying the first publication and put a second address in the record.
+The check is the only thing that stands between a re-run and a second
+contract, so it is deliberate. To read a deployment back without sending
+anything:
+
+```bash
+python scripts/deploy.py --network arbitrum-sepolia --verify-only
+python scripts/deploy.py --network robinhood-testnet --verify-only
+```
+
 The gas on both testnets is free, and the base fee is a fraction of a
-cent. The cost is the wall-clock time of the two faucet claims.
+cent. The cost was the wall-clock time of the two faucet claims.
 
 If a wallet is needed for a submission form, use a burner.
 
 Record the public address, never the key, in the README when the
-deployments go live.
+deployments go live. Done.
 
 **The balance can be checked without a faucet page.** The faucet on the
 Arbitrum Sepolia host did not resolve from the build machine, and the
@@ -195,13 +226,13 @@ claim has to be made in a browser. The balance can be read from the
 command line, and this is the check that says whether the claim landed:
 
 ```bash
-python scripts/deploy.py --network arbitrum-sepolia --dry-run
+python scripts/check_balance.py
 ```
 
-The dry run builds every call and sends nothing, and it prints the
-balance of the wallet on that network. It aborts with the address of the
-faucet when the balance is zero. It was last run on 2026-12-15 and both
-networks were at zero.
+It prints the balance of the wallet on both networks. It was last run on
+2026-12-16, after the claims: 0.035002 ETH on Arbitrum Sepolia and
+0.009880 ETH on the Robinhood Chain testnet, both after the deployments
+were paid for.
 
 If the official Arbitrum Sepolia faucet refuses the claim, the claim can
 be made on a mirror such as `https://www.alchemy.com/faucets/arbitrum-sepolia`
@@ -225,7 +256,7 @@ seen the project, and ask them the three questions it invites:
 
 The answers are in `METHODOLOGY.md` sections 4.1 to 4.3.
 
-## H6. The Flashbots collaboration path (no deadline)
+## H6. The Flashbots collaboration path (closed on December 16, 2026)
 
 **The grant programme is paused.** The Flashbots research repository says on
 its front page: "grant giving through FRP is currently paused, but we remain
@@ -238,12 +269,23 @@ $15,000 payout. Both were wrong, and both were corrected on December 15,
 applications are rolling, and there is no grant to apply for, because the
 programme is paused.
 
-What is still open is the collaboration path, and it is cheap: open an
+**What was still open** was the collaboration path, and it was cheap: an
 issue in `github.com/flashbots/mev-research` that points at the public
 measurement and asks whether it is useful for the Arbitrum arm of FRP-56.
 The process document says that "Opening or answering issues in this
 repository are ways to signal interest and demonstrate qualification as a
 contributor." One issue, one GitHub account, no form.
+
+**What happened.** The issue was opened on December 16, 2026:
+<https://github.com/flashbots/mev-research/issues/208>. The text as posted
+is committed in `docs/FLASHOBOTS-ISSUE.md`, so what was asked is part of the
+project rather than a post that cannot be checked later. Nothing is
+pending from a person: the artifact, the paper and the dataset are already
+public and are linked from the issue.
+
+**What remains.** A reply from the team, and the answers to the four
+sub-questions in the issue. Those are not owed by anyone and have no
+deadline.
 
 The same artifact is reused: the paper, the dataset and the code. The
 proposal text, if the programme reopens, is in `docs/planning/FRP.md`,
@@ -327,7 +369,9 @@ there is one version of it rather than two.
 | The daily series snapshots | `snapshots/<date>.md` |
 | The paper | `paper/index.md`, with three generated figures in `paper/figures/` |
 | The `Check` page | `app/` |
-| The on-chain publication: the contract, the signer, the deployment | `contracts/ExecutionIndex.sol`, `execution_index/tx.py`, `execution_index/abi.py`, `scripts/deploy.py` |
+| The on-chain publication: the contract, the signer, the deployment | `contracts/ExecutionIndex.sol`, `execution_index/tx.py`, `execution_index/abi.py`, `scripts/deploy.py`, and the addresses in `data/deployments.json` |
+| The check that a deployment still carries the published numbers | `python scripts/deploy.py --network <network> --verify-only`, which sends nothing |
+| The reference price sensitivity, the dated analysis of the construction | `scripts/reference_sensitivity.py`, `data/derived/reference_sensitivity.json`, `tests/test_reference_sensitivity.py` |
 | The submission deck | `DECK.md` |
 | The offline test suite | `tests/` |
 | A second implementation of M1, used as a cross check | `validation/independent_m1.py` |

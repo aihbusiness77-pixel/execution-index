@@ -286,11 +286,13 @@ one key. It does not make the measurement mainnet-native, and it is not
 offered as if it did.
 
 **What the project does.** It says so in the same place as the addresses:
-the `Check` page names the network next to every contract, the README
-states the deployment targets in the same table as the method, and the
-contract itself carries the method line and the digest of the snapshot,
-so a reader can check the chain against the paper instead of trusting
-either.
+the `Check` page names the network next to every contract and links to
+its explorer, the README states the addresses and the method in the same
+table, and the contract itself carries the method line and the digest of
+the snapshot, so a reader can check the chain against the paper instead of
+trusting either. Both deployments were read back from the chain after they
+were written, and the headline and 113 pool buckets were compared with the
+published ones.
 
 **The cost, stated plainly.** A contract is a frozen copy of a
 publication. It cannot be updated without a new publication, and a reader
@@ -310,18 +312,62 @@ a large scale study of Arbitrum's Timeboost, an eighteen month
 measurement of high frequency swapping on Arbitrum, and a published daily
 index of Uniswap activity across networks that includes Arbitrum.
 
+**Then it found a competitor, and that changed the text again.** On
+December 16, 2026 a second pass at the grey literature found ClearTrace,
+a commercial execution-quality product that publishes an open dataset
+with a DOI, a dated and hashed scorecard per edition and a written
+methodology, covering Ethereum, Base, Arbitrum and Optimism. For the
+Uniswap DEX baseline on Arbitrum it reports a median absolute per-fill
+gap of 14.62 basis points over 562,227 trades, sliced by aggregator and by
+originating frontend. That is a live, published, larger and better
+resourced version of the same idea on the same chain. The project does
+not claim the question is new, does not claim to be the first
+continuously published execution quality index on Arbitrum, and does not
+present itself as the better version of somebody else's company. What it
+claims is narrower and is checkable: per-swap rows rather than medians,
+the fee separated on every row, the reference price reconstructed from
+the chain rather than taken from an oracle, a method fixed before the
+numbers existed, and the unattributable majority included. `DECISIONS.md`
+D37 and D39 record the three withdrawn claims.
+
+**The number the competitor publishes is not comparable, and the project
+says so instead of waving at it.** The two published numbers, 5.38 basis
+points here and 14.62 there, look like a disagreement about the market.
+They are mostly a disagreement about what to measure a swap against.
+`scripts/reference_sensitivity.py` runs the same swaps, over the same
+published windows, against the pool's own price as of the start of the
+minute the swap fell in, which is the idea behind an oracle reference:
+the median absolute gap moves from 5.4100 to 8.5929 basis points, a shift
+of 3.1829, against a median excess shortfall of 0.4634. The measurement
+convention is worth roughly seven times the quantity being measured. The
+remaining differences are named: the size and depth of the two
+universes, the absence of a notional floor here, the different windows,
+and the fact that the competitor's oracle is a market-wide price rather
+than the pool's own price. The project does not claim to have reproduced
+the competitor's number, because its universe, its window and its oracle
+are not published at the level a reproduction would need.
+
 **What it affects.** The novelty claim, which was narrowed to what the
-literature supports: the first continuously published, pre-registered,
-per-swap execution quality index on Arbitrum One, with the disclosed fee
-separated from the rest of the cost. Two weaker claims that appeared in
-earlier drafts were withdrawn, and `DECISIONS.md` D37 records the
-correction.
+literature supports and then narrowed again when the competitor was found.
+The claim that survives is not a claim of priority: it is a set of
+properties that can be checked against the competitor's own published
+material, namely per-swap rows rather than medians, the disclosed fee
+separated from the rest of the cost on every row, the reference price
+reconstructed from the chain rather than taken from an oracle, a method
+fixed before the numbers existed, and the unattributable majority included
+rather than dropped. Three weaker claims that appeared in earlier drafts
+were withdrawn, including "the first continuously published execution
+quality index on Arbitrum", and `DECISIONS.md` D37 and D39 record the
+corrections.
 
 **What the project does.** It publishes the review with its search method
 and, more importantly, with what the search did not cover: no systematic
 review protocol, no survey of grey literature such as conference talks,
 blog posts, exchange dashboards or protocol research notes, and English
-language records only. The grey literature is the most likely place for
-the review to be incomplete, and a reviewer who finds overlapping work
-there has the standing to say so. The project would rather publish that
-gap than imply a completeness it cannot claim.
+language records only. The grey literature was searched once, with six
+queries, on December 16, 2026, and it found one competitor, which was
+then read end to end. It was not searched exhaustively. The likelihood
+that another overlapping product or dataset exists and was not reached is
+higher than it was before that pass, and a reviewer who finds one has
+the standing to say so. The project would rather publish that gap than
+imply a completeness it cannot claim.

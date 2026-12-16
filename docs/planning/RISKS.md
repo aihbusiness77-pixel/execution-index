@@ -46,7 +46,7 @@ Each risk has an early warning signal, a mitigation, and a pivot. A pivot is a c
 ## R7: The method is seen as a dashboard
 
 - Likelihood: medium, this is the category map in `RANK-KIT.md`.
-- Mitigation: the category map slide, plus the paper and the reproducible dataset as the primary artifacts, plus the claim that the measurement itself is new.
+- Mitigation: the category map slide, plus the paper and the reproducible dataset as the primary artifacts, plus the claim that survives the literature review: not that the measurement is new, but that this index is continuously published, pre-registered, per-swap, fee-separated, and reconstructed from the chain.
 - Pivot: lead with the paper and the dataset, present `Check` as a demonstration of the method rather than the product.
 
 ## R8: Pre-registration is challenged
@@ -80,6 +80,13 @@ Each risk has an early warning signal, a mitigation, and a pivot. A pivot is a c
 - Signal: a rate limit change or a policy change from GeckoTerminal or the public RPC.
 - Mitigation: endpoint rotation, documented raw collection instructions so the dataset can be rebuilt from scratch, no exclusive dependence on one source.
 - Pivot: fall back to public chain logs only and reduce the USD notional accuracy of the size buckets.
+
+## R13: A judge points at a product that already does this
+
+- Likelihood: high, and it already happened: the second pass at the grey literature found ClearTrace, which publishes execution quality on Arbitrum as a dataset and a scorecard, with a larger sample and better attribution than this project.
+- Signal: a judge, a reviewer or a competitor mentions an existing execution quality product, or the number 14.62 basis points appears next to ours.
+- Mitigation: name it in the paper rather than wait to be asked, and answer with a measurement rather than an adjective. `scripts/reference_sensitivity.py` runs the same swaps against the same windows with the same arithmetic and changes only the reference price, which moves the median by 3.1829 basis points against a median excess shortfall of 0.4634: the convention is worth more than the quantity being measured. The four differences that remain are checkable against the competitor's own published material: per-swap rows rather than medians, the fee separated on every row, the reference reconstructed from the chain, and the method fixed before the numbers existed.
+- Pivot: if the judge treats the competitor as fatal, lead with the dataset and the method rather than the claim of priority: the artifact that survives is a per-swap, fee-separated, pre-registered distribution over a frozen universe, rebuilt offline by one command, with the reference price stated and its sensitivity published.
 
 ## Decision checkpoints
 

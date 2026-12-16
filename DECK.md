@@ -16,7 +16,7 @@ The ninety second demo script, which is a different artifact, is in
 **Arbitrum publishes throughput. It does not publish execution quality.**
 
 - Swaps cost more than their fee
-- No continuous per-swap quality index
+- No free, per-swap, pre-registered index
 - Fee tables are not measurements
 - Price trackers report spot, not outcome
 
@@ -38,10 +38,17 @@ Speaker notes:
 > swap costs. Adams and colleagues measured slippage on Uniswap and split
 > it into benign and adversarial parts. There is a paper comparing
 > execution across layer two chains, including Arbitrum. There is a
-> multi-year measurement of MEV on Arbitrum. We did not discover the
-> question. What does not exist is the index: a continuously published,
-> per-swap distribution over a frozen universe, with the fee separated
-> from the rest of the cost, and a pre-trade tool built on it.
+> multi-year measurement of MEV on Arbitrum. And there is a commercial
+> product, ClearTrace, that publishes execution quality on Arbitrum as a
+> dataset and a scorecard. We did not discover the question, and we do
+> not claim the first measurement. What we claim is narrower and
+> checkable: every swap published as a row rather than a median, the fee
+> separated from the rest of the cost on every row, the reference price
+> reconstructed from the chain instead of an oracle, the method fixed
+> before the numbers existed, and the swaps nobody can attribute
+> included. And we measured the difference between the two constructions
+> instead of arguing about it: changing only the reference moves the
+> median by more than the median excess shortfall the index reports.
 
 ---
 

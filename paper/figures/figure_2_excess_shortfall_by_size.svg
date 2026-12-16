@@ -51,5 +51,5 @@
 <text x="510.00" y="520.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="normal">Notional size bucket, US dollars</text>
 <text x="28.00" y="272.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="middle" transform="rotate(-90 28.00 272.00)">Excess bps</text>
 <text x="96.00" y="34.00" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1a1a1a" text-anchor="start" font-weight="bold">The cost does not grow with the size of the trade</text>
-<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Excess shortfall beyond the disclosed fee, basis points, by notional size bucket, window 2026-12-15.</text>
+<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Excess shortfall beyond the disclosed fee, basis points, by notional size bucket, window 2026-12-14 to 2026-12-15.</text>
 </svg>

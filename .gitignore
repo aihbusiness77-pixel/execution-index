@@ -50,8 +50,9 @@ data/raw/selector_lookup.json
 # collected, and the collection runner is a fresh checkout every time, so
 # without it every window would start from the head and leave a gap behind.
 
-# Secrets. The project needs none, and a file that asks for one is a
-# mistake by definition.
+# Secrets. The project needs one key and it is a testnet key: the
+# publishing key under .secrets below. Nothing else, and nothing on a
+# mainnet.
 .env
 *.key
 *.pem

@@ -16,16 +16,24 @@ the right number in a different unit fails.
 
 from __future__ import annotations
 
+import csv
 import json
+import lzma
 import os
 import re
 import unittest
+from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 README = os.path.join(ROOT, "README.md")
 PAPER = os.path.join(ROOT, "paper", "index.md")
 DECK = os.path.join(ROOT, "DECK.md")
+
+# The published row table is a release asset rather than a committed file.
+# It is here when the release has been downloaded, and the checks that
+# need it are skipped when it is not.
+ROW_TABLE = os.path.join(ROOT, "data", "derived", "swaps.csv.xz")
 
 # The documents name the snapshot their numbers come from. The name is the
 # label of the publication: the date, and the time when the day carries
@@ -41,6 +49,41 @@ def read_text(path: str) -> str:
         return handle.read()
 
 
+# Every document a judge reads, and every table in one of them may not
+# carry the same row twice. A repeated row is an editing accident: it
+# happened in the paper's threats table, where three rows were inserted
+# twice in one edit, and it reads as a paper that has nothing better to
+# say than itself.
+TABLE_DOCUMENTS = (
+    "README.md",
+    "paper/index.md",
+    "DECK.md",
+    "METHODOLOGY.md",
+    "docs/limitations.md",
+    "docs/planning/RANK-KIT.md",
+)
+
+
+def table_rows(text: str) -> list[tuple[int, str]]:
+    """Every row of every markdown table, with the line it is on.
+
+    The header and the separator under it are not rows.
+    """
+    rows: list[tuple[int, str]] = []
+    block: list[tuple[int, str]] = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if stripped.startswith("|") and stripped.endswith("|") and len(stripped) > 1:
+            block.append((number, stripped))
+            continue
+        if block:
+            rows.extend(block[2:] if len(block) > 1 else block)
+            block = []
+    if block:
+        rows.extend(block[2:] if len(block) > 1 else block)
+    return rows
+
+
 def read_json(relative: str) -> dict:
     with open(os.path.join(ROOT, relative), "r", encoding="utf-8") as handle:
         return json.load(handle)
@@ -52,6 +95,96 @@ def quoted_snapshot() -> dict:
     if match is None:
         raise AssertionError("the README does not name the snapshot its numbers come from")
     return read_json(os.path.join("snapshots", "published", f"{match.group(1)}.json"))
+
+
+class TestTheFeeTierClaims(unittest.TestCase):
+    """The fee tiers the documents describe are the published ones.
+
+    The paper explains the headline median by the fee of the dominant
+    pool tier, and it gives the share of the headline swaps that tier
+    carries. A share that is off by a tenth of a point makes the
+    explanation weaker than it looks, and the number was written by
+    hand once, so it is checked against the row table.
+    """
+
+    FLOOR_USD = 100.0
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        if not os.path.exists(ROW_TABLE):
+            raise unittest.SkipTest("the published row table is not in this checkout")
+        with lzma.open(ROW_TABLE, "rt", encoding="utf-8", newline="") as handle:
+            cls.rows = list(csv.DictReader(handle))
+        cls.headline = [
+            row
+            for row in cls.rows
+            if float(row["notional_usd"] or 0.0) >= cls.FLOOR_USD
+        ]
+
+    def share_of(self, fee_ppm: int) -> float:
+        """The share of the headline swaps in the given fee tier."""
+        count = sum(1 for row in self.headline if int(row["fee_ppm"]) == fee_ppm)
+        return count / len(self.headline) * 100.0
+
+    def test_the_dominant_tier_share_is_quoted(self) -> None:
+        share = self.share_of(500)
+        self.assertAlmostEqual(share, 74.41, places=2)
+        for name in ("README.md", "paper/index.md"):
+            with self.subTest(document=name):
+                self.assertIn("74.41", read_text(os.path.join(ROOT, *name.split("/"))))
+
+    def test_the_next_tier_share_is_quoted(self) -> None:
+        share = self.share_of(3000)
+        self.assertAlmostEqual(share, 3.54, places=2)
+        self.assertIn("3.54", read_text(PAPER))
+
+    def test_the_number_of_fee_values_is_quoted(self) -> None:
+        # The paper says how many distinct fee values appear among the
+        # headline swaps, and how many the dynamic pools took across the
+        # series. Both are counted here, not trusted.
+        headline_values = {int(row["fee_ppm"]) for row in self.headline}
+        self.assertEqual(len(headline_values), 178)
+        moving = {}
+        for row in self.rows:
+            pool = row["pool_address"]
+            moving.setdefault(pool, set()).add(int(row["fee_ppm"]))
+        changed = {pool for pool, fees in moving.items() if len(fees) > 1}
+        self.assertEqual(len(changed), 6)
+        moving_values = set()
+        for row in self.rows:
+            if row["pool_address"] in changed:
+                moving_values.add(int(row["fee_ppm"]))
+        self.assertEqual(len(moving_values), 185)
+        paper = read_text(PAPER)
+        self.assertIn("178 distinct fee values", paper)
+        self.assertIn("185 distinct values", paper)
+
+    def test_the_fee_columns_agree_with_the_headline(self) -> None:
+        # The fee column of the row table and the fee the collector read
+        # on chain are the same number in two forms: parts per million
+        # and basis points.
+        for row in self.headline[:2000]:
+            with self.subTest(block=row["block_number"]):
+                self.assertAlmostEqual(
+                    float(row["fee_bps"]), int(row["fee_ppm"]) / 100.0, places=4
+                )
+
+
+class TestTheTablesAreWellFormed(unittest.TestCase):
+    """A table may not carry the same row twice."""
+
+    def test_no_document_repeats_a_table_row(self) -> None:
+        for name in TABLE_DOCUMENTS:
+            with self.subTest(document=name):
+                text = read_text(os.path.join(ROOT, *name.split("/")))
+                seen: dict[str, int] = {}
+                for number, row in table_rows(text):
+                    if row in seen:
+                        self.fail(
+                            f"{name} repeats a table row: line {number} is the same "
+                            f"as line {seen[row]}"
+                        )
+                    seen[row] = number
 
 
 class TestPublishedDocuments(unittest.TestCase):
@@ -241,6 +374,38 @@ class TestPublishedDocuments(unittest.TestCase):
         self.assertIn("METHODOLOGY.md", self.readme)
         self.assertIn("METHODOLOGY.md", self.paper)
 
+    def test_the_citation_file_points_at_files_that_exist(self) -> None:
+        # A citation file is a promise to a reader: follow the link, find
+        # the artifact. Every path it names has to be in the repository,
+        # or the promise is broken.
+        citation = read_text(os.path.join(ROOT, "CITATION.cff"))
+        urls = re.findall(r'url:\s*"([^"]+)"', citation)
+        self.assertTrue(urls, "the citation file names no url")
+        prefix = "https://github.com/aihbusiness77-pixel/execution-index/"
+        for url in urls:
+            with self.subTest(url=url):
+                if not url.startswith(prefix):
+                    continue
+                path = url[len(prefix) :]
+                if path.startswith("blob/main/"):
+                    path = path[len("blob/main/") :]
+                elif path.startswith("tree/main/"):
+                    path = path[len("tree/main/") :]
+                else:
+                    continue
+                target = os.path.join(ROOT, *path.split("/"))
+                self.assertTrue(
+                    os.path.exists(target),
+                    f"the citation file points at {path}, which is not in the repository",
+                )
+
+    def test_the_citation_file_names_the_current_publication(self) -> None:
+        citation = read_text(os.path.join(ROOT, "CITATION.cff"))
+        label = quoted_snapshot().get("publication_label")
+        if not label:
+            self.skipTest("the quoted snapshot does not carry a label")
+        self.assertIn(label, citation, "the citation file does not name the current publication")
+
     def test_the_documents_name_the_same_snapshot(self) -> None:
         # The README and the paper must quote the same snapshot, or the
         # two documents are describing two different measurements.
@@ -268,6 +433,47 @@ class TestPublishedDocuments(unittest.TestCase):
         for document in (self.readme, self.paper):
             self.assertIn("limitation", document.lower())
             self.assertIn("archive state", document.lower())
+
+    def test_no_document_contradicts_the_published_coverage(self) -> None:
+        # A percentage that is the complement of a published one has to
+        # be the complement of the published one. A stale complement is
+        # the easiest way for a document to say something false while
+        # every number in it looks plausible, and it happened once: the
+        # README said 98.03 percent of the headline swaps had no
+        # recoverable bound while the publication said 1.441 percent
+        # had one.
+        #
+        # The check is on the two places where the coverage is stated as
+        # a property of the current publication: the known limitations
+        # of the README and the threats to validity of the paper. The
+        # historical prose elsewhere quotes the shares the method had
+        # before a correction, and those are correct as history.
+        coverage = self.m3["coverage"]["coverage_pct"]
+        complement = 100.0 - coverage
+        sections = {
+            "README.md": self.readme.split("## 14. Known limitations", 1)[1],
+            "paper/index.md": self.paper.split("# 6. Threats to validity", 1)[1].split(
+                "# 7.", 1
+            )[0],
+        }
+        for name, section in sections.items():
+            with self.subTest(document=name):
+                percentages = [
+                    float(match)
+                    for match in re.findall(r"(\d{1,3}(?:\.\d+)?)\s*%", section)
+                ]
+                for value in percentages:
+                    if 95 <= value <= 99.9:
+                        self.assertAlmostEqual(
+                            value,
+                            complement,
+                            delta=0.05,
+                            msg=(
+                                f"{name} states {value} percent without a recoverable "
+                                f"bound, but the publication says {coverage} percent "
+                                "have one"
+                            ),
+                        )
 
     def test_the_documents_make_no_hype_claims(self) -> None:
         # A measurement artifact that uses superlatives about itself is

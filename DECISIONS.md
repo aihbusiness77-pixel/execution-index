@@ -893,16 +893,221 @@ The standing rule, which came out of the Flashbots correction, applies
 here too: a request that names what it wants is worth much more than a
 request that names a wish.
 
+## D39. A commercial competitor exists, the claim is narrowed again, and the reference price is measured rather than asserted
+
+On December 16, 2026 the second pass at the grey literature found a
+published product that measures execution quality on Arbitrum and sells it:
+ClearTrace. It publishes an open dataset with a DOI, a dated and hashed
+scorecard per edition, and a written methodology, and it reports, for the
+Uniswap DEX baseline on Arbitrum, a median absolute per-fill gap of 14.62
+basis points over 562,227 trades, sliced by aggregator and by originating
+frontend. It covers Ethereum, Base, Arbitrum and Optimism.
+
+The first review missed it, because it searched arXiv and Crossref and
+declared the grey literature gap open. The gap was real, the search was
+not enough, and the project said so in the limitations file before it
+knew. That is the correct order of operations, and it does not make the
+miss harmless.
+
+**What the competitor is better at.** It is better at attribution. Its
+four frontend attribution vectors are more developed than this project's
+venue classification, its sample is larger, and it is resourced like a
+business rather than like a project. The project says that plainly and
+does not present itself as the better version of somebody else's company.
+
+**What is different, and it is checkable.** Four things, each verifiable
+against ClearTrace's own published material:
+
+1. **Every swap is published, not a median.** The published artifact is
+   the per-swap row table, with the tails and the coverage, for free.
+   ClearTrace's public artifact is the median per cell.
+2. **The fee is separated on every row.** ClearTrace's own dataset note
+   says its on-chain column scores integrator fees as execution cost and
+   cannot separate them, and its fee/MEV/residual decomposition exists
+   only in a forward-captured quote sampler and is unavailable on 35.8
+   percent of its rows. This project reads the fee on chain at each
+   swap's own block and separates it from the rest of the cost on every
+   swap it measures.
+3. **The reference price comes from the chain.** ClearTrace uses a minute
+   oracle; this project reconstructs the pre-swap mid from the previous
+   swap event in the same pool, which is exact for Uniswap V3.
+4. **The method was fixed before the numbers.** ClearTrace freezes and
+   hashes its snapshots and versions its methodology, which is the same
+   discipline applied after the measurement rather than before it. This
+   project committed the definitions, the thresholds and the filters
+   before the final numbers existed, and the commit hash is in the
+   repository.
+
+**The claim, restated.** The project does not claim to be the first
+measurement of DEX execution cost on Arbitrum, and it does not claim to be
+the first continuously published execution quality index on Arbitrum. It
+claims a set of properties, each of which can be checked against the
+competitor's own published material: a continuously published, pre-
+registered, per-swap execution quality index on Arbitrum One that separates
+the fee the pool charged from the rest of the cost, reconstructs the
+reference price from the chain, publishes the whole distribution rather
+than a median, covers the swaps nobody can attribute, and is free and
+reproducible offline. The word "first" is not in the claim, because the
+evidence does not support it.
+
+**The new analysis, which is the part that earned the finding.** The
+project did not answer a competitor with adjectives. It measured the
+construction. `scripts/reference_sensitivity.py` runs the same swaps,
+over the same published windows, with the same exact arithmetic, against
+two references: the previous swap in the pool, and the pool's own price
+as of the start of the minute the swap fell in, which is the idea behind
+an oracle reference. On the Uniswap v3 pools above the notional floor,
+the median absolute gap moves from 5.4100 to 8.5929 basis points, a shift
+of 3.1829. The median excess shortfall the project exists to measure is
+0.4634. The measurement convention is therefore worth roughly seven times
+the quantity being measured.
+
+That is the strongest argument this project has for stating its reference
+price explicitly, fixing it before the measurement and publishing the
+sensitivity: without it, the two published numbers, 5.38 and 14.62, look
+like a disagreement about the market, and they are not. They are mostly a
+disagreement about what to measure a swap against. Three named
+differences remain between them, and the paper states them: the size and
+depth of the two universes, the absence of a notional floor here, the
+different windows, and the fact that ClearTrace's oracle is a market-wide
+price rather than the pool's own price. The project does not claim to have
+reproduced ClearTrace's number, because its universe, its window and its
+oracle are not published at the level a reproduction would need, and the
+paper says so in the same paragraph.
+
+**What did not change.** No metric definition, threshold, filter or fee
+treatment changed, and no published number moved. The publication
+`2026-12-15T095811Z` is the same artifact with the same digest. This is
+an addition to the paper and a correction to a claim.
+
+`paper/references.md` carries the competitor as R31, with the search that
+found it and the limits of that search. The paper's section 2 names it,
+section 5.9 carries the measurement, and the threats to validity table
+carries the row that says the number was not reproduced.
+
+## D40. The publication is on chain on both testnets, and the deployment was read back
+
+On December 16, 2026 the wallet was funded on both testnets and the
+publication was written on chain on both.
+
+| Network | Chain ID | Contract | Explorer |
+|---|---|---|---|
+| Arbitrum Sepolia | 421614 | `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` | https://sepolia.arbiscan.io/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D |
+| Robinhood Chain testnet | 46630 | `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` | https://explorer.testnet.chain.robinhood.com/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D |
+
+The address is the same on both chains, and that is not a copy and paste:
+the contract address is derived from the publisher and the nonce, and the
+publisher and the nonce are the same on the two chains. The publisher is
+`0xF625594382309B423921A5ED11031d1968069A3a`, the wallet that holds testnet
+funds and nothing else.
+
+Each contract carries the publication `2026-12-15T095811Z`, the snapshot
+digest `be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b`,
+the method in one line, the headline, the market buckets and the pool
+table for 39 pools and 174,030 swaps.
+
+**The deployment was read back, not assumed.** After the writes, the
+script read the contract from the chain and compared it with the
+publication: the twelve headline numbers agree, and 113 pool buckets
+agree, on both networks. The command that does this is
+`python scripts/deploy.py --network <network> --verify-only`, and it
+sends nothing. The records are in `data/deployments.json`, and the `Check`
+page reads them from there, so the page cannot name an address that does
+not carry the publication.
+
+**Two defects were found and fixed while doing it, both in the reading
+path and neither in the contract or in the data.** The view helper passed
+the output types where the input types belong, so every call in the
+verification was mis-encoded; and the string getters were called with the
+selector alone, without the publication identifier, so they read
+publication zero and returned an empty string. Both would have reported a
+deployment that was in fact correct. The lesson is the one the project
+already states elsewhere: a deployment that is not read back is not a
+deployment, and the read back has to compare the right values.
+
+**What did not change.** The contract, the artifact, the method, the
+thresholds and every published number are untouched. The deployment is an
+attestation of the publication, on a testnet, and it is labelled that way
+everywhere it appears.
+
+## D41. A private key that reaches a chat is burned
+
+Two private keys were pasted into the chat while checking which wallet a
+faucet claim had reached. Both derive to wallets that hold nothing, on
+both testnets, and neither was used. The wallet that holds the funds and
+that signed the deployments never had its key leave the machine: it is
+read from `.secrets/wallet.json`, which git ignores.
+
+The rule this establishes is worth writing down, because it will come up
+again: a key that reaches a chat, a ticket or a pull request is burned.
+Create a new wallet, fund it from a faucet, deploy again and delete the
+old one. `scripts/set_wallet.py` was written for the case where a key has
+to move between wallets: it reads the key from the clipboard or from
+standard input, writes it into the ignored file, derives the address with
+the project's own code so the address is checked against the key rather
+than typed by hand, and never prints the key.
+
+## D42. The collaboration route is an issue, and it is open
+
+The grant programme is paused, so D36 said the route is collaboration
+through an issue rather than an application. On December 16, 2026 the
+issue was opened: <https://github.com/flashbots/mev-research/issues/208>.
+
+The decision is that the issue asks one question rather than presenting a
+project: how much of a reported execution cost is the choice of reference
+price rather than the execution. It gives the measurement that bears on
+the question, the four sub-questions that remain open, and the artifact
+that already answers part of them. It also states what the project does
+not claim, including the commercial competitor found on the same day and
+the three claims withdrawn because of it.
+
+The text as posted is committed in `docs/FLASHOBOTS-ISSUE.md`, so that
+what was asked is part of the project and not a post that cannot be
+checked later. Nothing is owed by a person: the paper, the dataset and
+the code are public and are linked from the issue.
+
+## D43. A figure states the span of its measurement window, not the date it was drawn
+
+The subtitle of every figure carried the generation timestamp of the
+summary, truncated to a date. The measurement was identical either way,
+but the bytes of the file were not, so a figure regenerated on a later
+day failed the reproducibility check that the test suite runs, and that
+check failed on December 16, 2026.
+
+The rule this establishes is that a figure states the window it measures,
+derived from the collection windows the measurement covers, and never the
+moment the file was produced. The three figures now read "2026-12-14 to
+2026-12-15" and no number printed on them changed. The finding is in
+`docs/planning/FINDINGS.md` F23 and the change log is in `METHODOLOGY.md`.
+
+## D44. A pinned analysis is checked by a script that writes nothing
+
+The reference price sensitivity of D39 is dated and pinned to the windows it
+was written against, so that a later publication cannot move it under the
+reader's feet. A check that regenerates the file it verifies cannot fail:
+it overwrites the artifact and compares the artifact with itself.
+
+The rule this establishes is that a pinned analysis is verified by a
+read-only script, `scripts/verify_reference_sensitivity.py`, which writes
+the rebuilt analysis to a temporary directory and compares it with the
+committed one, and `scripts/reproduce.sh` runs that check with the other
+three: the published numbers from the archive, the golden fixtures and the
+external reproduction task. The test suite checks the same thing, and
+`CONTRIBUTING.md` names the one command a contributor has to run.
+
 ## Open questions
 
-| ID | Question | Owner | State on December 15, 2026 |
+| ID | Question | Owner | State on December 16, 2026 |
 |---|---|---|---|
 | O1 | May a project enter more than one category, and does that affect the ranking? | Needs an answer from the Buildathon organisers. | The official page says the two phases are independent and that a project may apply to the online buildathon, the in-person founder house, or both. Whether one buildathon entry may sit in two categories at once is still open. |
 | O2 | Does one submission win one prize, or can it win several? | Needs an answer from the Buildathon organisers. | Open. The page lists a general category, a promising products category and a grants pool for the buildathon, and does not say whether they are exclusive. |
 | O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Needs an answer from the Buildathon organisers. | Open. |
 | O4 | Are travel costs covered for the Founder House award? | Needs an answer from the Buildathon organisers. | Open. The page says nothing about travel, flights, hotels or accommodation. The founder house is $235,000 and it is in person, so this decides whether it is reachable at all. |
-| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. | Open, and the question is now low priority: the research repository states that grant giving through FRP is paused, so there is no application to be eligible for. It was read on December 15, 2026 and recorded in `docs/planning/FRP.md`. |
+| O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. | Open, and the question is now low priority: the research repository states that grant giving through FRP is paused, so there is no application to be eligible for. It was read on December 15, 2026 and recorded in `docs/planning/FRP.md`. The collaboration issue is open regardless, `DECISIONS.md` D42. |
 
 The contact address for O1 to O4 is `openhouse@arbitrum.foundation`, and
 the questions can also be asked in the Arbitrum Discord. The page and
-what it settles is recorded in `docs/planning/FINDINGS.md` F18.
+what it settles is recorded in `docs/planning/FINDINGS.md` F18. The text
+to send is written down in `docs/planning/OFFICIAL-QUESTIONS.md`, as an
+email and as a four line version for the Discord, so that sending the
+questions takes one copy and one paste.

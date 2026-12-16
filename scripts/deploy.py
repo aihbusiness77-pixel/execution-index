@@ -32,7 +32,6 @@ from typing import Any
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from execution_index import abi, metrics, tx  # noqa: E402
-from execution_index.abi import decode_string  # noqa: E402
 from execution_index.pools import load_universe  # noqa: E402
 from execution_index.rpc import JsonRpc, RpcError  # noqa: E402
 
@@ -356,6 +355,11 @@ def main() -> int:
         action="store_true",
         help="read the published contract back and check it, without writing",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="deploy again on a network that already has a deployment",
+    )
     args = parser.parse_args()
 
     networks = load_json(NETWORKS)
@@ -378,7 +382,7 @@ def main() -> int:
     tables = compute_tables(summary)
 
     if args.verify_only:
-        return verify(args.network, network, tables, date, digest)
+        return verify(args.network, network, tables, date, digest, source)
 
     private_key, address = load_wallet(args.wallet)
 
@@ -415,6 +419,17 @@ def main() -> int:
             )
         )
         return 0
+
+    # A second deployment on the same network would leave the first
+    # contract on chain with the first publication and would put a
+    # different address in the record, so it needs a deliberate flag.
+    existing = load_json(DEPLOYMENTS) if os.path.exists(DEPLOYMENTS) else {}
+    if args.network in existing and not args.force:
+        raise SystemExit(
+            f"{args.network} is already deployed at {existing[args.network]['address']}. "
+            "Read it back with --verify-only. Deploying again needs --force, and it "
+            "leaves the old contract in place."
+        )
 
     client = JsonRpc(network["rpc"])
     chain_id = int(client.call("eth_chainId", []), 16)
@@ -513,11 +528,16 @@ def main() -> int:
         handle.write("\n")
 
     print(json.dumps(record, indent=2))
-    return verify(args.network, network, tables, date, digest)
+    return verify(args.network, network, tables, date, digest, source)
 
 
 def verify(
-    network_name: str, network: dict, tables: dict[str, Any], date: str, digest: str
+    network_name: str,
+    network: dict,
+    tables: dict[str, Any],
+    date: str,
+    digest: str,
+    source: str,
 ) -> int:
     """Read the contract back and check that it carries the published numbers."""
     deployments = load_json(DEPLOYMENTS) if os.path.exists(DEPLOYMENTS) else {}
@@ -527,35 +547,91 @@ def verify(
     address = record["address"]
     client = JsonRpc(network["rpc"])
 
-    def call(signature: str, types: list[str], values: list[Any]) -> Any:
-        data = encode_call(signature, types, values)
+    def call(
+        signature: str,
+        input_types: list[str],
+        input_values: list[Any],
+        output_types: list[str],
+    ) -> Any:
+        """A view call: encode the arguments, decode the return value."""
+        data = encode_call(signature, input_types, input_values)
         result = client.eth_call(address, "0x" + data.hex())
-        return abi.decode_static(types, bytes.fromhex(result[2:]))
+        payload = bytes.fromhex(result[2:])
+        if output_types == ["string"]:
+            return [abi.decode_string(payload)]
+        return abi.decode_static(output_types, payload)
 
-    latest = call("latest()", ["uint256"], [])[0]
-    if latest != 1:
-        raise SystemExit(f"the contract holds {latest} publications, expected one")
+    # The publication to check is the latest one the contract holds.
+    latest = call("latest()", [], [], ["uint256"])[0]
+    if latest < 1:
+        raise SystemExit(f"the contract holds {latest} publications, expected at least one")
+    publication = latest
 
-    headline = call("headline(uint256)", ["uint64"] * 12, [1])
+    publisher = call("publisher()", [], [], ["address"])[0].lower()
+    if publisher != record["publisher"].lower():
+        raise SystemExit(
+            f"the contract belongs to {publisher}, not to {record['publisher']}"
+        )
+
+    stored_name = call("publicationName(uint256)", ["uint256"], [publication], ["string"])[0]
+    stored_digest = call("publicationDigest(uint256)", ["uint256"], [publication], ["string"])[0]
+    stored_source = call("publicationSource(uint256)", ["uint256"], [publication], ["string"])[0]
+    stored_method = call("publicationMethod(uint256)", ["uint256"], [publication], ["string"])[0]
+    if stored_name != date:
+        raise SystemExit(f"the contract carries the publication {stored_name}")
+    if stored_digest != digest:
+        raise SystemExit(f"the contract carries the digest {stored_digest}")
+    if stored_source != source:
+        raise SystemExit(f"the contract carries the source {stored_source}")
+    if stored_method != METHOD:
+        raise SystemExit(f"the contract carries the method {stored_method}")
+
+    headline = call("headline(uint256)", ["uint256"], [publication], ["uint64"] * 12)
     if list(headline) != list(tables["headline"]):
         raise SystemExit(
             f"the headline on chain differs from the published one: {headline} "
             f"against {tables['headline']}"
         )
 
-    stored_name = decode_string(
-        client.eth_call(address, "0x" + abi.selector("publicationName(uint256)").hex())
-    )
-    stored_digest = decode_string(
-        client.eth_call(address, "0x" + abi.selector("publicationDigest(uint256)").hex())
-    )
-    if stored_name != date:
-        raise SystemExit(f"the contract carries the publication {stored_name}")
-    if stored_digest != digest:
-        raise SystemExit(f"the contract carries the digest {stored_digest}")
+    # The market buckets, which are what the tool falls back to.
+    overall_checked = 0
+    for bucket in range(5):
+        expected = tables["overall"][bucket * 5 : bucket * 5 + 5]
+        values = call(
+            "overallBucket(uint256,uint8)",
+            ["uint256", "uint8"],
+            [publication, bucket],
+            ["uint64"] * 5,
+        )
+        if list(values) != list(expected):
+            raise SystemExit(
+                f"the market bucket {bucket} differs on chain: {values} "
+                f"against {expected}"
+            )
+        overall_checked += 1
 
     checked = 0
     for index, pool in enumerate(tables["pools"]):
+        known = call(
+            "knownPool(uint256,address)", ["uint256", "address"], [publication, pool], ["bool"]
+        )[0]
+        if not known:
+            raise SystemExit(f"the contract does not know the pool {pool}")
+        fee = call(
+            "feePpm(uint256,address)", ["uint256", "address"], [publication, pool], ["uint32"]
+        )[0]
+        if fee != tables["fees"][index]:
+            raise SystemExit(
+                f"the fee of {pool} is {fee} on chain, {tables['fees'][index]} published"
+            )
+        variable = call(
+            "variableFee(uint256,address)",
+            ["uint256", "address"],
+            [publication, pool],
+            ["bool"],
+        )[0]
+        if variable != bool(tables["variable"][index]):
+            raise SystemExit(f"the fee flag of {pool} differs on chain")
         for bucket in range(5):
             expected = tables["entries"][(index * 5 + bucket) * 5 : (index * 5 + bucket) * 5 + 5]
             if not expected[0]:
@@ -569,8 +645,9 @@ def verify(
             }[bucket]
             values = call(
                 "check(uint256,address,uint256)",
+                ["uint256", "address", "uint256"],
+                [publication, pool, notional],
                 ["bool", "uint8", "uint64", "uint64", "uint64", "uint64", "uint64"],
-                [1, pool, notional],
             )
             if not values[0]:
                 raise SystemExit(f"the contract does not know the pool {pool}")
@@ -583,6 +660,26 @@ def verify(
                 )
             checked += 1
 
+    # The answer the tool gives: the pool's own numbers when the bucket
+    # has observations, and the market's numbers otherwise.
+    pool = tables["pools"][0]
+    notional = 500 * SCALE
+    estimate = call(
+        "estimate(uint256,address,uint256)",
+        ["uint256", "address", "uint256"],
+        [publication, pool, notional],
+        ["uint64", "uint64", "uint64", "bool"],
+    )
+    if estimate[3] and estimate[2] == 0:
+        raise SystemExit("the estimate claims the pool has observations and reports none")
+    market = tables["overall"][1 * 5 : 1 * 5 + 5]
+    if not estimate[3] and (
+        estimate[0] != market[2] or estimate[1] != market[1] or estimate[2] != market[0]
+    ):
+        raise SystemExit(
+            f"the fallback of the estimate differs from the market bucket: {estimate}"
+        )
+
     print(
         json.dumps(
             {
@@ -591,8 +688,12 @@ def verify(
                 "publication": date,
                 "snapshot_sha256": digest,
                 "publications": latest,
+                "publication_checked": publication,
+                "publisher_matches": True,
                 "headline_matches": True,
+                "market_buckets_checked": overall_checked,
                 "pool_buckets_checked": checked,
+                "estimate_checked": True,
                 "result": "the contract carries the published numbers",
             },
             indent=2,

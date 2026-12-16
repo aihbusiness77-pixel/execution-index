@@ -50,8 +50,20 @@ Published research is close on some of this. Adams and colleagues measured
 what trading on a DEX costs, decomposed slippage into benign and
 adversarial components, and compared gas-adjusted execution across layer
 two chains; a public daily index of Uniswap activity covers Arbitrum as
-well. The review in [`paper/references.md`](paper/references.md) states
-what each of them measured and what they did not.
+well.
+
+And there is a closer prior work than the literature: ClearTrace, a
+commercial execution-quality product, publishes medians per aggregator
+and per frontend on Ethereum, Base, Arbitrum and Optimism, with a DOI, a
+dated and hashed scorecard per edition and a written methodology. It is
+good work, it covers Arbitrum, and this project does not claim the
+question is new. The review in [`paper/references.md`](paper/references.md)
+states what each of them measured and what they did not, including the
+four things that separate this project from that product: every swap is
+published as a row rather than a median, the fee the pool charged is
+separated from the rest of the cost on every row, the reference price is
+reconstructed from the chain rather than taken from an oracle, and the
+method was fixed before the numbers existed.
 
 What is missing is the boring middle: a continuously published, public,
 reproducible measurement of ordinary swap execution over a defined
@@ -108,6 +120,27 @@ For each swap in the tracked universe:
 
 The full definitions, the thresholds and the change log are in
 [`METHODOLOGY.md`](METHODOLOGY.md).
+
+### The reference price is worth more than the metric
+
+The choice of reference price decides the headline number, and the project
+measures that rather than asserting it. Running the same swaps against the
+pool's own price as of the start of the minute they happened in, which is
+the idea behind an oracle reference, instead of against the previous swap
+in the pool, on the Uniswap v3 pools at or above the 100 US dollar floor:
+
+| Reference | Median gross | Median absolute gap |
+|---|---|---|
+| The previous swap in the same pool | 5.4100 bps | 5.4100 bps |
+| The pool price at the start of a 240 block minute | 7.9255 bps | 8.5929 bps |
+
+Holding the data fixed and changing only the reference moves the number by
+3.1829 basis points. The median excess shortfall the project exists to
+measure is 0.4634 basis points. The convention is worth about seven times
+the quantity being measured, which is the argument for stating the
+reference, fixing it before the measurement and publishing the
+sensitivity. The command is `python scripts/reference_sensitivity.py`, it
+needs no network access, and it is pinned to the published windows.
 
 ## 5. Data and provenance
 
@@ -422,6 +455,28 @@ against the published summary, checks that the values shown by the Check
 page are the published values rather than stale copies, and checks that the
 figures on disk are exactly what the figure script produces.
 
+To reproduce the reference price sensitivity, the dated analysis that says
+how much of the headline number is the choice of reference rather than the
+execution:
+
+```bash
+python scripts/reference_sensitivity.py
+```
+
+It runs over the committed archive, offline, against the windows it was
+pinned to, and writes `data/derived/reference_sensitivity.json`. The test
+suite regenerates it and compares it, so the numbers quoted above and in
+section 5.9 of the paper cannot drift away from the data. To check it
+without writing anything:
+
+```bash
+python scripts/verify_reference_sensitivity.py
+```
+
+The one command above, `bash scripts/reproduce.sh`, runs that check with
+the rest: the published numbers from the archive, the golden fixtures,
+the external reproduction task and the sensitivity analysis.
+
 ### Reproduce the metric yourself
 
 The project asks for one contribution more than any other: an
@@ -458,14 +513,16 @@ execution_index/
   collector.py   Raw NDJSON collection
   snapshot.py    Dated snapshot, machine readable output and diffs
 scripts/         collect, compute, profiles, re-decode, fixtures, figures, pipeline,
-                 and the external reproduction task
+                 the external reproduction task, the reference price sensitivity
+                 and the scripted testnet deployment
 tests/           the offline test suite, including the golden fixtures
 validation/      a second implementation of M1, used as a cross check
 app/             Check, a static page with no backend
 data/            frozen universe, raw records, derived tables, fixtures,
-                 and the frozen external reproduction task
+                 the frozen external reproduction task and the deployment record
 snapshots/       dated published snapshots
 paper/           the paper source, its generated figures and its references
+contracts/       the published contract, its source and the committed artifact
 ```
 
 Design constraints that shaped it:
@@ -593,8 +650,11 @@ chain as well.
 | What it carries | The headline, the five size buckets across the market, the five size buckets of every pool, the digest of the published snapshot, the method in one line |
 | What it answers | `check(pool, notional)` and `estimate(pool, notional)`: the median and the tail of the excess shortfall for a trade of that size in that pool |
 | What it does not do | It computes nothing. It stores what the collector measured, and only the publisher can write |
-| Where it will live | Arbitrum Sepolia and the Robinhood Chain testnet, both at zero cost. The measurement stays on Arbitrum One: a testnet contract is an attestation of the publication, not a mainnet deployment |
-| Status | The contract is compiled, tested on a local chain and ready to deploy. The deployment waits for testnet funds, and both faucets need a browser |
+| Where it lives | Arbitrum Sepolia and the Robinhood Chain testnet, both at zero cost. The measurement stays on Arbitrum One: a testnet contract is an attestation of the publication, not a mainnet deployment |
+| Status | Deployed on both testnets on December 16, 2026, and read back from the chain: the headline and 113 pool buckets were compared with the published ones and they agree |
+| Contract address | `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` on both networks, which is the same address because it is derived from the publisher and the nonce |
+| Publication | `2026-12-15T095811Z`, the snapshot digest `be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b`, 39 pools and 174,030 swaps |
+| Explorer | [Arbitrum Sepolia](https://sepolia.arbiscan.io/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D), [Robinhood Chain](https://explorer.testnet.chain.robinhood.com/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D) |
 
 The deployment is scripted rather than clicked, because the project has no
 build step and no dependencies. The numbers are computed from the archive by
@@ -611,8 +671,7 @@ python scripts/deploy.py --network arbitrum-sepolia --verify-only
 
 When a deployment happens, the address, the network and the explorer link
 are recorded in `data/deployments.json`, and the `Check` page shows them
-from that file, so the page cannot name an address that does not carry the
-publication.
+from that file, so the page cannot name an address that does not carry the publication. Both deployments are recorded there now, and `python scripts/deploy.py --network <network> --verify-only` reads the contract back and checks it against the published numbers without sending anything.
 
 The contract is exercised on a local chain in the test suite: it is
 deployed, the publication is written, every pool bucket is read back and
@@ -633,15 +692,15 @@ one is checked against the archive by the test suite.
 > median swap costs 5.38 basis points gross. That is almost exactly the
 > fee, because the dominant pool tier charges 5 basis points. Remove the
 > fee the pool publishes, and the median swap costs 0.46 basis points more
-> than the quoted price. But 22% of swaps cost more than a basis point
-> beyond that fee, and one in fifty costs more than five.
+> than the quoted price. But more than one swap in five costs more than a
+> basis point beyond that fee, and one in fifty costs more than five.
 >
 > Now the part that surprised us. We tried to read the slippage bound each
 > trader set. We could recover it for 1.44% of swaps. The rest of Arbitrum
 > routes through private executors that do not publish an interface. For
-> the trades we can read, 21% set no bound at all, and of those that did,
-> 76% received at least the floor they asked for, and not one received
-> less.
+> the trades we can read, 21% set no bound at all. Of those that did set
+> one, not one received less than they asked for, and 69% received
+> essentially exactly the floor they named.
 >
 > So on Arbitrum, protection is mostly not a number. It is a private
 > executor. We publish the distribution instead, every window, from public
@@ -667,7 +726,8 @@ one is checked against the archive by the test suite.
 | A second implementation of M1, used as a cross check | Done, in `validation/`, and it runs on every push |
 | An external reimplementation of M1 | Open |
 | The paper | Written, at `paper/index.md`, with three generated figures |
-| The index published on chain | The contract is compiled, tested on a local chain and ready to deploy; the deployment waits for testnet funds, which need a browser |
+| The index published on chain | Done: deployed on Arbitrum Sepolia and on the Robinhood Chain testnet, both read back and checked against the published numbers, with the addresses in section 11 and in `data/deployments.json` |
+| The collaboration question to an external research team | Done: the issue is open in `flashbots/mev-research` as number 208, and the text as posted is committed in `docs/FLASHOBOTS-ISSUE.md` |
 
 ## 14. Known limitations
 
@@ -677,9 +737,9 @@ that matter most:
 - **No archive state and no traces on public endpoints.** The ordering
   effect is a proxy for intra-block adverse selection. It cannot be
   attributed to a specific attacker transaction.
-- **The trader's own bound is mostly not recoverable.** 98.03% of the
+- **The trader's own bound is mostly not recoverable.** 98.56% of the
   headline swaps in this publication route through unpublished private
-  executors.
+  executors: 1,645 of 114,125 have a recoverable order type.
 - **Venue labels are inferred from the transaction target.** A share of
   swaps cannot be attributed to a named venue.
 - **The dataset starts in December 2026.** No historical periods, so
@@ -710,6 +770,9 @@ that matter most:
 
 ---
 
-Execution Index is a measurement artifact. It holds no keys, signs no
-transactions and asks for no funds. If it is wrong, it is wrong in public,
-which is the point.
+Execution Index is a measurement artifact. The repository holds no keys,
+the published page signs no transactions and asks for no funds, and the
+only key that exists anywhere in this project is the testnet publishing
+key, which lives outside the repository in a file git ignores, holds
+testnet funds and nothing else, and signs two testnet deployments. If it
+is wrong, it is wrong in public, which is the point.

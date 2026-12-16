@@ -1,0 +1,182 @@
+{
+  "minute_approximation": {
+    "block_time_assumption": "about 250 milliseconds on Arbitrum One",
+    "bucket_sizes_in_blocks": [
+      120,
+      240,
+      360
+    ],
+    "note": "the oracle used here is the pool's own price at the start of the minute, which is the most favourable version of a stale reference: it is the true price of that pair, where a market-wide time weighted oracle would also carry the dispersion of the wider market"
+  },
+  "pools": 39,
+  "publication_label": "2026-12-15T095811Z",
+  "question": "how much of the headline execution shortfall is the choice of reference price rather than the execution",
+  "sets": {
+    "every swap": {
+      "previous swap in the same pool": {
+        "median_absolute_bps": 5.4066,
+        "median_signed_bps": 5.4066,
+        "n": 174030,
+        "p75_signed_bps": 6.0651,
+        "p90_signed_bps": 30.312
+      },
+      "the pool price at the start of a 120 block minute": {
+        "median_absolute_bps": 7.8329,
+        "median_signed_bps": 7.4243,
+        "n": 173986,
+        "p75_signed_bps": 12.5834,
+        "p90_signed_bps": 31.3307
+      },
+      "the pool price at the start of a 240 block minute": {
+        "median_absolute_bps": 8.8192,
+        "median_signed_bps": 7.9627,
+        "n": 173946,
+        "p75_signed_bps": 14.9097,
+        "p90_signed_bps": 32.4278
+      },
+      "the pool price at the start of a 360 block minute": {
+        "median_absolute_bps": 9.6373,
+        "median_signed_bps": 8.354,
+        "n": 173929,
+        "p75_signed_bps": 16.7771,
+        "p90_signed_bps": 33.1498
+      }
+    },
+    "every swap, Uniswap v3 pools": {
+      "previous swap in the same pool": {
+        "median_absolute_bps": 5.4381,
+        "median_signed_bps": 5.4381,
+        "n": 134943,
+        "p75_signed_bps": 6.1302,
+        "p90_signed_bps": 30.9928
+      },
+      "the pool price at the start of a 120 block minute": {
+        "median_absolute_bps": 8.3325,
+        "median_signed_bps": 7.8053,
+        "n": 134909,
+        "p75_signed_bps": 14.0382,
+        "p90_signed_bps": 32.5572
+      },
+      "the pool price at the start of a 240 block minute": {
+        "median_absolute_bps": 9.5277,
+        "median_signed_bps": 8.4598,
+        "n": 134877,
+        "p75_signed_bps": 16.7842,
+        "p90_signed_bps": 33.9655
+      },
+      "the pool price at the start of a 360 block minute": {
+        "median_absolute_bps": 10.5101,
+        "median_signed_bps": 8.9457,
+        "n": 134863,
+        "p75_signed_bps": 19.0273,
+        "p90_signed_bps": 35.2451
+      }
+    },
+    "notional at least 100 USD": {
+      "previous swap in the same pool": {
+        "median_absolute_bps": 5.3804,
+        "median_signed_bps": 5.3804,
+        "n": 114125,
+        "p75_signed_bps": 5.8068,
+        "p90_signed_bps": 6.6602
+      },
+      "the pool price at the start of a 120 block minute": {
+        "median_absolute_bps": 7.339,
+        "median_signed_bps": 7.0557,
+        "n": 114101,
+        "p75_signed_bps": 10.6596,
+        "p90_signed_bps": 18.0167
+      },
+      "the pool price at the start of a 240 block minute": {
+        "median_absolute_bps": 8.0986,
+        "median_signed_bps": 7.535,
+        "n": 114076,
+        "p75_signed_bps": 12.4604,
+        "p90_signed_bps": 22.1407
+      },
+      "the pool price at the start of a 360 block minute": {
+        "median_absolute_bps": 8.7876,
+        "median_signed_bps": 7.8671,
+        "n": 114071,
+        "p75_signed_bps": 13.93,
+        "p90_signed_bps": 25.189
+      }
+    },
+    "notional at least 100 USD, Uniswap v3 pools": {
+      "previous swap in the same pool": {
+        "median_absolute_bps": 5.41,
+        "median_signed_bps": 5.41,
+        "n": 89380,
+        "p75_signed_bps": 5.7737,
+        "p90_signed_bps": 6.4525
+      },
+      "the pool price at the start of a 120 block minute": {
+        "median_absolute_bps": 7.6856,
+        "median_signed_bps": 7.3583,
+        "n": 89363,
+        "p75_signed_bps": 11.1106,
+        "p90_signed_bps": 19.7125
+      },
+      "the pool price at the start of a 240 block minute": {
+        "median_absolute_bps": 8.5929,
+        "median_signed_bps": 7.9255,
+        "n": 89341,
+        "p75_signed_bps": 13.0927,
+        "p90_signed_bps": 24.758
+      },
+      "the pool price at the start of a 360 block minute": {
+        "median_absolute_bps": 9.3534,
+        "median_signed_bps": 8.3225,
+        "n": 89336,
+        "p75_signed_bps": 14.6432,
+        "p90_signed_bps": 28.1068
+      }
+    }
+  },
+  "swaps_in_the_archive": 174069,
+  "windows": [
+    "swaps_20261214T001115Z",
+    "swaps_20261214T232520Z",
+    "swaps_20261214T234110Z",
+    "swaps_20261215T005459Z",
+    "swaps_20261215T020227Z",
+    "swaps_20261215T023502Z",
+    "swaps_20261215T041130Z",
+    "swaps_20261215T043038Z",
+    "swaps_20261215T044007Z",
+    "swaps_20261215T054159Z",
+    "swaps_20261215T055019Z",
+    "swaps_20261215T060023Z",
+    "swaps_20261215T061010Z",
+    "swaps_20261215T062010Z",
+    "swaps_20261215T063011Z",
+    "swaps_20261215T064012Z",
+    "swaps_20261215T065015Z",
+    "swaps_20261215T070017Z",
+    "swaps_20261215T071011Z",
+    "swaps_20261215T072014Z",
+    "swaps_20261215T073013Z",
+    "swaps_20261215T074011Z",
+    "swaps_20261215T075008Z",
+    "swaps_20261215T080013Z",
+    "swaps_20261215T081010Z",
+    "swaps_20261215T082018Z",
+    "swaps_20261215T083011Z",
+    "swaps_20261215T084013Z",
+    "swaps_20261215T084117Z",
+    "swaps_20261215T085007Z",
+    "swaps_20261215T085053Z",
+    "swaps_20261215T090016Z",
+    "swaps_20261215T090106Z",
+    "swaps_20261215T091007Z",
+    "swaps_20261215T091050Z",
+    "swaps_20261215T092010Z",
+    "swaps_20261215T092058Z",
+    "swaps_20261215T093017Z",
+    "swaps_20261215T093106Z",
+    "swaps_20261215T094010Z",
+    "swaps_20261215T094056Z",
+    "swaps_20261215T095009Z",
+    "swaps_20261215T095103Z"
+  ]
+}

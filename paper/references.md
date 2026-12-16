@@ -1,13 +1,14 @@
 # References and prior work
 
 This is the literature review for **Execution Index**, the paper in
-[`index.md`](index.md). It was written on December 15, 2026, and it exists
-because two things are true at once: the Flashbots proposal template asks
+[`index.md`](index.md). It was started on December 15, 2026 and extended on
+December 16, 2026, and it exists because two things are true at once: the Flashbots proposal template asks
 for a review of the current literature, and a paper that positions itself
 against the existing work is stronger than one that does not.
 
-The review has one rule: every entry was read from the publisher or from
-the arXiv record on the date stated, and nothing is cited from memory.
+The review has one rule: every entry was read from the publisher, from the
+arXiv record or from the entry's own published dataset on the date stated,
+and nothing is cited from memory.
 Where a fact is stated about a paper, it comes from that paper's abstract
 or record. Preprints are marked as preprints, because most of the recent
 work in this area is not peer reviewed and saying otherwise would be a
@@ -22,6 +23,8 @@ false claim.
 | arXiv identifier lookup | Every cited preprint was fetched by its identifier and its metadata was read again | December 15, 2026 |
 | Crossref bibliographic search | Journal metadata for the finance references: Perold, Almgren and Chriss, Kyle, Frazzini, Israel and Moskowitz | December 15, 2026 |
 | Protocol documentation | Uniswap v3 documentation, fees and protocol pages | December 15, 2026 |
+| Grey literature search | Six web searches for published execution-quality products, dashboards and indices on Arbitrum, and a full read of the dataset, the methodology and the research pages of every candidate that appeared | December 16, 2026 |
+| Competitor dataset read | The open dataset of R31 was read end to end: the dataset note, the metadata, the exported slippage table and the export timestamp | December 16, 2026 |
 
 ### What this search does not cover
 
@@ -30,16 +33,19 @@ is not a review.
 
 - No systematic review protocol was followed. There is no database of
   computer science papers, only arXiv and Crossref.
-- Grey literature was not searched systematically: conference talks,
-  blog posts, exchange dashboards, protocol research notes and grant
-  reports were not surveyed. Several of these may contain overlapping
-  measurements. This is the most likely place for the review to be
-  incomplete.
+- The grey literature was searched once, with six queries, and one
+  candidate was found and examined in full (R31). It was not searched
+  exhaustively: conference talks, protocol research notes, exchange
+  dashboards, grant reports, closed-source analytics products and
+  paywalled research were not surveyed. The December 16, 2026 pass closed
+  the largest part of the gap it was run to close, and it left the rest
+  open. The likelihood that another overlapping product or dataset exists
+  and was not reached is higher than it was before that pass.
 - Only English language records were consulted.
 - The finance literature was searched by bibliographic query rather than
   exhaustively, so the selection of four references reflects what the
   method of this project borrows, not a survey of the field.
-- Papers published after December 15, 2026 are not in the review by
+- Papers published after December 16, 2026 are not in the review by
   construction.
 
 ## 2. Finance: implementation shortfall and transaction cost analysis
@@ -109,6 +115,7 @@ work is close.
 | R28 | Hansson, M. (2026). "dexamine: A Python package for Uniswap event data on Ethereum". arXiv:2609.10407. <https://arxiv.org/abs/2609.10407> | Parses Uniswap v2 and v3 events into observations with pool state, transaction order and gas, with recorded responses and an offline reproducible example. The closest public tooling, and the closest competitor to the collector in this repository, which is Ethereum only and has no metric layer. |
 | R29 | Xu, J., Paruch, K., Cousaert, S., and Feng, Y. (2021). "SoK: Decentralized Exchanges (DEX) with Automated Market Maker (AMM) Protocols". arXiv:2103.12732. <https://arxiv.org/abs/2103.12732> | A systematic description of the DEX design space, including the fee and pricing mechanisms that the collector reads on chain. |
 | R30 | Uniswap v3 documentation, fees and protocol, read on December 15, 2026. <https://docs.uniswap.org/concepts/protocol/fees> | The protocol definition of the fee tiers and of the fee mechanics that the collector reads from the pool on chain. |
+| R31 | ClearTrace (2026). "ClearTrace: Open DEX Execution-Quality Dataset". Zenodo, dataset version 2026-12-01, read on December 16, 2026. <https://doi.org/10.5281/zenodo.21089929> | The closest published competitor, and the only one that publishes execution quality on Arbitrum as a product. It reports, for the Uniswap DEX baseline on Arbitrum, a median absolute per-fill gap of 14.62 bps over 562,227 trades, sliced by aggregator and by originating frontend, with a dated and hashed scorecard per edition, a written methodology, and a quote-gap decomposition into fee, MEV and residual. Its methodology page states that the comparison is implementation shortfall, the same term this project uses. | It publishes medians per venue, not per-swap rows. Its reference is a minute oracle, not a price reconstructed from the chain. Its on-chain slippage column drops the sign and, by its own note, scores integrator fees as execution cost; the fee/MEV/residual decomposition exists only in a forward-captured quote sampler and is unavailable on 35.8 percent of its rows. It is a commercial product on a paid data platform. |
 
 ## 7. What the gap actually is
 
@@ -121,51 +128,70 @@ measured this".
 chains (R13). A public daily index of Uniswap activity across networks
 (R27). Public event tooling for Ethereum (R28). MEV attribution studies
 with archive access on Arbitrum and other rollups (R18, R20, R21). Market
-structure statistics for concentrated liquidity AMMs (R14).
+structure statistics for concentrated liquidity AMMs (R14). And a
+published product that measures execution quality on Arbitrum as a
+business (R31), with medians per aggregator and per frontend.
 
 **What does not exist, to the best of this review.** A continuously
 published, per-swap execution cost distribution on a layer two chain over
 a frozen, documented universe, with the fee separated from the rest of
 the cost, the method pre-registered before the numbers, the reference
-price reconstructed from the chain rather than taken from a user
-interface, and the result delivered to the person about to trade.
+price reconstructed from the chain rather than taken from an oracle or a
+user interface, and the result delivered to the person about to trade.
 
 The distinction is not a claim that no one has ever looked at what a swap
-costs. R12 has looked, and it did it carefully. The distinction is in the
-four properties that make an index different from a measurement:
+costs. R12 has looked, and it did it carefully. R31 looks at it
+continuously and publishes it. The distinction is in the properties that
+make an index different from a measurement:
 
 1. **It is published continuously, so it is a baseline rather than a
    snapshot.** An index that runs forever can answer a question a paper
    cannot: whether execution quality is changing.
 2. **Its method is pre-registered, so the numbers cannot drift.** The
    thresholds and the fee treatment were committed before the final
-   numbers existed, and the commit hash is in the repository.
+   numbers existed, and the commit hash is in the repository. R31 freezes
+   and hashes its snapshots and versions its methodology, which is the
+   same discipline applied after the measurement rather than before it.
 3. **Its reference price comes from the chain.** R12 needed a user
-   interface to quote; this project reconstructs the pre-swap mid from
-   the previous swap event in the same pool, which is exact for Uniswap
-   V3 and needs no external service.
+   interface to quote; R31 uses a minute oracle; this project reconstructs
+   the pre-swap mid from the previous swap event in the same pool, which
+   is exact for Uniswap V3 and needs no external service. Section 5.9 of
+   the paper measures what the difference is worth: on this project's own
+   data, changing only the reference moves the median absolute gap from
+   5.4100 to 8.5929 basis points, which is seven times the median excess
+   shortfall the project reports.
 4. **It ends in the hands of the trader.** A published distribution that
    nobody can consult before signing is a record, not a tool. The `Check`
    page is the same artifact read by the person about to trade.
+5. **It publishes the distribution, not only the middle.** R31's public
+   artifact is a median per cell, with the row-level data behind a paid
+   product. This project publishes every swap as a row, with the
+   thresholds, the tails and the coverage, for free.
 
 ### The claims this review forces the project to give up
 
-A review is only worth writing if it changes the text. Two claims did not
-survive it.
+A review is only worth writing if it changes the text. Three claims did
+not survive it.
 
 - "The first public measurement of how swaps execute on Arbitrum" is not
   supportable in that form. R13 measures execution on layer two chains,
-  and R18 measures MEV on Arbitrum over nearly three years. The defensible
-  form is narrower and still useful: the first continuously published,
-  pre-registered, per-swap execution quality index on Arbitrum One, with
-  the fee separated from the rest of the cost and the distribution open
-  to the trader before the trade.
+  and R18 measures MEV on Arbitrum over nearly three years.
+- "The first continuously published execution quality index on Arbitrum"
+  is not supportable either, after R31. It is published, it covers
+  Arbitrum, and it is refreshed.
 - "Execution quality is not measured on Arbitrum" is not supportable
-  either. R14, R20 and R21 all report measurements on Arbitrum. What is
-  not published is a per-swap cost distribution that a trader can read.
+  either. R14, R20, R21 and R31 all report measurements on Arbitrum.
 
-Every place in the repository that made the stronger claim has been
-corrected, and `DECISIONS.md` D37 records the correction.
+What is left is narrower and still worth making: a continuously published,
+pre-registered, per-swap execution quality index on Arbitrum One that
+separates the fee the pool charged from the rest of the cost, reconstructs
+the reference price from the chain, publishes the whole distribution
+rather than a median, covers the swaps nobody can attribute, and is free
+and reproducible offline. The claim is a set of properties rather than a
+claim of priority, because the evidence does not support priority.
+
+Every place in the repository that made the stronger claims has been
+corrected, and `DECISIONS.md` D37 and D39 record the corrections.
 
 ## 8. Reading list for a second implementation
 
@@ -173,5 +199,9 @@ A reader who wants to reimplement the metric does not need this review;
 they need the method. The method is `METHODOLOGY.md`, the fixtures are
 `data/fixtures/swaps_arbitrum_one.json`, and the golden values are in
 `tests/`. The references above are for the reader who wants to know why
-the metric is defined the way it is, and R12 in particular is the paper to
-read first, because it is the one that got closest.
+the metric is defined the way it is. R12 is the paper to read first,
+because it is the one that got closest to the question. R31 is the
+publication to read first, because it is the one that is closest to the
+artifact: it is a live, published, larger and commercially better
+resourced version of the same idea on the same chain, and a reader who
+understands why this project still exists will have read it.

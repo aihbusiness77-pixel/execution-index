@@ -76,11 +76,14 @@ test.
 Before opening a pull request:
 
 1. Run the test suite.
-2. Run `python scripts/pipeline.py --blocks 20000` and check that the
+2. Run `bash scripts/reproduce.sh` and check that it reproduces every
+   published number: the metrics from the archive, the golden fixtures,
+   the external reproduction task and the reference price sensitivity.
+3. Run `python scripts/pipeline.py --blocks 20000` and check that the
    snapshot it produces is consistent with the previous one.
-3. If your change alters a metric, include the new snapshot and the diff in
+4. If your change alters a metric, include the new snapshot and the diff in
    the pull request, and add the row to the change log in `METHODOLOGY.md`.
-4. Keep the repository English only and free of emoji.
+5. Keep the repository English only and free of emoji.
 
 ## Style
 
@@ -93,6 +96,8 @@ Before opening a pull request:
 
 ## Reporting a security issue
 
-This project holds no keys and signs no transactions. There is nothing to
-exploit. If you find a bug in the measurement, open an issue, or open a pull
-request with a fix and a test.
+This project holds no keys in the repository. The only key it uses is the
+testnet publishing key, which lives in a file git ignores, holds testnet
+funds and nothing else, and signs two testnet deployments. There is
+nothing in the measurement itself to exploit. If you find a bug in the
+measurement, open an issue, or open a pull request with a fix and a test.

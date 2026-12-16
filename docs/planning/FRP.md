@@ -66,6 +66,13 @@ Arbitrum arm of FRP-56. It costs one issue, it needs no account beyond
 GitHub, and it puts the dataset in front of the team that owns the
 question. It is also the kind of move that the Buildathon judges can see.
 
+**It was done on December 16, 2026.** The issue is
+<https://github.com/flashbots/mev-research/issues/208>, and the text as
+posted is committed in `docs/FLASHOBOTS-ISSUE.md`. It asks the reference
+price question, gives the measurement that bears on it, lists the four
+sub-questions that remain open, and states what the project does not
+claim.
+
 ## The proposal, if the programme reopens
 
 The template requires four things, and the project has all four ready.
@@ -75,13 +82,19 @@ The template requires four things, and the project has all four ready.
 | Summary | About five hundred words: the hypothesis, the methodology, the limitations of the method, and the implications of the results | Ready in substance. The limitations are written in `docs/limitations.md` and the implications in `paper/index.md` section 6. |
 | Background and Problem Statement | The motivation, the background, and the research questions, linked to the roadmap and to related issues | Ready in substance. The gap statement is `paper/index.md` section 2 and the three research questions are stated in `METHODOLOGY.md` section 1.1, each with the metric that answers it. |
 | Plan and Deliverables | The approach, with time allocations and phases, and the artefacts | Ready. The phases are the collection, the metrics, the publication and the tool, with dates in `docs/planning/TIMELINE.md`. |
-| References | The current literature and past work on the question | **Done.** `paper/references.md`, written December 15, 2026: thirty references, every one verified against its publisher or its arXiv record on that date, with the search method and its gaps stated, and with the two claims the review forced the project to withdraw. |
+| References | The current literature and past work on the question | **Done.** `paper/references.md`, started December 15, 2026 and extended December 16, 2026: thirty-one references, every one read from its publisher, its arXiv record or its own published dataset on the date stated, with the search method and its gaps stated, and with the three claims the review forced the project to withdraw. |
 
 The literature review was worth writing anyway, because the paper needed it
 too, and a paper that positions itself against the existing work is
-stronger than one that does not. It also changed the paper: the review
-found closer prior work than the project had claimed, and the novelty
-claim was narrowed to what the literature supports.
+stronger than one that does not. It also changed the paper twice: the
+review found closer prior work than the project had claimed, and the
+second pass at the grey literature found a commercial competitor that
+publishes execution quality on Arbitrum, so the novelty claim was
+narrowed again and a third claim was withdrawn. The competitor is named
+in the paper, and the project answered it with a measurement rather than
+with adjectives: the same swaps against the same windows and the same
+arithmetic, with only the reference price changed, which is now section
+5.9 of the paper.
 
 ## The links
 

@@ -23,7 +23,14 @@ jobs:
   test:
     name: Test suite
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The suite rebuilds the published row table from the archive and
+    # regenerates the figures, which is what a reader does, and it takes
+    # between twelve and twenty minutes on a machine that is slower than
+    # the one it was written on. The timeout is set above that range on
+    # purpose: a suite that is killed halfway through reports failure
+    # without a result, and a red run on a commit that is fine is worse
+    # than a slow one.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 

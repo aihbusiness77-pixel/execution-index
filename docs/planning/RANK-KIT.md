@@ -4,17 +4,19 @@ Everything a judge sees, in one place. English only, no emoji, no unsupported cl
 
 ## 1. Positioning sentence
 
-> Execution Index is the first continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it.
+> Execution Index is a continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it.
 
 The first mention in any document or spoken introduction carries the qualifier "execution quality index", so the sentence is spoken as:
 
-> Execution Index is an execution quality index: the first continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it.
+> Execution Index is an execution quality index: a continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it.
+
+The word "first" is not in the sentence. The claim of priority was withdrawn on December 16, 2026 when the literature review found a commercial competitor that publishes execution quality on Arbitrum, and a judge who reads the review will see the withdrawal. The properties are what can be defended: the fee separated on every row, the reference price reconstructed from the chain, the method fixed before the numbers, the swaps nobody can attribute included, and the whole thing free and reproducible offline.
 
 ## 2. Deck outline (six slides, no more)
 
 | Slide | Title | Content |
 |---|---|---|
-| 1 | The gap | Arbitrum publishes throughput and gas. It does not publish execution quality. No free, reproducible method exists to measure it. |
+| 1 | The gap | Arbitrum publishes throughput and gas, not execution quality. A commercial product already measures it on Arbitrum. What is missing is a free, per-swap, pre-registered index with the fee separated and the reference price reconstructed from the chain. |
 | 2 | What we did | Collected 174,030 swaps across 39 pools in forty three collection windows from public chain data. Reconstructed the price each swap faced. Measured the difference against the price it got. |
 | 3 | The numbers | Three numbers only: the median excess shortfall of 0.4634 bps, the tail at 128.4183 bps, and the fact that 22.509% of swaps pay more than a basis point beyond the published fee. Units and windows on every number. |
 | 4 | The method | Reference price reconstruction, fee read on chain, validation against an independent source, one command to reproduce. |
@@ -55,13 +57,13 @@ Seventeen hostile questions, each with a short answer.
 | Your headline is the fee. Is the measurement just reading the fee table? | No. The fee is read on chain per block, and six pools changed their fee inside the collection series, so a static table would have misstated them. The signal is the excess: gross minus the fee actually charged. |
 | Why is the trader's bound only recoverable for 1.441% of swaps? Is that a decoder failure? | No. We decode every public router on the network by its interface, and for functions with no published interface we locate the bound empirically and validate it on a held-out sample. The coverage still stands at 1.441%. Most Arbitrum flow routes through private executors that publish nothing. That is a finding about the market, and it is the reason this project exists. |
 | Is this not just a dashboard? | The dashboard is a view. The contribution is the measurement method and the public dataset, neither of which existed before. Any competitor can now reproduce our numbers, and the snapshot updates without us. |
-| What does this cost to run? | Nothing. Public chain data, a scheduled GitHub Actions job, a public repository. No paid RPC, no indexer, no server, no gas. |
+| What does this cost to run? | Nothing. Public chain data, a scheduled GitHub Actions job, a public repository. No paid RPC, no indexer, no server, and no gas on Arbitrum One. The two testnet deployments cost a fraction of a cent in testnet ETH, and the measurement itself only reads the chain. |
 | How is this different from Tenderly simulation? | Simulation tells you what your transaction would do. We measure what actually happened to other people's transactions, at market level, over time, and we give you the distribution rather than a single simulated outcome. |
 | Who uses this? | Users deciding route and size, aggregators benchmarking their own execution, and the chain team measuring what retail users actually experience. The first two are the tool, the third is the dataset. |
 | You are one person. Why should we believe this continues? | Because the collector, the metrics and the snapshot are automated and already running, and the paper and the dataset are public. The roadmap is written as dated milestones that can be checked without trusting me. |
 | What is the roadmap after the hackathon? | Daily public snapshots, venue coverage extension, the `Check` tool on Arbitrum One and Robinhood Chain, and the measurement raised in the Flashbots research repository on the same dataset. |
 | What would you do with the grant money? | Extend the pool universe to the tail and to other venues, add the venue recommendation to `Check`, and fund a second monitored pool set on Robinhood Chain. The spend is published with the snapshots. |
-| Has somebody already measured this? | Yes, and we say so. Adams and colleagues measured what a DEX swap costs on two Ethereum pools, and there is published work comparing execution across layer two chains and measuring MEV on Arbitrum over years. The review is in `paper/references.md`, with thirty references. We do not claim the question is new. What does not exist is the index: continuously published, per-swap, pre-registered, with the fee separated and the reference price reconstructed from the chain. |
+| Has somebody already measured this? | Yes, and we say so. Adams and colleagues measured what a DEX swap costs on two Ethereum pools, there is published work comparing execution across layer two chains and measuring MEV on Arbitrum over years, and there is a commercial product called ClearTrace that publishes execution quality on Arbitrum as a dataset with a DOI and a scorecard per edition. The review is in `paper/references.md`, with thirty-one references. We do not claim the question is new, and we name the competitor in the paper. What differs is checkable: per-swap rows rather than medians, the fee separated on every row, the reference price reconstructed from the chain instead of an oracle, the method fixed before the numbers, and the swaps nobody can attribute included. We also measured the difference between the two constructions rather than arguing about it: changing only the reference moves the median gap by more than the median excess shortfall the index reports. |
 | Your own second implementation does not convince me, because you wrote both. | Correct, and we label it as an internal cross check everywhere it appears. So we wrote the task down: one pool, one block range, the input data, the expected output, and every precision rule, in `docs/REPRODUCE-M1.md`. A pull request with a diff is worth more to us than one without, and a test in the suite holds a third implementation written with exact rational arithmetic. |
 | One window of one day on 47 pools is not a study. | It is a bootstrap, and the paper says so. What makes it more than a sample is that the collection is continuous and the method is fixed: the series is still running, every publication is pinned to the windows it was computed from, and the coverage section of every snapshot says which blocks were measured and which were missed. The series, not the first window, is the artifact. |
 
@@ -128,10 +130,10 @@ presentation, with a public repository.
 | Live public URL for the tool | Done, `https://aihbusiness77-pixel.github.io/execution-index/`, published from the repository by GitHub Pages |
 | Repository public, with license | Done, pushed to `main`, MIT licensed, with `CITATION.cff` |
 | Reproduction command tested from a fresh clone | Done, on December 15, 2026: a new clone and `python scripts/verify_published.py` reproduced the published numbers from the archive, offline |
-| Both deployment addresses in the README | Planned, needs the wallet |
+| Both deployment addresses in the README | Done, 2026-12-16: `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` on Arbitrum Sepolia and on the Robinhood Chain testnet, both read back and checked against the published numbers |
 | Dataset link and provenance | Done, `data/` and `METHODOLOGY.md` section 3 |
 | Paper or blog draft public | Draft written, `paper/index.md`, with three generated figures in `paper/figures/` |
-| Prior work reviewed and the novelty claim narrowed | Done, `paper/references.md`, thirty references verified against their publishers, with the closest prior work named and two overclaims withdrawn |
+| Prior work reviewed and the novelty claim narrowed | Done, `paper/references.md`, thirty-one references verified against their publishers, with the closest prior work named, the commercial competitor named, and three overclaims withdrawn |
 | The independent implementation request is an executable task | Done, `docs/REPRODUCE-M1.md` with the input, the expected output and every precision rule, checked by a third implementation in the test suite |
 | Figures generated by a script, numbers tested | Done, `scripts/figures.py`, and `tests/test_figures.py` checks them |
 | Roadmap with milestones | Done, `docs/planning/TIMELINE.md` |

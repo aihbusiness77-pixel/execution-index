@@ -1,6 +1,6 @@
 # Timeline
 
-All dates 2027 unless marked. Source of truth for the hackathon: official Arbitrum Open House pages. Today is December 15, 2026.
+All dates 2027 unless marked. Source of truth for the hackathon: official Arbitrum Open House pages. Today is December 16, 2026.
 
 ## Fixed external dates
 
@@ -32,9 +32,12 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Dec 15 | The series published again, over forty three windows | 439,124 blocks, no gap, a label with the time, an immutable row table per publication | P1.5 | Done, label `2026-12-15T095811Z`, release `data-2026-12-15T095811Z` |
 | Dec 15 | The archive holds decimal strings everywhere | Every integer amount in every window is a string, the conversion is verified field by field, the published row table is byte identical before and after | P1.6 | Done, `DECISIONS.md` D32 |
 | Dec 15 | The storage rule fixed in advance | The archive passes 500 MB, the calldata is dropped from the new windows, the row table moves to a release | P1.6 | Done, `DECISIONS.md` D27 to D29 |
-| Dec 15 | The index published on chain | The contract is compiled, tested on a local chain and ready to deploy | P3.6 | Done, the deployment waits for testnet funds, which need a browser |
+| Dec 15 | The index published on chain | The contract is compiled, tested on a local chain and ready to deploy | P3.6 | Done, the deployment waited for testnet funds, which needed a browser; see the Dec 16 row |
+| Dec 16 | Both testnet deployments live | The publication written on chain on both networks, read back and compared with the published numbers | P3.6 | Done, `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` on Arbitrum Sepolia and on the Robinhood Chain testnet, `DECISIONS.md` D40 |
+| Dec 16 | The literature review finds a commercial competitor | A second pass at the grey literature, the competitor named, and the construction measured rather than argued about | P2.5 | Done, `paper/references.md` R31, `DECISIONS.md` D39, `scripts/reference_sensitivity.py` |
+| Dec 16 | The collaboration issue opened | The measurement is in front of the team that owns the question, and the text as posted is part of the repository | P3.5 | Done, issue 208 in `flashbots/mev-research`, `docs/FLASHOBOTS-ISSUE.md` |
 | Dec 15 | The archive publishes what it costs | The size, the bytes a record costs, the rate of the chain and the day the threshold arrives are in every snapshot | P1.6 | Done, `DECISIONS.md` D31 |
-| Dec 15 | The literature review | Thirty references, every one verified against its publisher or its arXiv record, with the search method and its gaps stated | P2.5 | Done, `paper/references.md`, and it narrowed the novelty claim and withdrew two of them |
+| Dec 15 | The literature review | Thirty references, every one verified against its publisher or its arXiv record, with the search method and its gaps stated | P2.5 | Done, `paper/references.md`, and it narrowed the novelty claim and withdrew two of them; the Dec 16 row adds the thirty-first and the third |
 | Dec 15 | The independent reimplementation request becomes a task | An input, an expected output, every precision rule written down, and a third implementation checking the package | P1.2 | Done, `docs/REPRODUCE-M1.md` and `data/repro/` |
 | Dec 17 | Scheduled collector live | Ten minute cycle, first week uninterrupted | P0.2, GitHub Actions quota | Running, the chain dispatches itself and the schedule is the backstop |
 | Dec 20 | Official rules questions answered | O1 to O4 closed in `DECISIONS.md` | Founder action | Open |
@@ -47,11 +50,9 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Jan 25 | README complete, paper draft complete | Every number maps to script and commit | P2.3, P2.5 | Open |
 | Jan 25 | `reproduce.sh` verified from fresh clone | Byte identical output | P2.2 | Open, the contract is now tested against the archive |
 | Jan 26 | `Check` v1 usable | Three clicks to a result | P3.1 | Done, the page exists and its values are tested |
-| Jan 26 | FRP decision locked | O5 closed | P3.5 | Open, and the programme it targets is paused, so the decision is a collaboration move rather than an application |
+| Jan 26 | FRP decision locked | O5 closed | P3.5 | Done on December 16, 2026 in the form the programme allows: the collaboration issue is open, and the proposal text waits in `docs/planning/FRP.md` for the programme to reopen |
 | Feb 1 | Demo script rehearsed twice | 90 seconds, no dead air | P3.2 | Open, the script is drafted in the README |
 | Feb 5 | Q&A bank complete | 17 hostile questions answered from memory | P3.3 | Open, the bank has 17 questions in `RANK-KIT.md` and needs a rehearsal with a stranger |
-| Feb 7 | Flashbots research repository issue opened | The measurement is in front of the team that owns the question | P3.5 | Open, no deadline is missed if it slips |
-| Feb 7 | Both testnet deployments live | Addresses in README | P3.6 | Open |
 | Feb 8 | Buildathon window opens | Workshops attended | P4.1 | Open |
 | Feb 15 | Second and third snapshots published | Continuity visible | P4.2 | Open |
 | Feb 18 | Paper v2 with workshop feedback | Public draft | P4.3 | Open |
@@ -80,11 +81,10 @@ results all run as GitHub Actions in the public repository, which exists.
 The one thing the project cannot do by itself is answer the official rules
 questions in O1 to O5, which need a person with an account and a voice.
 
-There is one more thing that needs a person, and it is smaller: the
-testnet wallet has to be funded before the contract can be deployed. Both
-faucets are web pages with a captcha or a login, so they cannot be
-automated. The address is in `HANDOFF.md`, and the deployment is one
-command per network once the wallet holds testnet funds.
+The testnet wallet is funded and both deployments are live, so that task is
+closed. The addresses are in `HANDOFF.md` and in the README, and
+`python scripts/deploy.py --network <network> --verify-only` checks a
+deployment against the published numbers without sending anything.
 
 ## Resource assumptions
 

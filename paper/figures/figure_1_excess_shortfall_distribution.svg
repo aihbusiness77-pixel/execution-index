@@ -39,5 +39,5 @@
 <text x="576.24" y="156.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">No swap reached the 50 bps or the 100 bps threshold</text>
 <text x="96.00" y="496.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">The share axis is logarithmic. The thresholds are pre-registered.</text>
 <text x="96.00" y="34.00" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1a1a1a" text-anchor="start" font-weight="bold">What a swap costs beyond the published fee</text>
-<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Excess shortfall, basis points. 114,125 swaps at or above 100 USD notional, window 2026-12-15.</text>
+<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Excess shortfall, basis points. 114,125 swaps at or above 100 USD notional, window 2026-12-14 to 2026-12-15.</text>
 </svg>

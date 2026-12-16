@@ -23,9 +23,11 @@ the chain is the thing that is easy to break by accident and hard to see.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import unittest
+from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOW = os.path.join(ROOT, ".github", "workflows", "collect.yml")
@@ -227,17 +229,55 @@ class TestThePublishedPage(unittest.TestCase):
 
     def test_the_page_makes_no_request_at_runtime(self) -> None:
         # The page is published as it is, with no build step, so a
-        # request at runtime would be a request to a third party.
+        # request at runtime would be a request to a third party. The
+        # page loads nothing from outside itself: every resource it
+        # needs is a file in the same directory, and there is no fetch,
+        # no analytics and no font from a CDN.
         with open(os.path.join(ROOT, "app", "index.html"), "r", encoding="utf-8") as handle:
             html = handle.read()
+        for tag in ("script", "img", "iframe", "source", "video", "audio"):
+            for match in re.findall(rf"<{tag}\b[^>]*>", html):
+                for url in re.findall(r'(?:src|href)="([^"]+)"', match):
+                    self.assertFalse(
+                        url.startswith("http://") or url.startswith("https://"),
+                        f"the page loads a third party resource: {url}",
+                    )
+        for match in re.findall(r"<link\b[^>]*>", html):
+            for url in re.findall(r'(?:src|href)="([^"]+)"', match):
+                self.assertFalse(
+                    url.startswith("http://") or url.startswith("https://"),
+                    f"the page loads a third party resource: {url}",
+                )
+        self.assertNotIn("fetch(", html)
+        self.assertNotIn("XMLHttpRequest", html)
+
+    def test_the_page_links_only_to_the_repository_and_to_the_explorers(self) -> None:
+        # A link is a navigation and not a request, so the page may
+        # point at the explorer of a deployment it publishes: the
+        # addresses on the page have to be checkable by the reader, and
+        # an address nobody can open is not evidence. Nothing else may
+        # point outside the repository, and the only allowed hosts are
+        # the ones in the deployment record itself, so the exception
+        # cannot widen without the test noticing.
+        with open(os.path.join(ROOT, "app", "index.html"), "r", encoding="utf-8") as handle:
+            html = handle.read()
+        with open(
+            os.path.join(ROOT, "data", "deployments.json"), "r", encoding="utf-8"
+        ) as handle:
+            deployments = json.load(handle)
+        allowed = {"github.com"}
+        for record in deployments.values():
+            allowed.add(urlparse(record["explorer"]).netloc)
         for marker in ("http://", "https://"):
             for line in html.splitlines():
                 if marker in line and "href" in line:
-                    self.assertIn(
-                        "github.com/aihbusiness77-pixel/execution-index",
-                        line,
-                        "the page links to something outside the repository",
-                    )
+                    for url in re.findall(r'href="([^"]+)"', line):
+                        host = urlparse(url).netloc
+                        self.assertIn(
+                            host,
+                            allowed,
+                            "the page links to something outside the repository and the deployments",
+                        )
 
 
 if __name__ == "__main__":

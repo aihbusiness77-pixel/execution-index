@@ -155,11 +155,22 @@ class TestFigures(unittest.TestCase):
         )
 
     def test_the_figures_state_their_window(self) -> None:
-        # A chart without a window is not a measurement.
-        window = self.summary["generated_at"][:10]
+        # A chart without a window is not a measurement, and the window
+        # is the span of the collection windows it covers, not the moment
+        # the file was drawn: a figure regenerated a day later measures
+        # the same blocks, and a subtitle that says otherwise would make
+        # the file unreproducible.
+        dates = []
+        for name in self.windows:
+            stamp = name.split("_")[-1]
+            if len(stamp) >= 8 and stamp[:8].isdigit():
+                dates.append(f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}")
+        self.assertTrue(dates, "the summary carries no window names")
+        first, last = min(dates), max(dates)
+        expected = first if first == last else f"{first} to {last}"
         for name in FIGURES:
             content = read_text(os.path.join(FIGURE_DIR, name))
-            self.assertIn(window, content, f"{name} does not carry the window")
+            self.assertIn(expected, content, f"{name} does not carry the window")
 
     def test_the_script_refuses_a_summary_that_disagrees(self) -> None:
         # The script checks the row table against the summary before it

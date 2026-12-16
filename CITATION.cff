@@ -9,8 +9,8 @@ abstract: >-
   rather than a single number. The metric definitions, thresholds and filters
   are pre-registered.
 type: software
-version: 0.1.0
-date-released: "2026-12-14"
+version: 0.2.0
+date-released: "2026-12-16"
 license: MIT
 repository-code: "https://github.com/aihbusiness77-pixel/execution-index"
 url: "https://github.com/aihbusiness77-pixel/execution-index"
@@ -30,7 +30,11 @@ references:
     url: "https://github.com/aihbusiness77-pixel/execution-index/blob/main/METHODOLOGY.md"
   - type: standard
     title: "Published snapshot"
-    url: "https://github.com/aihbusiness77-pixel/execution-index/blob/main/snapshots/2026-12-14.md"
+    url: "https://github.com/aihbusiness77-pixel/execution-index/blob/main/snapshots/published/2026-12-15T095811Z.md"
+    notes: "The current publication: 43 collection windows, 439,124 blocks, 174,030 swaps in 39 pools, with the row table attached to the release data-2026-12-15T095811Z and its SHA-256 recorded in the snapshot."
+  - type: standard
+    title: "Paper"
+    url: "https://github.com/aihbusiness77-pixel/execution-index/blob/main/paper/index.md"
   - type: database
     title: "Raw swap dataset"
     url: "https://github.com/aihbusiness77-pixel/execution-index/tree/main/data/archive"

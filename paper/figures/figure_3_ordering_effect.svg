@@ -34,5 +34,5 @@
 <text x="526.56" y="138.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">The median ordering effect is 0.0 bps</text>
 <text x="96.00" y="496.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">The share axis is logarithmic. The ordering effect is a proxy, not an attribution.</text>
 <text x="96.00" y="34.00" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#1a1a1a" text-anchor="start" font-weight="bold">Intra-block ordering is a small part of the cost</text>
-<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Ordering effect, basis points: the price movement caused by earlier swaps in the same block, window 2026-12-15.</text>
+<text x="96.00" y="54.00" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="normal">Ordering effect, basis points: the price movement caused by earlier swaps in the same block, window 2026-12-14 to 2026-12-15.</text>
 </svg>

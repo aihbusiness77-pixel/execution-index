@@ -6,14 +6,14 @@ Execution quality measurement for Arbitrum swaps.
 |---|---|
 | Project name | Execution Index |
 | Tagline | Quoted price vs realized price, measured. |
-| Spoken line (official) | Execution Index is the first continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it. |
+| Spoken line (official) | Execution Index is a continuously published, pre-registered, per-swap execution quality index on Arbitrum One, and a pre-trade check built on it. |
 | Spoken line (demo hook) | Most swaps quote a price. Execution Index shows what you will actually get. |
 | Product view | Check |
 | Repository | `execution-index` |
 | Dataset | `execution-index/data` |
 | Weekly artifact | `execution-index/YYYY-MM-DD` snapshot plus diff |
 | Language policy | English only. No emoji in any external artifact. |
-| Status | The measurement, the method, the paper and the tool are built and committed. The scheduled collection is blocked on a GitHub repository. |
+| Status | The measurement, the method, the paper and the tool are built and committed. The scheduled collection is running in the public repository. |
 
 These are the internal planning notes. The judge-facing artifacts are the
 repository root: `README.md`, `METHODOLOGY.md`, `DECISIONS.md`, `paper/`

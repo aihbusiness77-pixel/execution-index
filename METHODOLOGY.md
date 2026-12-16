@@ -317,12 +317,61 @@ misconception that the author holds twice, because both implementations would
 be wrong in the same direction and the diff would be clean. Only an external
 reimplementation closes that gap, so the request for one stays open.
 
+### 5.6 Reference price sensitivity
+
+The metric is a difference between two prices, so the choice of the
+reference price is part of the metric. The project fixes the reference
+before the measurement, states it in every output, and publishes what
+another choice would do to the same data.
+
+`scripts/reference_sensitivity.py` runs the same swaps, over the same
+published windows, with the same exact arithmetic, against two
+constructions:
+
+| Construction | What the reference is |
+|---|---|
+| The project's method | the price the previous swap in the same pool left behind |
+| The oracle idea | the pool's own price as of the start of the minute the swap fell in, held still for the minute |
+
+A minute is approximated as a fixed number of blocks, 120, 240 and 360,
+which are about 30, 60 and 90 seconds on Arbitrum One. The three sizes
+are reported so that the result does not depend on the approximation. The
+oracle used here is the pool's own price, which is the most favourable
+version of a stale reference available: it is the true price of that
+pair, where a market-wide time weighted price would also carry the
+dispersion of the wider market.
+
+On the Uniswap v3 pools at or above the 100 US dollar floor:
+
+| Reference | Swaps | Median signed | Median absolute |
+|---|---|---|---|
+| The previous swap in the same pool | 89,380 | 5.4100 | 5.4100 |
+| The pool price at the start of a 120 block minute | 89,363 | 7.3583 | 7.6856 |
+| The pool price at the start of a 240 block minute | 89,341 | 7.9255 | 8.5929 |
+| The pool price at the start of a 360 block minute | 89,336 | 8.3225 | 9.3534 |
+
+The choice of reference moves the median absolute gap by 3.1829 basis
+points, against a median excess shortfall of 0.4634: the convention is
+worth roughly seven times the quantity being measured. The analysis is
+dated and pinned to the windows it was written against, it is written to
+`data/derived/reference_sensitivity.json`, and the test suite regenerates
+it and compares it, so the numbers quoted in the paper cannot drift away
+from the data.
+
+This is an addition to the method, not a change to it. No metric
+definition, threshold, filter or fee treatment changed, and no published
+number moved. The analysis exists because the closest published
+competitor measures against an oracle and publishes the median of the
+absolute gap, and a reader is entitled to know how much of the difference
+between two published numbers is the construction rather than the market.
+`DECISIONS.md` D39 records the decision.
+
 ## 6. Known limitations, published not optional
 
 | Limitation | Consequence |
 |---|---|
 | Public RPC has no archive state and no trace support | No counterfactual replay, no exact sandwich attribution, no historical quote reconstruction |
-| Reference price assumes the pool price only changes on swaps | Ignores price changes not accompanied by a swap, which do not occur in Uniswap V3 |
+| Reference price assumes the pool price only changes on swaps | Ignores price changes not accompanied by a swap, which do not occur in Uniswap V3. Section 5.6 measures what a different reference would do to the headline number |
 | No private order flow visibility | Off-chain venues and pre transaction order flow are invisible |
 | USD notional uses a public price source | Notional bucketing is approximate for volatile assets |
 | Venue inference is inferred from the transaction target | A share of swaps cannot be attributed to a named venue |
@@ -346,6 +395,8 @@ reimplementation closes that gap, so the request for one stays open.
 | 2026-12-15 | The threshold shares are counted on the exact values rather than on the published values | The published value of a shortfall is rounded once, to four decimal places, and the threshold shares were derived from those rounded values. A swap whose exact excess is 1.00004 basis points is worse than one basis point, and its published value of 1.0 is not. The comparison is now made on the exact rational value, which is what the definition says, and the published share is the share of the exact measurement. The change moves the share of swaps worse than one basis point from 22.507 percent to 22.509 percent over 114,125 headline swaps, because three swaps sit within half of the last published digit of the threshold. No definition, threshold, filter or fee treatment changed |
 | 2026-12-15 | The archived windows collected before December 15 were converted so that every integer amount is a decimal string | The collector wrote the amounts as JSON numbers until the policy in D32 was implemented, so the early windows held two forms of the same field and a reader whose parser maps numbers to doubles would lose the last digits of the amounts in them. The conversion is lossless and it is checked rather than asserted: every record is read as an integer, the rewritten record is read again, and the two are compared field by field before the window is put in place. The published measurement did not move: the row table of the publication is byte identical before and after, with the same SHA-256, and the archive costs 2,244 bytes more, which is 0.01 percent. No definition, threshold, filter, fee treatment or published number changed |
 | 2026-12-15 | Section 1.1 states the three research questions the metric set answers | The questions were already fixed with the metric set at the pre-registration commit and are implied by the paper's opening, but they were never written down in one place. A collaborator, a proposal or a judge should not have to infer them from five metric definitions. The section restates them and points at the metric that answers each one. No definition, threshold, filter, fee treatment or published number changed, and the pre-registration commit and its tag are unchanged |
+| 2026-12-16 | Section 5.6 publishes the reference price sensitivity, as a dated analysis pinned to the published windows | The closest published competitor measures against a minute oracle and publishes the median of the absolute per-fill gap, and a reader is entitled to know how much of the difference between two published numbers is the construction rather than the market. The same swaps, over the same windows, with the same arithmetic, were measured against the pool's own price at the start of the minute: the median absolute gap moves from 5.4100 to 8.5929 basis points, against a median excess shortfall of 0.4634. The analysis is an addition and it is pinned, so a later publication cannot move it. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
+| 2026-12-16 | The figures state the span of the measurement window instead of the date the file was generated | The subtitle of every figure carried the generation timestamp of the summary, so a figure regenerated on a later day produced different bytes for exactly the same measurement, which is the opposite of what the reproducibility contract says. The label is now derived from the collection windows the measurement covers, and it reads 2026-12-14 to 2026-12-15. The three figures were regenerated and every number printed on them is unchanged |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count

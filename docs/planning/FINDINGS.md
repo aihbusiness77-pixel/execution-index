@@ -605,18 +605,24 @@ Two claims were withdrawn. The first is "the first public, reproducible
 measurement of how swaps actually execute on Arbitrum", which appeared in
 the README, the paper, the rank kit and the planning documents. The second
 is the implication that execution quality is not measured on Arbitrum at
-all, which the paper's own first draft carried. The narrowed claim, which
-survives, is: the first continuously published, pre-registered, per-swap
+all, which the paper's own first draft carried. A third was withdrawn the
+next day, when the grey literature search found a commercial competitor
+that publishes execution quality on Arbitrum; F22 records it. The
+narrowed claim, which survives, is a set of properties rather than a
+claim of priority: a continuously published, pre-registered, per-swap
 execution quality index on Arbitrum One, with the disclosed fee separated
 from the rest of the cost, the reference price reconstructed from the
-chain, and the distribution delivered to the trader before the trade.
+chain, the whole distribution published rather than a median, the swaps
+nobody can attribute included, and the whole thing free and reproducible
+offline. The word "first" is not in it.
 
 The four properties that separate an index from a measurement came out of
 this review rather than out of the plan: continuous publication,
 pre-registration, a reference price from the chain rather than a user
 interface, and delivery to the person about to trade.
 
-`DECISIONS.md` D37 records the correction, `docs/limitations.md` section
+`DECISIONS.md` D37 records the correction and D39 the second one,
+`docs/limitations.md` section
 14 states the limits of the review, and `tests/test_references.py` holds
 the review to its rules: every reference resolves, every identifier in
 the text matches the identifier in the link, every citation in the paper
@@ -660,14 +666,137 @@ the closest is 99.77374893999999, which is below.
 `DECISIONS.md` D38 records the decision, `METHODOLOGY.md` section 5.5
 points at the task, and `CONTRIBUTING.md` leads with it.
 
-## F22: Pending
+## F22: A commercial competitor publishes execution quality on Arbitrum, December 16, 2026
+
+The first literature review searched arXiv and Crossref and declared the
+grey literature a gap. On December 16, 2026 that gap was searched, with
+six queries, and it was not a gap: there is a published product doing
+this on Arbitrum, and it is closer to the project than anything in the
+review.
+
+| Property | What was found |
+|---|---|
+| Name | ClearTrace, "the neutral referee for DEX execution quality" |
+| Coverage | Ethereum, Base, Arbitrum and Optimism |
+| Dataset | Open, with a DOI (Zenodo 10.5281/zenodo.21089929), also on Kaggle and Hugging Face, CC BY 4.0, mirrored at `github.com/RantumBits/cleartrace-dex-execution-quality` |
+| Edition | Frozen, dated and hashed per edition, with published corrections, snapshot stamped 2026-12-01 |
+| Size | 5,156,739 or more trades |
+| Its Arbitrum number | Uniswap DEX baseline, median absolute per-fill gap 14.62 basis points over 562,227 trades |
+| Its reference | A minute oracle |
+| Its direction | Absolute gap, sign discarded; its own note records that the median absolute gap is close to the p75 of the signed gap |
+| Its fee | Its dataset note says the on-chain column scores integrator fees as execution cost and cannot separate them; the quote decomposition into fee, MEV and residual runs on a forward-captured quote sampler and is unavailable on 35.8 percent of its rows |
+| Its attribution | Four frontend attribution vectors, per aggregator and per originating frontend, which is better developed than this project's venue classification |
+| Its framing | Implementation shortfall, the same term in the finance lineage of Perold |
+| Its access | A commercial product on a paid data platform, with a free data mirror; a web application exists, not shown to be a retail pre-trade estimator |
+
+**What the project does with it.** It does not argue with adjectives and it
+does not claim the question is new. It names the competitor, in the
+review as R31, in the paper's section 2 and in the table beside it, and
+it withdraws a third claim: "the first continuously published execution
+quality index on Arbitrum" is not supportable after R31. The claim that
+survives is the narrow one, with four properties that can be checked
+against the competitor's own published material: every swap is published
+as a row, the fee is separated on every row, the reference price is
+reconstructed from the chain, and the method was fixed before the
+numbers existed.
+
+**What the finding produced that is not a claim.** `scripts/reference_
+sensitivity.py`, a dated analysis pinned to the published windows, which
+measures the same swaps against the pool's own price as of the start of
+the minute the swap fell in, which is the idea behind an oracle
+reference. On the Uniswap v3 pools above the notional floor, the median
+absolute gap moves from 5.4100 to 8.5929 basis points, a shift of 3.1829,
+against a median excess shortfall of 0.4634: the convention is worth
+roughly seven times the quantity being measured. So the two published
+numbers, 5.38 and 14.62, are mostly a disagreement about what to measure a
+swap against rather than about the market. The remaining differences are
+named: the size and depth of the two universes, the absence of a notional
+floor here, the different windows, and a market-wide oracle against the
+pool's own price. The project does not claim to have reproduced the
+competitor's number, because its universe, its window and its oracle are
+not published at the detail a reproduction needs, and the paper says so in
+the same paragraph.
+
+**What did not change.** No metric definition, threshold, filter or fee
+treatment changed and no published number moved. The publication
+`2026-12-15T095811Z` is the same artifact with the same digest. This is
+an addition to the paper and a correction to a claim.
+
+`DECISIONS.md` D39 records the correction, `paper/references.md` carries
+the source and the search that found it, `paper/index.md` section 5.9
+carries the measurement, and `docs/limitations.md` section 14 states what
+the review still does not cover.
+
+## F23: The figures were not reproducible, and the test suite said so, December 16, 2026
+
+The reproducibility contract says that every figure in the paper is
+generated by a script and that the output is byte identical for identical
+input. The test suite checks it by rebuilding the published row table
+from the archive and regenerating the figures, which is what a reader
+does. On December 16, 2026 that check failed, for the first time since
+the figures were published.
+
+The cause was one line. The subtitle of every figure carried the
+generation timestamp of the summary, truncated to a date, so a figure
+regenerated on a later day produced different bytes for exactly the same
+measurement. The measurements were identical; only the subtitle moved,
+from "window 2026-12-15" to "window 2026-12-16".
+
+The label now states the span of the measurement window, derived from
+the collection windows the measurement covers: 2026-12-14 to 2026-12-15.
+The three figures were regenerated, and every number printed on them is
+unchanged.
+
+| What | Before | After |
+|---|---|---|
+| The window in the subtitle | the date the summary was generated | the span of the collection windows |
+| Regenerating the figures on another day | different bytes, same measurement | identical bytes |
+| The numbers on the figures | unchanged | unchanged |
+
+The general lesson is the one the project keeps learning: a claim about
+reproducibility that is never checked is a claim, and the check has to
+run the way a reader runs it, not the way the author does. This one was
+checked, and it failed.
+
+## F24: The collaboration issue is open, December 16, 2026
+
+The grant programme is paused, so the route is the one the process document
+names: an issue in `flashbots/mev-research`. Issue 208 is open,
+<https://github.com/flashbots/mev-research/issues/208>, and the text that
+was posted is committed in `docs/FLASHOBOTS-ISSUE.md` so that the record
+of what was asked is part of the project.
+
+**What the issue says.** It asks one question: how much of a reported
+execution cost is the choice of reference price rather than the
+execution? It gives the measurement that bears on it, the four
+sub-questions that remain open, and the artifact that already answers
+part of them. It also states plainly what the project does not claim,
+including the competitor found on December 16, 2026, and the three claims
+withdrawn because of it.
+
+**Why an issue and not a proposal.** The template says new submissions will
+not be processed. The process document says that opening an issue is a way
+to signal interest and to demonstrate qualification as a contributor, and
+that is the only route the programme actually offers while it is paused.
+
+**What it costs.** Nothing but the issue itself: one account, one post, no
+form, no deadline to miss, and no claim that depends on the answer.
+
+| What | State |
+|---|---|
+| The issue | Open, December 16, 2026, number 208 |
+| The text as posted | `docs/FLASHOBOTS-ISSUE.md` |
+| The proposal, if the programme reopens | `docs/planning/FRP.md` |
+| A reply from the team | Open, no deadline |
+
+## F25: Pending
 
 | Item | Expected date |
 |---|---|
-| Official answers on multi category entry and prize eligibility | December 20, 2026 |
+| Official answers on multi category entry and prize eligibility | December 20, 2026, the questions are written and ready to send in `docs/planning/OFFICIAL-QUESTIONS.md` |
 | First seven day continuous collection window | January 10, 2027 |
 | First weekly snapshot | January 15, 2027 |
 | Validation results against external labels | January 20, 2027 |
 | Independent reimplementation of M1 by a second person | Open, the task is written down, the highest value contribution the project asks for |
-| A second look at the grey literature the first search did not cover | Open, before the submission |
+| A second look at the grey literature the first search did not cover | Done on December 16, 2026: it found a commercial competitor, F22. One more pass remains open before the submission |
 

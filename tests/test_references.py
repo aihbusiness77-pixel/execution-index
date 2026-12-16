@@ -1,20 +1,23 @@
 """The literature review has to be a review and not a list of names.
 
 A citation is a claim that a source says what the project says it says.
-The review in `paper/references.md` was written on December 15, 2026 with
-every source read from its publisher or from its arXiv record, and these
-tests hold it to that standard:
+The review in `paper/references.md` was started on December 15, 2026 and
+extended on December 16, 2026, with every source read from its publisher,
+from its arXiv record or from its own published dataset, and these tests
+hold it to that standard:
 
 - every reference has an identifier a reader can resolve, in a canonical
   form, and the identifier in the text is the identifier in the link;
 - every reference the paper cites exists, and every reference in the
   review is cited somewhere in the paper or the review itself;
 - the count in the review is the count in the plan, because a plan that
-  says thirty references when there are twenty-nine is a plan that was
+  says thirty-one references when there are thirty is a plan that was
   not updated;
 - the novelty claim that the review forced the project to withdraw is
   gone from the documents a judge reads, and the narrower claim that
-  survived is in them.
+  survived is in them;
+- the competitor the second pass found is named, in the review and in
+  the documents a judge reads, and the claim it withdrew cannot return.
 
 The tests do not check whether a cited paper exists on the internet. That
 would make the test suite depend on the network, and a test that fails
@@ -43,8 +46,47 @@ JUDGE_DOCUMENTS = (
 WITHDRAWN = "the first public, reproducible measurement of how swaps"
 SURVIVED = "continuously published"
 
+# The claim the second pass withdrew, because a competitor publishes one.
+WITHDRAWN_BY_THE_COMPETITOR = (
+    "the first continuously published execution quality index on arbitrum"
+)
+
+# A document may quote a withdrawn claim in order to say that it was
+# withdrawn. It may not quote it and leave it standing, which is how a
+# withdrawn claim comes back. A sentence that carries the phrase has to
+# carry the withdrawal with it.
+WITHDRAWAL_WORDS = (
+    "not supportable",
+    "withdrawn",
+    "not true",
+    "no longer",
+    "does not support",
+)
+
+
+def normalise(text: str) -> str:
+    """Lower case, with every run of whitespace collapsed to one space.
+
+    The claim has to be found across line breaks. A phrase that is
+    wrapped by the formatter is the same phrase, and a test that only
+    sees the wrapped form does not test anything.
+    """
+    return re.sub(r"\s+", " ", text.lower())
+
+
+def sentences(text: str) -> list[str]:
+    """The sentences of a document, whitespace normalised."""
+    flat = normalise(text)
+    parts = re.split(r"(?<=[.!?])\s+", flat)
+    return [part for part in parts if part]
+
+
+# The competitor, and the identifier it carries in the review.
+COMPETITOR = "ClearTrace"
+COMPETITOR_ID = "R31"
+
 # The number of references in the review, and the number the plan states.
-EXPECTED_COUNT = 30
+EXPECTED_COUNT = 31
 
 
 def read(path: str) -> str:
@@ -75,7 +117,7 @@ class TestTheReview(unittest.TestCase):
         self.assertEqual(len(self.entries()), EXPECTED_COUNT)
         plan = read(os.path.join(ROOT, "docs", "planning", "FRP.md"))
         self.assertIn(
-            "thirty references",
+            "thirty-one references",
             plan,
             "the plan states a number of references that the review does not have",
         )
@@ -119,7 +161,7 @@ class TestTheReview(unittest.TestCase):
             with self.subTest(reference=identifier):
                 dated = re.search(r"\((19|20)\d{2}[a-z]?\)", row) or re.search(
                     r"read on December 15, 2026", row
-                )
+                ) or re.search(r"read on December 16, 2026", row)
                 self.assertIsNotNone(
                     dated,
                     f"{identifier} carries neither a year nor a reading date",
@@ -138,12 +180,96 @@ class TestTheReview(unittest.TestCase):
             "Layer 2 be or Layer not 2 be",
             "Rolling in the Shadows",
             "A Dataset of Uniswap daily transaction indices",
+            COMPETITOR,
         ):
             with self.subTest(name=name):
                 self.assertIn(name, self.text)
 
     def test_the_review_says_what_the_gap_is(self) -> None:
         self.assertIn("What the gap actually is", self.text)
+
+
+class TestTheCompetitorIsNamed(unittest.TestCase):
+    """The competitor the second pass found has to be in the open."""
+
+    def test_the_competitor_is_in_the_review_with_an_identifier(self) -> None:
+        text = read(REVIEW)
+        self.assertIn(f"| {COMPETITOR_ID} |", text)
+        self.assertIn(COMPETITOR, text)
+
+    def test_the_competitor_carries_a_resolvable_identifier(self) -> None:
+        rows = dict(re.findall(r"^\| (R\d+) \| (.+?) \|", read(REVIEW), flags=re.M))
+        self.assertIn("https://", rows[COMPETITOR_ID])
+
+    def test_the_review_records_the_search_that_found_it(self) -> None:
+        text = read(REVIEW)
+        self.assertIn("Grey literature search", text)
+        self.assertIn("December 16, 2026", text)
+
+    def test_the_judge_documents_name_the_competitor(self) -> None:
+        # A judge who reads the paper and then finds the competitor must
+        # not think the project hid it.
+        for name in ("README.md", "paper/index.md", "docs/planning/RANK-KIT.md"):
+            with self.subTest(document=name):
+                text = read(os.path.join(ROOT, *name.split("/")))
+                self.assertIn(COMPETITOR, text)
+
+    def test_the_claim_the_competitor_withdrew_cannot_return(self) -> None:
+        # The phrase may appear in a document that is saying it was
+        # withdrawn. It may not appear in a sentence that leaves it
+        # standing, because that is the withdrawn claim making a
+        # comeback by another route.
+        for name in JUDGE_DOCUMENTS:
+            with self.subTest(document=name):
+                text = read(os.path.join(ROOT, *name.split("/")))
+                for sentence in sentences(text):
+                    if WITHDRAWN_BY_THE_COMPETITOR not in sentence:
+                        continue
+                    self.assertTrue(
+                        any(word in sentence for word in WITHDRAWAL_WORDS),
+                        f"{name} makes a claim the competitor withdrew: {sentence}",
+                    )
+
+    def test_the_competitor_withdrew_the_claim_in_the_paper(self) -> None:
+        # The paper has to say the withdrawal out loud, and it has to do
+        # it in the same paragraph where the narrower claim is made, so
+        # that a reader cannot arrive at the narrower claim without the
+        # withdrawal attached to it.
+        paper = read(PAPER)
+        self.assertIn(WITHDRAWN_BY_THE_COMPETITOR, normalise(paper))
+        for sentence in sentences(paper):
+            if WITHDRAWN_BY_THE_COMPETITOR in sentence:
+                self.assertTrue(
+                    any(word in sentence for word in WITHDRAWAL_WORDS),
+                    "the paper quotes the withdrawn claim without withdrawing it",
+                )
+
+    def test_the_surviving_claim_carries_no_first(self) -> None:
+        # The narrower claim is stated as properties. The word "first"
+        # in front of it is a claim of priority, the evidence does not
+        # support it, and an adjective in the sentence is how it comes
+        # back. The check is on the word immediately before the claim,
+        # because "first" appears in these documents in other senses.
+        phrase = "continuously published, pre-registered, per-swap execution quality index"
+        for name in ("README.md", "DECK.md", "paper/index.md", "docs/planning/RANK-KIT.md"):
+            with self.subTest(document=name):
+                text = read(os.path.join(ROOT, *name.split("/")))
+                for sentence in sentences(text):
+                    start = sentence.find(phrase)
+                    while start >= 0:
+                        before = sentence[max(0, start - 40) : start]
+                        self.assertNotIn(
+                            "first",
+                            before,
+                            f"{name} claims priority again: {sentence}",
+                        )
+                        start = sentence.find(phrase, start + 1)
+
+    def test_the_paper_measures_the_difference_in_constructions(self) -> None:
+        # The answer to a competitor is a measurement, not an adjective.
+        paper = read(PAPER)
+        self.assertIn("5.9", paper)
+        self.assertIn("reference_sensitivity.py", paper)
 
 
 class TestThePaperUsesTheReview(unittest.TestCase):
@@ -176,16 +302,18 @@ class TestTheWithdrawnClaimIsGone(unittest.TestCase):
         for name in JUDGE_DOCUMENTS:
             with self.subTest(name=name):
                 text = read(os.path.join(ROOT, *name.split("/")))
-                self.assertNotIn(
-                    WITHDRAWN,
-                    text.lower(),
-                    f"{name} makes a claim the literature review withdrew",
-                )
+                for sentence in sentences(text):
+                    if WITHDRAWN not in sentence:
+                        continue
+                    self.assertTrue(
+                        any(word in sentence for word in WITHDRAWAL_WORDS),
+                        f"{name} makes a claim the literature review withdrew: {sentence}",
+                    )
 
     def test_the_narrower_claim_is_in_the_documents(self) -> None:
         # The narrowed claim is the one that is worth making, so it has
         # to be in the documents that are read out loud.
-        for name in ("README.md", "docs/planning/RANK-KIT.md"):
+        for name in ("README.md", "docs/planning/RANK-KIT.md", "paper/index.md"):
             with self.subTest(name=name):
                 text = read(os.path.join(ROOT, *name.split("/")))
                 self.assertIn(SURVIVED, text)

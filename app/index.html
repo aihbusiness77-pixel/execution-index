@@ -330,12 +330,13 @@
             </tr>
           </thead>
           <tbody id="chain-deployments">
-            <tr><td>Not deployed yet</td><td>None</td><td>None</td></tr>
+            <tr><td>Arbitrum Sepolia</td><td><a href="https://sepolia.arbiscan.io/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D"><code>0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D</code></a></td><td>2026-12-15T095811Z</td></tr>
+            <tr><td>Robinhood Chain testnet</td><td><a href="https://explorer.testnet.chain.robinhood.com/address/0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D"><code>0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D</code></a></td><td>2026-12-15T095811Z</td></tr>
           </tbody>
         </table>
       </div>
 
-      <p class="source-note" id="chain-note">The contract carries the numbers, the digest of the snapshot they came from and the method in one line. It computes nothing: it stores what the collector measured, and only the publisher can write.</p>
+      <p class="source-note" id="chain-note">The contract carries the numbers, the digest of the snapshot they came from and the method in one line. It computes nothing: it stores what the collector measured, and only the publisher can write. Each publication keeps the one before it, so the history of the index is on chain.</p>
     </section>
 
     <section class="method-panel" aria-labelledby="method-title">

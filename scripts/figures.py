@@ -183,8 +183,31 @@ def headline(rows: list[dict]) -> list[dict]:
 
 
 def window_date(summary: dict) -> str:
-    """The date of the window the summary describes."""
-    return summary["generated_at"][:10]
+    """The measurement window the summary describes.
+
+    The label is the span of the collection windows the measurement is
+    over, not the moment the file was written. The two differ: a figure
+    regenerated a day later measures the same blocks, and a chart whose
+    subtitle says when it was drawn is not a chart of a measurement. It
+    is also what makes the figure reproducible: with the generation
+    timestamp in the subtitle, the bytes of the file change every time
+    the script runs, and the reproducibility contract says they do not.
+    """
+    dataset = summary.get("dataset", {})
+    names = dataset.get("window_names") or []
+    dates = []
+    for name in names:
+        stamp = name.split("_")[-1]
+        if len(stamp) >= 8 and stamp[:8].isdigit():
+            dates.append(f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}")
+    if not dates:
+        # A summary without window names falls back to the date it
+        # carries, which is the publication date.
+        return str(dataset.get("date") or summary["generated_at"][:10])
+    first, last = min(dates), max(dates)
+    if first == last:
+        return first
+    return f"{first} to {last}"
 
 
 def percentile(values: list[float], fraction: float) -> float:
