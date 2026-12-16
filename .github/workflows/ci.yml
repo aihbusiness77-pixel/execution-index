@@ -100,6 +100,9 @@ jobs:
       - name: Check that the audit of the removed constant-product term reproduces
         run: python scripts/old_estimator_audit.py --check
 
+      - name: Check that every published number survives an independent re-derivation
+        run: python validation/independent_audit.py --require-row-table
+
       - name: Check that the committed contract is what the compiler produces
         run: |
           # The compiled artifact is committed so that the project can
@@ -142,4 +145,4 @@ jobs:
           PY
 
       - name: Compile every module
-        run: python -m compileall -q execution_index scripts tests
+        run: python -m compileall -q execution_index scripts tests validation
