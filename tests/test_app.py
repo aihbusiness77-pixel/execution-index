@@ -183,8 +183,12 @@ class TestPublishedValues(unittest.TestCase):
 
     def test_the_excess_percentiles_match_the_summary(self) -> None:
         excess = self.summary["M1"]["excess_beyond_disclosed_fee"]
+        block = re.search(
+            r"const PUBLISHED_EXCESS_BPS = Object\.freeze\(\{(.*?)\}\);", self.script, re.S
+        )
+        self.assertIsNotNone(block, "the published excess profile is missing from app.js")
         for key in ("median", "p90", "p99"):
-            match = re.search(rf"{key}:\s*([0-9.]+)", self.script)
+            match = re.search(rf"{key}:\s*([0-9.]+)", block.group(1))
             self.assertIsNotNone(match, f"the {key} is missing from app.js")
             self.assertAlmostEqual(
                 float(match.group(1)), float(excess[key]), places=9, msg=key
@@ -344,7 +348,25 @@ class TestModelTransparency(unittest.TestCase):
     def test_the_page_states_the_model(self) -> None:
         self.assertIn("Estimate model", self.page)
         self.assertIn("fee tier", self.page.lower())
-        self.assertIn("price impact", self.page.lower())
+        self.assertIn("measured execution allowance", self.page.lower())
+
+    def test_the_page_says_that_no_term_is_modelled(self) -> None:
+        # The model is measured only. The page has to say so explicitly,
+        # because the page is the one place where a modelled number next
+        # to a measured one could contradict the project.
+        self.assertIn("no modelled price impact term", self.page.lower())
+        self.assertNotIn("constant-product", self.page.lower())
+        self.assertNotIn("constant product", self.page.lower())
+        self.assertNotIn("10000 * trade", self.page.lower())
+        self.assertNotIn("10000 * amount", self.page.lower())
+        self.assertNotIn("size-dependent impact curve", self.page.lower())
+
+    def test_the_fee_scope_is_quoted_in_parts_per_million(self) -> None:
+        # The pools whose fee moves with the tick are quoted in exact
+        # parts per million, because a percentage rounded to three
+        # decimals would print the same number for two different fees.
+        self.assertIn("formatFeePpm", self.script)
+        self.assertIn("in this window", self.script)
 
     def test_the_page_marks_the_numbers_as_estimates(self) -> None:
         self.assertIn("Estimate only", self.page)

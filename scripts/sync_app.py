@@ -111,8 +111,172 @@ def replace_once(text: str, pattern: str, replacement: str, what: str) -> str:
     return updated
 
 
+def load_usdg(universe: list[dict]) -> dict:
+    """The USDG benchmark, keyed by pool address, for the page.
+
+    The benchmark is the measured file, not a copy of it: the page quotes
+    the numbers the archive carries. The fee column is the range of fees
+    the pool actually charged in the measured swaps, because both pools
+    move their fee and a single tier would misstate them.
+    """
+    path = os.path.join(ROOT, "data", "derived", "usdg_benchmark.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as handle:
+        benchmark = json.load(handle)
+    protocols = {
+        pool["address"].lower(): {
+            "uniswap_v3": "Uniswap V3",
+            "sushiswap_v3": "SushiSwap V3",
+            "camelot_v3": "Camelot V3",
+            "ramses_v3": "Ramses V3",
+        }.get(pool.get("protocol", ""), pool.get("protocol", ""))
+        for pool in universe
+    }
+    view: dict = {}
+    for entry in benchmark.get("pools", []):
+        address = entry["address"].lower()
+        stats = entry.get("headline", {})
+        if not stats.get("n"):
+            continue
+        fees = stats.get("fee_ppm", {})
+        fee_min = int(fees.get("min", 0))
+        fee_max = int(fees.get("max", 0))
+        view[address] = {
+            "name": entry.get("name") or address,
+            "protocol": protocols.get(address, ""),
+            "fee_min_ppm": fee_min,
+            "fee_max_ppm": fee_max,
+            "reserve": float(entry.get("reserve_in_usd") or 0.0),
+            "swaps": int(stats.get("n", 0)),
+            "median": float(stats.get("median_excess_bps", 0.0)),
+            "p90": float(stats.get("p90_excess_bps", 0.0)),
+            "p99": float(stats.get("p99_excess_bps", 0.0)),
+        }
+    return view
+
+
+def load_curves(universe: list[dict], script_text: str) -> dict:
+    """The measured size curves the page estimates from.
+
+    The curves come from data/derived/pool_buckets.json, which is measured
+    over the committed archive with the method of the index. Only the pools
+    that the page offers are copied, so the page stays small; every pool
+    the page does not measure falls back to the market curve, and the page
+    says so.
+    """
+    path = os.path.join(ROOT, "data", "derived", "pool_buckets.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as handle:
+        curves = json.load(handle)
+
+    offered = {
+        address.lower()
+        for address in re.findall(r'id: "(0x[0-9a-f]{40})"', script_text)
+    }
+    view: dict = {"minSamples": int(curves.get("min_samples", 30)), "market": {}, "pools": {}}
+
+    market = curves.get("market", {})
+    for name, stats in market.items():
+        view["market"][name] = {
+            "n": int(stats.get("n", 0)),
+            "median": float(stats.get("median_excess_bps", 0.0)),
+            "p90": float(stats.get("p90_excess_bps", 0.0)),
+            "p99": float(stats.get("p99_excess_bps", 0.0)),
+        }
+    headline = curves.get("market_headline", {})
+    if headline.get("n"):
+        view["market"]["headline"] = {
+            "n": int(headline["n"]),
+            "median": float(headline.get("median_excess_bps", 0.0)),
+            "p90": float(headline.get("p90_excess_bps", 0.0)),
+            "p99": float(headline.get("p99_excess_bps", 0.0)),
+        }
+
+    for address, entry in curves.get("pools", {}).items():
+        if address.lower() not in offered:
+            continue
+        buckets = {}
+        for name, stats in entry.get("buckets", {}).items():
+            if not stats.get("n"):
+                continue
+            buckets[name] = {
+                "n": int(stats["n"]),
+                "median": float(stats.get("median_excess_bps", 0.0)),
+                "p90": float(stats.get("p90_excess_bps", 0.0)),
+                "p99": float(stats.get("p99_excess_bps", 0.0)),
+            }
+        fee_ppm = entry.get("fee_ppm") or []
+        headline = entry.get("headline") or {}
+        view["pools"][address] = {
+            "feePpm": [int(fee_ppm[0]), int(fee_ppm[-1])] if fee_ppm else [0, 0],
+            "feeBps": float(headline.get("median_fee_bps", 0.0)),
+            "feeSwaps": int(headline.get("n", 0)),
+            "buckets": buckets,
+        }
+    return view
+
+
+def measured_block(curves: dict) -> str:
+    """The JavaScript literal of the measured curves.
+
+    The literal is strict JSON, so the test suite can read it back and
+    check it against the file it came from without running the page.
+    """
+    market_lines = []
+    for name in sorted(curves["market"]):
+        entry = curves["market"][name]
+        market_lines.append(
+            f'      "{name}": {{ "n": {entry["n"]}, "median": {entry["median"]}, '
+            f'"p90": {entry["p90"]}, "p99": {entry["p99"]} }}'
+        )
+
+    pool_lines = []
+    for address in sorted(curves["pools"]):
+        entry = curves["pools"][address]
+        bucket_lines = []
+        for name in sorted(entry["buckets"]):
+            curve = entry["buckets"][name]
+            bucket_lines.append(
+                f'          "{name}": {{ "n": {curve["n"]}, "median": {curve["median"]}, '
+                f'"p90": {curve["p90"]}, "p99": {curve["p99"]} }}'
+            )
+        pool_lines.append(
+            "\n".join(
+                [
+                    f'      "{address}": {{',
+                    f'        "feePpm": [{entry["feePpm"][0]}, {entry["feePpm"][1]}],',
+                    f'        "feeBps": {entry["feeBps"]},',
+                    '        "buckets": {',
+                    ",\n".join(bucket_lines),
+                    "        }",
+                    "      }",
+                ]
+            )
+        )
+
+    lines = [
+        "  const MEASURED = Object.freeze({",
+        f'    "minSamples": {int(curves["minSamples"])},',
+        '    "market": {',
+        ",\n".join(market_lines),
+        "    },",
+        '    "pools": {',
+        ",\n".join(pool_lines),
+        "    }",
+        "  });",
+    ]
+    return "\n".join(lines)
+
+
 def update_script(
-    text: str, summary: dict, label: str, date: str, mids: dict[str, tuple[int, float]]
+    text: str,
+    summary: dict,
+    label: str,
+    date: str,
+    mids: dict[str, tuple[int, float]],
+    curves: dict | None = None,
 ) -> str:
     excess = summary["M1"]["excess_beyond_disclosed_fee"]
     generated = summary.get("generated_at", "")
@@ -123,17 +287,26 @@ def update_script(
         f'const SNAPSHOT_DATE = "{label}";',
         "the snapshot label",
     )
-    for key in ("median", "p90", "p99"):
-        text = replace_once(
-            text,
-            rf"(\n\s*{key}: )[0-9.]+(,\n)",
-            rf"\g<1>{excess[key]}\g<2>",
-            f"the {key} in app.js",
-        )
     text = replace_once(
         text,
-        r" \*   data/derived/summary\.json  \(generated [0-9T:+\-\.Z]+\)",
-        f" *   data/derived/summary.json  (generated {generated})",
+        r"const HEADLINE_SWAPS = \d+;",
+        f"const HEADLINE_SWAPS = {int(summary['M1']['swaps_above_floor'])};",
+        "the headline count",
+    )
+    text = replace_once(
+        text,
+        r"const PUBLISHED_EXCESS_BPS = Object\.freeze\(\{.*?\}\);",
+        "const PUBLISHED_EXCESS_BPS = Object.freeze({\n"
+        f"    median: {excess['median']},\n"
+        f"    p90: {excess['p90']},\n"
+        f"    p99: {excess['p99']},\n"
+        "  });",
+        "the published excess profile in app.js",
+    )
+    text = replace_once(
+        text,
+        r" \*   data/derived/summary\.json\s+\(generated [0-9T:+\-\.Z]+\)",
+        f" *   data/derived/summary.json      (generated {generated})",
         "the source note in app.js",
     )
     text = replace_once(
@@ -166,11 +339,21 @@ def update_script(
         elif "quoteBlock:" in line:
             block, _value = mids[address]
             lines[index] = re.sub(r"quoteBlock: \d+", f"quoteBlock: {block}", line)
-    return "\n".join(lines)
+    text = "\n".join(lines)
+
+    # The measured curves, written between the markers.
+    if curves:
+        text = replace_once(
+            text,
+            r"(   \* BEGIN MEASURED CURVES.*?\*/\n)  const MEASURED = Object\.freeze\(.*?\);\n(  /\*\n   \* END MEASURED CURVES)",
+            lambda match: match.group(1) + measured_block(curves) + "\n" + match.group(2),
+            "the measured curves in app.js",
+        )
+    return text
 
 
 def update_page(
-    text: str, summary: dict, label: str, date: str, generated: str
+    text: str, summary: dict, label: str, date: str, generated: str, usdg: dict | None = None
 ) -> str:
     m1 = summary["M1"]
     excess = m1["excess_beyond_disclosed_fee"]
@@ -203,18 +386,21 @@ def update_page(
         "the distribution date",
     )
 
-    # The profile options and their hint.
+    # The profile options and their hint. The option labels carry no
+    # number: the numbers depend on the pool and on the trade size, so
+    # they live in the hint, which the page rewrites on every estimate.
     for key, name in (("median", "Median"), ("p90", "p90"), ("p99", "p99")):
         text = replace_once(
             text,
-            rf'<option value="{key}">{name} — [0-9.]+ bps</option>',
-            f'<option value="{key}">{name} — {round(float(excess[key]), 3)} bps</option>',
+            rf'<option value="{key}">{name}</option>',
+            f'<option value="{key}">{name}</option>',
             f"the {key} option",
         )
     text = replace_once(
         text,
-        r"Published excess beyond the disclosed fee: median [0-9.]+ bps, p90 [0-9.]+ bps, p99 [0-9.]+ bps\.",
-        "Published excess beyond the disclosed fee: "
+        r"Measured excess beyond the disclosed fee, measured across the market, all sizes, [0-9,]+ swaps: median [0-9.]+ bps, p90 [0-9.]+ bps, p99 [0-9.]+ bps\.",
+        "Measured excess beyond the disclosed fee, measured across the market, all sizes, "
+        f"{headline:,} swaps: "
         f"median {round(float(excess['median']), 3)} bps, "
         f"p90 {round(float(excess['p90']), 3)} bps, "
         f"p99 {round(float(excess['p99']), 3)} bps.",
@@ -290,6 +476,46 @@ def update_page(
         f"<code>snapshots/published/{label}.md</code>",
         "the source note",
     )
+
+    # The USDG benchmark table and its note. The numbers come from the
+    # measured benchmark, so the page cannot quote a USDG number that the
+    # archive does not carry.
+    if usdg:
+        ordered = sorted(usdg.values(), key=lambda entry: -entry["reserve"])
+        rows = []
+        for entry in ordered:
+            fee_min = entry["fee_min_ppm"]
+            fee_max = entry["fee_max_ppm"]
+            fee_text = (
+                f"{fee_min:,} ppm"
+                if fee_min == fee_max
+                else f"{fee_min:,} to {fee_max:,} ppm"
+            )
+            rows.append(
+                "            <tr>\n"
+                f'              <th scope="row">{entry["name"]}, {entry["protocol"]}</th>\n'
+                f"              <td>{fee_text} charged in the window</td>\n"
+                f'              <td>{entry["swaps"]:,}</td>\n'
+                f'              <td>{entry["median"]:.4f} bps</td>\n'
+                f'              <td>{entry["p90"]:.4f} bps</td>\n'
+                f'              <td>{entry["p99"]:.4f} bps</td>\n'
+                "            </tr>"
+            )
+        text = replace_once(
+            text,
+            r'(<tbody id="usdg-benchmark">).*?(</tbody>)',
+            lambda match: match.group(1) + "\n" + "\n".join(rows) + "\n          " + match.group(2),
+            "the USDG benchmark table",
+        )
+        deep, thin = ordered[0], ordered[1]
+        text = replace_once(
+            text,
+            r"The same stablecoin costs a median of [0-9.]+ basis points in the deep pool and [0-9.]+ basis points in the thin one, against a market median of [0-9.]+\.",
+            f"The same stablecoin costs a median of {deep['median']:.4f} basis points in "
+            f"the deep pool and {thin['median']:.4f} basis points in the thin one, "
+            f"against a market median of {round(float(excess['median']), 4)}.",
+            "the USDG note",
+        )
     # The reproduction commands carry no date. The check reads the archive
     # and compares it with the publication, and the measurement commands
     # read the chain, so a date in the command would only say which day
@@ -396,9 +622,17 @@ def main() -> int:
         if address in decimals
     }
 
-    script_text = update_script(read_text(args.script), summary, label, date, mids)
+    usdg = load_usdg(universe["pools"])
+    script_source = read_text(args.script)
+    curves = load_curves(universe["pools"], script_source)
+    script_text = update_script(script_source, summary, label, date, mids, curves)
     page_text = update_page(
-        read_text(args.page), summary, label, date, summary.get("generated_at", "")
+        read_text(args.page),
+        summary,
+        label,
+        date,
+        summary.get("generated_at", ""),
+        usdg,
     )
     page_text = update_chain(page_text)
 

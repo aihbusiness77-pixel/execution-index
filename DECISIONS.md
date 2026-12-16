@@ -1095,17 +1095,71 @@ three: the published numbers from the archive, the golden fixtures and the
 external reproduction task. The test suite checks the same thing, and
 `CONTRIBUTING.md` names the one command a contributor has to run.
 
+## D45. USDG is measured with the index's own method, not mentioned
+
+The buildathon's judging criteria give extra consideration to projects that
+integrate Paxos's USDG, and the prizes are paid in USDG. The project's
+answer to that is not a mention of USDG in a slide. It is the same
+measurement, run on the USDG pools of the frozen universe, with the same
+reference price, the same fee treatment, the same exact arithmetic and the
+same pre-registered buckets, published as a dated and pinned analysis.
+
+The rule this establishes is that a sponsor's asset is treated like any
+other token in the universe: selected by address rather than by name, and
+measured rather than asserted. `scripts/usdg_benchmark.py` finds the pools
+by the USDG token address on Arbitrum One,
+`0x004b506865409877c9fa29bfb1eba929984b9bbc`, and writes
+`data/derived/usdg_benchmark.json`; `scripts/verify_usdg_benchmark.py`
+checks that the committed file reproduces; the README quotes it in section
+7, the paper in section 5.10, and the `Check` page carries the measured
+curve of each USDG pool.
+
+The result is not a formality. The two USDG pools differ by a factor of
+1,192 in the median excess shortfall, 0.0038 basis points in USDG/USDC
+against 4.5301 in USDG/ARB, over 834 headline USDG swaps. The published
+metric does not change: this is an additional analysis of the same
+publication, pinned to the same windows.
+
+## D46. The pre-trade estimate is measured, and a modelled impact term is removed
+
+The `Check` page carried a constant-product size impact term next to the
+measured excess percentile. Measured against the same swaps, that term
+overstated the cost of a 10,000 US dollar swap in the deepest USDG pool by
+a factor of about 1,840, and the page was live while it did so. A page
+that is wrong by that factor is worse than no page, because the whole
+argument of the project is that the numbers are measured.
+
+The rule this establishes is that the pre-trade estimate is built only from
+measured quantities: the pool's fee, and the measured excess shortfall of
+the swaps that pool executed at the selected notional size, over the
+committed archive, with the method of the index. There is no modelled
+impact term, because the size effect is inside the measurement: the
+measurement buckets swaps by size. When a pool has fewer than 30 measured
+swaps at a size, the market curve for the same size is used; when that is
+too thin as well, the published market headline is used. The page states
+which curve it used and how many swaps it holds, next to every number it
+shows.
+
+`scripts/pool_buckets.py` writes the curves to
+`data/derived/pool_buckets.json`, `scripts/sync_app.py` writes them into
+the page, and the test suite checks three things: that the market buckets of
+the file are the published M2 buckets and that its headline is the published
+M1 distribution, that the page quotes the file and carries no modelled term
+beside it, and that the page says where the allowance comes from. The
+finding is in `docs/planning/FINDINGS.md` F26.
+
 ## Open questions
 
 | ID | Question | Owner | State on December 16, 2026 |
 |---|---|---|---|
 | O1 | May a project enter more than one category, and does that affect the ranking? | Needs an answer from the Buildathon organisers. | The official page says the two phases are independent and that a project may apply to the online buildathon, the in-person founder house, or both. Whether one buildathon entry may sit in two categories at once is still open. |
 | O2 | Does one submission win one prize, or can it win several? | Needs an answer from the Buildathon organisers. | Open. The page lists a general category, a promising products category and a grants pool for the buildathon, and does not say whether they are exclusive. |
-| O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Needs an answer from the Buildathon organisers. | Open. |
+| O3 | Does a deployment on the Robinhood Chain testnet count for the prize reserved for a project building on Robinhood Chain, or does that prize need a mainnet deployment? | Needs an answer from the Buildathon organisers. | The published criteria answer the general deployment question: "Your project must be deployed on an Arbitrum chain to qualify. For example: Arbitrum Sepolia, Arbitrum One, Robinhood Chain, or others." The project is deployed on Arbitrum Sepolia and on the Robinhood Chain testnet. What is still open is the reserved prize, which is stated by chain rather than by network. |
 | O4 | Are travel costs covered for the Founder House award? | Needs an answer from the Buildathon organisers. | Open. The page says nothing about travel, flights, hotels or accommodation. The founder house is $235,000 and it is in person, so this decides whether it is reachable at all. |
 | O5 | Does the Flashbots Fellowship require the project to be deployed on mainnet? | Needs an answer from the Flashbots programme. | Open, and the question is now low priority: the research repository states that grant giving through FRP is paused, so there is no application to be eligible for. It was read on December 15, 2026 and recorded in `docs/planning/FRP.md`. The collaboration issue is open regardless, `DECISIONS.md` D42. |
+| O6 | Does the deployment requirement mean the product's user-facing entry point, or is a published contract enough? | Needs an answer from the Buildathon organisers. | Open. The `Check` page is served from GitHub Pages and the publication contract is deployed on two testnets. Both are published and free, but the judges read "deployed on an Arbitrum chain" as a requirement on the contract, and it is worth confirming that a contract plus a static page satisfies it. |
 
-The contact address for O1 to O4 is `openhouse@arbitrum.foundation`, and
+The contact address for O1 to O4 and O6 is `openhouse@arbitrum.foundation`, and
 the questions can also be asked in the Arbitrum Discord. The page and
 what it settles is recorded in `docs/planning/FINDINGS.md` F18. The text
 to send is written down in `docs/planning/OFFICIAL-QUESTIONS.md`, as an

@@ -381,6 +381,45 @@ with every moving pool charging its highest observed fee, moves the median
 excess shortfall by +0.1311 and -0.1893 basis points. The fee movement does
 not materially affect the headline numbers.
 
+### The USDG benchmark
+
+USDG is Paxos's Global Dollar, and it is the unit the buildathon prizes are
+paid in. The same measurement, run on the two USDG pools of the frozen
+universe, shows what the same stablecoin costs in two different venues.
+
+The pools are found by the USDG token address on Arbitrum One
+(`0x004b506865409877c9fa29bfb1eba929984b9bbc`), not by a name in a list, so
+the selection cannot drift with a renaming. In the published windows USDG
+traded 1,672 times; 834 of those swaps are at or above the 100 US dollar
+notional floor, which is 0.731% of the 114,125 headline swaps.
+
+| Pool | Fee tier in the window | Headline swaps | Median gross | Median excess | p90 excess | p99 excess | Max excess |
+|---|---|---|---|---|---|---|---|
+| USDG / USDC, Camelot V3 | 9 to 12 ppm | 470 | 0.0938 bps | 0.0038 bps | 0.0326 | 0.1627 | 0.2356 |
+| USDG / ARB, Camelot V3 | 1,373 to 2,582 ppm | 364 | 20.2130 bps | 4.5301 bps | 12.5086 | 27.0898 | 44.9082 |
+| Both pools | | 834 | 0.1211 bps | 0.0251 bps | 7.4259 | 19.605 | 44.9082 |
+
+The two pools differ by three orders of magnitude in the median excess
+shortfall: 0.0038 basis points in the deep pool against 4.5301 in the thin
+one, a factor of 1,192 for the same stablecoin. Not one of the 470 swaps in
+the deep pool cost more than one basis point beyond the fee the pool
+published. In the thin pool 96.154% of the swaps cost more than one basis
+point beyond the fee, 42.308% cost more than five, and 15.385% cost more
+than ten.
+
+That is the point of the benchmark. Choosing the pool is the decision the
+trader actually makes, and the index makes the price of that decision
+measurable instead of leaving it to a quote screen. The numbers come from
+`data/derived/usdg_benchmark.json`, measured with the same method, the same
+fee treatment and the same arithmetic as the headline index, and pinned to
+the published collection windows so a later publication cannot move them
+under the reader's feet.
+
+```bash
+python scripts/usdg_benchmark.py            # rebuild the benchmark
+python scripts/verify_usdg_benchmark.py     # check the committed file reproduces
+```
+
 ### Validation
 
 The metric is implemented twice, in `validation/independent_m1.py`. The second
@@ -474,8 +513,17 @@ python scripts/verify_reference_sensitivity.py
 ```
 
 The one command above, `bash scripts/reproduce.sh`, runs that check with
-the rest: the published numbers from the archive, the golden fixtures,
-the external reproduction task and the sensitivity analysis.
+the rest: the published numbers from the archive, the golden fixtures, the
+external reproduction task, the sensitivity analysis, the USDG benchmark and
+the measured size curves the `Check` page estimates from. Both of the last
+two have the same shape: they are rebuilt into a temporary directory and
+compared with the committed file, so a check that overwrites the artifact
+it verifies cannot pass.
+
+```bash
+python scripts/verify_usdg_benchmark.py
+python scripts/verify_pool_curves.py
+```
 
 ### Reproduce the metric yourself
 
@@ -617,17 +665,35 @@ derivation all agree with the snapshot they name.
 
 Check is a single static page. It takes a token pair, a trade size and a
 slippage tolerance, and returns the expected execution shortfall in basis
-points, decomposed into the fee component, a price impact component and the
-expected headroom.
+points, decomposed into the fee component, the measured execution allowance
+beyond that fee, and the expected headroom.
 
 **Live:** <https://aihbusiness77-pixel.github.io/execution-index/>
 
 It has no backend, no account, no wallet connection and no custody. Its
-model is stated on the page itself: the selected pool's fee tier, a
-constant-product size impact term, and the published excess percentile from
-M1 that the user selects. Every number it shows is checked against the
-published artifacts by the test suite, so the page cannot drift away from
-the measurement.
+model is stated on the page itself, and every number in it is measured:
+
+- the quoted price is the pool mid left behind by the last Swap event
+  observed for that pool in the published collection windows;
+- the fee is the tier the pool publishes, or, for the pools whose fee moves
+  with the tick, the median fee the pool charged in the measured swaps, which
+  is the fee the measured allowance is net of;
+- the execution allowance beyond the fee is the chosen percentile of the
+  excess shortfall of the swaps that pool executed at that notional size,
+  measured over the committed archive with the method of the index.
+
+There is no modelled price impact term. The size effect is inside the
+measurement, because the measurement buckets swaps by size. When a pool has
+too few measured swaps at a size to carry a percentile, the market curve for
+the same size is used, and when that is too thin as well, the published
+market headline is used. The page says which curve it used, and the sample
+count, next to every number it shows.
+
+The curves live in `data/derived/pool_buckets.json` and are written into the
+page by `scripts/sync_app.py`, so the page cannot drift away from the
+measurement. The test suite checks that the measurement reproduces the
+published M1 and M2 numbers, that the page quotes the measurement, and that
+the page carries no modelled term beside it.
 
 The page is published from the repository by GitHub Pages, with no build
 step and no dependency: the artifact is the `app` directory as it is. The
@@ -687,27 +753,31 @@ one is checked against the archive by the test suite.
 > On Arbitrum, a trader sees a quoted price and a fee. Neither is a
 > measurement of what the trade will cost. Execution Index measures it.
 >
-> Here is the published series on Arbitrum One: 439,124 blocks, about a day
-> and a half of chain, 174,030 swaps in 39 pools, no gap in the coverage. The
-> median swap costs 5.38 basis points gross. That is almost exactly the
-> fee, because the dominant pool tier charges 5 basis points. Remove the
-> fee the pool publishes, and the median swap costs 0.46 basis points more
-> than the quoted price. But more than one swap in five costs more than a
-> basis point beyond that fee, and one in fifty costs more than five.
+> Here is the published series on Arbitrum One: 439,124 blocks, 174,030
+> swaps in 39 pools, no gap in the coverage. The median swap costs 5.38
+> basis points gross, almost exactly the fee, because the dominant pool
+> tier charges 5 basis points. Remove the fee the pool publishes and the
+> median swap costs 0.46 basis points more than the quoted price. More
+> than one swap in five costs more than a basis point beyond that fee.
 >
 > Now the part that surprised us. We tried to read the slippage bound each
-> trader set. We could recover it for 1.44% of swaps. The rest of Arbitrum
-> routes through private executors that do not publish an interface. For
-> the trades we can read, 21% set no bound at all. Of those that did set
-> one, not one received less than they asked for, and 69% received
-> essentially exactly the floor they named.
+> trader set. We could recover it for 1.44% of swaps; the rest routes
+> through private executors that publish no interface. Of the trades we
+> can read, 21% set no bound at all, and of those that did, not one
+> received less than they asked for.
 >
 > So on Arbitrum, protection is mostly not a number. It is a private
 > executor. We publish the distribution instead, every window, from public
 > data, reproducible with one command.
 >
-> And that is the input to Check: before you sign, you can see what your
-> trade is likely to cost.
+> And USDG, the token the prizes are paid in. We measure it with the same
+> method. Its deep pool, USDG/USDC, costs 0.0038 basis points beyond the
+> fee. Its thin pool, USDG/ARB, costs 4.53. Same token, same chain, same
+> window: a factor of 1,192. Choosing the pool is the decision, and now it
+> is measurable.
+>
+> That is the input to Check. Before you sign, you can see what your trade
+> is likely to cost.
 
 ## 13. Roadmap and milestones
 
@@ -748,6 +818,10 @@ that matter most:
   the low volume tail is deliberately small.
 - **USD notional uses a public price source.** Bucketing is approximate for
   volatile assets.
+- **The pre-trade estimate is an allowance from one publication window.** The
+  quoted price is a snapshot mid and the allowance is the measured excess
+  shortfall of that pool at that size in that window. It is a planning
+  allowance, not a live quote.
 
 ## 15. Submission checklist
 
@@ -761,8 +835,9 @@ that matter most:
 | One command reproduction | Section 8 |
 | The collection cycle | Section 10 |
 | Live tool | `app/` |
-| Presentation deck, six slides | `DECK.md` |
+| Presentation deck, seven slides | `DECK.md` |
 | Demo script | Section 12 |
+| USDG benchmark, measured with the same method | Section 7 and `data/derived/usdg_benchmark.json` |
 | Limitations | Section 14 and `METHODOLOGY.md` section 6 |
 | License | `LICENSE` |
 | How to cite | `CITATION.cff` |

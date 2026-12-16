@@ -1,0 +1,236 @@
+{
+  "combined": {
+    "every_swap": {
+      "fee_ppm": {
+        "distinct_values": 45,
+        "max": 3000,
+        "median": 1373,
+        "min": 9
+      },
+      "max_excess_bps": 49.3723,
+      "mean_excess_bps": 2.913,
+      "median_excess_bps": 2.256,
+      "median_gross_bps": 17.5528,
+      "min_excess_bps": -9.0277,
+      "n": 1672,
+      "p90_excess_bps": 6.526,
+      "p99_excess_bps": 18.8889,
+      "threshold_shares_pct": {
+        "worse_than_100bps": 0.0,
+        "worse_than_10bps": 4.545,
+        "worse_than_1bps": 59.569,
+        "worse_than_50bps": 0.0,
+        "worse_than_5bps": 17.883
+      }
+    },
+    "headline": {
+      "fee_ppm": {
+        "distinct_values": 38,
+        "max": 2582,
+        "median": 9,
+        "min": 9
+      },
+      "max_excess_bps": 44.9082,
+      "mean_excess_bps": 2.6527,
+      "median_excess_bps": 0.0251,
+      "median_gross_bps": 0.1211,
+      "min_excess_bps": -6.6938,
+      "n": 834,
+      "p90_excess_bps": 7.4259,
+      "p99_excess_bps": 19.605,
+      "threshold_shares_pct": {
+        "worse_than_100bps": 0.0,
+        "worse_than_10bps": 6.715,
+        "worse_than_1bps": 41.966,
+        "worse_than_50bps": 0.0,
+        "worse_than_5bps": 18.465
+      }
+    }
+  },
+  "definition": {
+    "arithmetic": "exact rational, rounded once at the end",
+    "excess_shortfall": "the gross shortfall minus that disclosed fee",
+    "fee": "the fee the pool charged at the block of the swap, read on chain",
+    "floor_usd": 100.0,
+    "realized_price": "the swap event amounts, as an exact integer ratio",
+    "reference_price": "the price the previous swap in the same pool left behind",
+    "threshold_shares": "counted on the exact values, as in the headline"
+  },
+  "pools": [
+    {
+      "address": "0x09328be718d89228a985471bb470988a34d0b162",
+      "every_swap": {
+        "fee_ppm": {
+          "distinct_values": 2,
+          "max": 12,
+          "median": 9,
+          "min": 9
+        },
+        "max_excess_bps": 0.2896,
+        "mean_excess_bps": 0.0125,
+        "median_excess_bps": 0.0032,
+        "median_gross_bps": 0.0934,
+        "min_excess_bps": 0.0,
+        "n": 553,
+        "p90_excess_bps": 0.0294,
+        "p99_excess_bps": 0.1627,
+        "threshold_shares_pct": {
+          "worse_than_100bps": 0.0,
+          "worse_than_10bps": 0.0,
+          "worse_than_1bps": 0.0,
+          "worse_than_50bps": 0.0,
+          "worse_than_5bps": 0.0
+        }
+      },
+      "headline": {
+        "fee_ppm": {
+          "distinct_values": 2,
+          "max": 12,
+          "median": 9,
+          "min": 9
+        },
+        "max_excess_bps": 0.2356,
+        "mean_excess_bps": 0.0137,
+        "median_excess_bps": 0.0038,
+        "median_gross_bps": 0.0938,
+        "min_excess_bps": 0.0001,
+        "n": 470,
+        "p90_excess_bps": 0.0326,
+        "p99_excess_bps": 0.1627,
+        "threshold_shares_pct": {
+          "worse_than_100bps": 0.0,
+          "worse_than_10bps": 0.0,
+          "worse_than_1bps": 0.0,
+          "worse_than_50bps": 0.0,
+          "worse_than_5bps": 0.0
+        }
+      },
+      "name": "USDG / USDC 0.001%",
+      "pair": [
+        "USDG",
+        "USDC"
+      ],
+      "protocol": "camelot_v3",
+      "reserve_in_usd": 1014272.7592,
+      "variable_fee": true,
+      "volume_usd_24h": 3746276.74230487
+    },
+    {
+      "address": "0xe41723a9fca1eac0f18728d4583510aa7377901b",
+      "every_swap": {
+        "fee_ppm": {
+          "distinct_values": 43,
+          "max": 3000,
+          "median": 1524,
+          "min": 1373
+        },
+        "max_excess_bps": 49.3723,
+        "mean_excess_bps": 4.3465,
+        "median_excess_bps": 3.5456,
+        "median_gross_bps": 19.0623,
+        "min_excess_bps": -9.0277,
+        "n": 1119,
+        "p90_excess_bps": 7.9565,
+        "p99_excess_bps": 23.5102,
+        "threshold_shares_pct": {
+          "worse_than_100bps": 0.0,
+          "worse_than_10bps": 6.792,
+          "worse_than_1bps": 89.008,
+          "worse_than_50bps": 0.0,
+          "worse_than_5bps": 26.72
+        }
+      },
+      "headline": {
+        "fee_ppm": {
+          "distinct_values": 36,
+          "max": 2582,
+          "median": 1524,
+          "min": 1373
+        },
+        "max_excess_bps": 44.9082,
+        "mean_excess_bps": 6.0603,
+        "median_excess_bps": 4.5301,
+        "median_gross_bps": 20.213,
+        "min_excess_bps": -6.6938,
+        "n": 364,
+        "p90_excess_bps": 12.5086,
+        "p99_excess_bps": 27.0898,
+        "threshold_shares_pct": {
+          "worse_than_100bps": 0.0,
+          "worse_than_10bps": 15.385,
+          "worse_than_1bps": 96.154,
+          "worse_than_50bps": 0.0,
+          "worse_than_5bps": 42.308
+        }
+      },
+      "name": "USDG / ARB",
+      "pair": [
+        "USDG",
+        "ARB"
+      ],
+      "protocol": "camelot_v3",
+      "reserve_in_usd": 13553.621,
+      "variable_fee": true,
+      "volume_usd_24h": 52119.494615496
+    }
+  ],
+  "publication_label": "2026-12-15T095811Z",
+  "question": "what does it cost to trade USDG on Arbitrum One",
+  "share_of_the_headline_index": {
+    "headline_swaps_in_the_index": 114125,
+    "usdg_headline_swaps": 834,
+    "usdg_share_pct": 0.731,
+    "usdg_swaps_below_the_floor": 838
+  },
+  "usdg_token": {
+    "address": "0x004b506865409877c9fa29bfb1eba929984b9bbc",
+    "chain": "Arbitrum One",
+    "issuer": "Paxos",
+    "symbol": "USDG"
+  },
+  "windows": [
+    "swaps_20261214T001115Z",
+    "swaps_20261214T232520Z",
+    "swaps_20261214T234110Z",
+    "swaps_20261215T005459Z",
+    "swaps_20261215T020227Z",
+    "swaps_20261215T023502Z",
+    "swaps_20261215T041130Z",
+    "swaps_20261215T043038Z",
+    "swaps_20261215T044007Z",
+    "swaps_20261215T054159Z",
+    "swaps_20261215T055019Z",
+    "swaps_20261215T060023Z",
+    "swaps_20261215T061010Z",
+    "swaps_20261215T062010Z",
+    "swaps_20261215T063011Z",
+    "swaps_20261215T064012Z",
+    "swaps_20261215T065015Z",
+    "swaps_20261215T070017Z",
+    "swaps_20261215T071011Z",
+    "swaps_20261215T072014Z",
+    "swaps_20261215T073013Z",
+    "swaps_20261215T074011Z",
+    "swaps_20261215T075008Z",
+    "swaps_20261215T080013Z",
+    "swaps_20261215T081010Z",
+    "swaps_20261215T082018Z",
+    "swaps_20261215T083011Z",
+    "swaps_20261215T084013Z",
+    "swaps_20261215T084117Z",
+    "swaps_20261215T085007Z",
+    "swaps_20261215T085053Z",
+    "swaps_20261215T090016Z",
+    "swaps_20261215T090106Z",
+    "swaps_20261215T091007Z",
+    "swaps_20261215T091050Z",
+    "swaps_20261215T092010Z",
+    "swaps_20261215T092058Z",
+    "swaps_20261215T093017Z",
+    "swaps_20261215T093106Z",
+    "swaps_20261215T094010Z",
+    "swaps_20261215T094056Z",
+    "swaps_20261215T095009Z",
+    "swaps_20261215T095103Z"
+  ]
+}

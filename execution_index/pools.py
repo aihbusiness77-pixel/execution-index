@@ -58,6 +58,9 @@ TOKEN_SYMBOLS = {
     "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": "cbBTC",
     "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1": "DAI",
     "0x5425890298aed601595a70ab815c96711a31bc65": "ARB",
+    # USDG, the Global Dollar, issued by Paxos. The two pools that trade it
+    # were labelled with an empty symbol until it was added here.
+    "0x004b506865409877c9fa29bfb1eba929984b9bbc": "USDG",
 }
 
 

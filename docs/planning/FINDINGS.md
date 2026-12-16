@@ -789,7 +789,74 @@ form, no deadline to miss, and no claim that depends on the answer.
 | The proposal, if the programme reopens | `docs/planning/FRP.md` |
 | A reply from the team | Open, no deadline |
 
-## F25: Pending
+## F25: The published rules answer the deployment question, December 16, 2026
+
+The official buildathon page was read on December 16, 2026, and the
+judging criteria answer one of the open questions on their own.
+
+| Item | What the page says |
+|---|---|
+| Deployment requirement | "Your project must be deployed on an Arbitrum chain to qualify. For example: Arbitrum Sepolia, Arbitrum One, Robinhood Chain, or others." |
+| Judging criteria | Smart contract quality, product-market fit, innovation, real problem solving, and extra consideration for projects that integrate Paxos's USDG |
+| Reserved prizes | At least one of the three prizes for a project building on Robinhood Chain, and one of the three for a project building on Arbitrum |
+| Schedule | Registration November 2, 2026 to March 1, 2027, 04:59; submissions February 8 to March 1, 2027, 04:59; rewards announced March 8, 2027, 19:00 |
+| Participation | 308+ participants; the top three teams each get a confirmed in-person Founder House spot |
+| Total prizes | $335,000: $100,000 for the buildathon and $235,000 for the Founder House |
+
+**What it settles.** The two testnet deployments qualify under the
+published requirement, because the page names Arbitrum Sepolia and
+Robinhood Chain as examples. The old question 3, which asked whether
+Sepolia counts, asked something the criteria had already answered, and it
+was replaced by two sharper ones in `DECISIONS.md` O3 and O6: whether the
+prize reserved for Robinhood Chain accepts a testnet deployment, and
+whether the deployment requirement covers the product's entry point as well
+as the contract.
+
+**What it changes in the plan.** The deployment is no longer the open risk
+it was on December 15, and the USDG integration stops being a slide bullet
+and becomes a measurement, `DECISIONS.md` D45.
+
+## F26: The pre-trade page carried a modelled term that was wrong by three orders of magnitude, December 16, 2026
+
+The `Check` page estimated the cost of a trade as the pool's fee, plus a
+constant-product size impact term, plus a published excess percentile. The
+impact term was a planning approximation, and it was never checked against
+the measurement it sat next to.
+
+**What the check found.** In the deepest USDG pool, the USDG/USDC pool of
+Camelot V3 with a 1.01 million US dollar reserve and a fee of 9 to 12
+parts per million, a 10,000 US dollar trade was estimated at 193.47 basis
+points of cost: 193.373 basis points of "price impact" against 0.09 of fee.
+The measured excess shortfall of the same pool at the same size is 0.0151
+basis points, over 144 measured swaps. The estimate overstated the cost of
+that trade by a factor of about 1,840 (193.47 basis points against 0.11
+measured), and the impact term on its own was about 12,800 times the
+measured excess shortfall of the same pool at the same size. The page was
+live while it did so.
+
+**Why it matters more than a bug.** The whole argument of the project is
+that the numbers are measured. A page that adds a modelled term to a
+measured one is the one place where a judge can catch the project
+contradicting itself, and it would have been caught in the first minute of
+a demo.
+
+**What was done.** The impact term was removed and the estimate was rebuilt
+from measured curves only: the pool's fee, plus the measured excess
+shortfall of the swaps that pool executed at the selected notional size,
+over the committed archive, with the method of the index. When a pool has
+fewer than 30 measured swaps at a size, the market curve for the same size
+is used, and the published market headline is the last fallback. The page
+states which curve it used and how many swaps it holds. The rule is
+`DECISIONS.md` D46, the measurement is `scripts/pool_buckets.py`, and the
+file is `data/derived/pool_buckets.json`.
+
+**The check that would have caught it.** The market buckets of the new
+file are the published M2 buckets and its headline is the published M1
+distribution, so the measurement loop is the index's own; the test suite
+compares the file with the publication and the page with the file, and it
+fails if the page carries a modelled term that is not measured.
+
+## F27: Pending
 
 | Item | Expected date |
 |---|---|

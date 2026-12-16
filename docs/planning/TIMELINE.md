@@ -36,11 +36,13 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Dec 16 | Both testnet deployments live | The publication written on chain on both networks, read back and compared with the published numbers | P3.6 | Done, `0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D` on Arbitrum Sepolia and on the Robinhood Chain testnet, `DECISIONS.md` D40 |
 | Dec 16 | The literature review finds a commercial competitor | A second pass at the grey literature, the competitor named, and the construction measured rather than argued about | P2.5 | Done, `paper/references.md` R31, `DECISIONS.md` D39, `scripts/reference_sensitivity.py` |
 | Dec 16 | The collaboration issue opened | The measurement is in front of the team that owns the question, and the text as posted is part of the repository | P3.5 | Done, issue 208 in `flashbots/mev-research`, `docs/FLASHOBOTS-ISSUE.md` |
+| Dec 16 | USDG measured with the index's own method | The pools found by token address, the same fee treatment and arithmetic, the result published in the README, the paper, the page and a slide of the deck, and checked by a read-only script | P2.5 | Done, `data/derived/usdg_benchmark.json`, `DECISIONS.md` D45 |
+| Dec 16 | The pre-trade estimate rebuilt on measured curves | The constant-product term removed, the pool and size bucket curves measured over the archive, the page stating which curve it used | P3.1 | Done, `data/derived/pool_buckets.json`, `DECISIONS.md` D46 |
 | Dec 15 | The archive publishes what it costs | The size, the bytes a record costs, the rate of the chain and the day the threshold arrives are in every snapshot | P1.6 | Done, `DECISIONS.md` D31 |
 | Dec 15 | The literature review | Thirty references, every one verified against its publisher or its arXiv record, with the search method and its gaps stated | P2.5 | Done, `paper/references.md`, and it narrowed the novelty claim and withdrew two of them; the Dec 16 row adds the thirty-first and the third |
 | Dec 15 | The independent reimplementation request becomes a task | An input, an expected output, every precision rule written down, and a third implementation checking the package | P1.2 | Done, `docs/REPRODUCE-M1.md` and `data/repro/` |
 | Dec 17 | Scheduled collector live | Ten minute cycle, first week uninterrupted | P0.2, GitHub Actions quota | Running, the chain dispatches itself and the schedule is the backstop |
-| Dec 20 | Official rules questions answered | O1 to O4 closed in `DECISIONS.md` | Founder action | Open |
+| Dec 20 | Official rules questions answered | O1 to O4 and O6 closed in `DECISIONS.md` | Founder action | Open |
 | Dec 21 | M3 validated against a second implementation | Precision and recall reported | P1.2 | Open, the highest value contribution |
 | Jan 5 | M4 attribution check | The ordering proxy is bounded against a traced sample | P1.3 | Open |
 | Jan 10 | Seven days of continuous collection | No missing window larger than one cycle | P1.1 | Running, the chain has been alive since December 15 |
@@ -52,7 +54,7 @@ All dates 2027 unless marked. Source of truth for the hackathon: official Arbitr
 | Jan 26 | `Check` v1 usable | Three clicks to a result | P3.1 | Done, the page exists and its values are tested |
 | Jan 26 | FRP decision locked | O5 closed | P3.5 | Done on December 16, 2026 in the form the programme allows: the collaboration issue is open, and the proposal text waits in `docs/planning/FRP.md` for the programme to reopen |
 | Feb 1 | Demo script rehearsed twice | 90 seconds, no dead air | P3.2 | Open, the script is drafted in the README |
-| Feb 5 | Q&A bank complete | 17 hostile questions answered from memory | P3.3 | Open, the bank has 17 questions in `RANK-KIT.md` and needs a rehearsal with a stranger |
+| Feb 5 | Q&A bank complete | 19 hostile questions answered from memory | P3.3 | Open, the bank has 19 questions in `RANK-KIT.md` and needs a rehearsal with a stranger |
 | Feb 8 | Buildathon window opens | Workshops attended | P4.1 | Open |
 | Feb 15 | Second and third snapshots published | Continuity visible | P4.2 | Open |
 | Feb 18 | Paper v2 with workshop feedback | Public draft | P4.3 | Open |
@@ -85,6 +87,12 @@ The testnet wallet is funded and both deployments are live, so that task is
 closed. The addresses are in `HANDOFF.md` and in the README, and
 `python scripts/deploy.py --network <network> --verify-only` checks a
 deployment against the published numbers without sending anything.
+
+The published judging criteria answer the general deployment question: the
+project has to be deployed on an Arbitrum chain, and the page names
+Arbitrum Sepolia and Robinhood Chain among the examples. Both testnet
+deployments qualify under it, so the open questions are the reserved
+prizes and the entry point, not the deployment itself.
 
 ## Resource assumptions
 

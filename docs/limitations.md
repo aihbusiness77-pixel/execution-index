@@ -371,3 +371,30 @@ that another overlapping product or dataset exists and was not reached is
 higher than it was before that pass, and a reviewer who finds one has
 the standing to say so. The project would rather publish that gap than
 imply a completeness it cannot claim.
+
+## 15. The pre-trade estimate is an allowance from one publication window
+
+**What it prevents.** The `Check` page cannot tell a trader what a trade
+will cost right now. The quoted price is the pool mid left behind by the
+last Swap event observed in the published collection windows, and the
+execution allowance is the measured excess shortfall of the swaps that pool
+executed at that notional size, in that window. It is a planning
+allowance, not a quote and not a forecast.
+
+**What it affects.** Every number on the page. The allowance does not move
+until the next publication, a pool's fee can move with its tick, and the
+distribution the allowance comes from is the distribution of the past, not
+of the trade in front of the trader.
+
+**What the project does.** It says so on the page: the estimate is labelled
+an estimate everywhere it appears, the pool and the size bucket that the
+allowance was measured in are named next to it, the sample count is shown,
+and the fallback is stated when a pool has too few measured swaps at a size
+and the market curve for that size is used instead. There is no modelled
+price impact term beside the measured one, because a modelled term next to
+a measured one is the one place where the project could contradict itself:
+the constant-product allowance that the page carried until December 16,
+2026 overstated the cost of a 10,000 US dollar swap in the deepest USDG
+pool by a factor of about 1,840, and it was removed rather than defended.
+The curves are in `data/derived/pool_buckets.json`, they are pinned to the
+published windows, and `scripts/verify_pool_curves.py` regenerates them.

@@ -366,6 +366,63 @@ absolute gap, and a reader is entitled to know how much of the difference
 between two published numbers is the construction rather than the market.
 `DECISIONS.md` D39 records the decision.
 
+### 5.7 The USDG benchmark
+
+The buildathon prizes are paid in USDG, and a token the project claims to
+measure has to be measured by the same rule as every other token. The USDG
+pools are therefore selected by the USDG token address on Arbitrum One,
+`0x004b506865409877c9fa29bfb1eba929984b9bbc`, rather than by a name in a
+list, so the selection cannot drift with a renaming.
+
+`scripts/usdg_benchmark.py` runs the same reference price, the same fee
+treatment, the same exact arithmetic and the same pre-registered buckets
+over the published windows, on those pools only:
+
+| Pool | Fee tier in the window | Headline swaps | Median gross | Median excess | p90 excess | p99 excess |
+|---|---|---|---|---|---|---|
+| USDG / USDC, Camelot V3 | 9 to 12 ppm | 470 | 0.0938 bps | 0.0038 bps | 0.0326 | 0.1627 |
+| USDG / ARB, Camelot V3 | 1,373 to 2,582 ppm | 364 | 20.2130 bps | 4.5301 bps | 12.5086 | 27.0898 |
+| Both pools | | 834 | 0.1211 bps | 0.0251 bps | 7.4259 | 19.605 |
+
+The two pools differ by a factor of 1,192 in the median excess shortfall,
+for the same stablecoin, on the same chain, in the same window. Not one of
+the 470 swaps in the deep pool cost more than one basis point beyond the
+fee the pool published; in the thin pool 96.154% did.
+
+The analysis is dated and pinned to the windows it was written against, it
+is written to `data/derived/usdg_benchmark.json`, and
+`scripts/verify_usdg_benchmark.py` regenerates it and compares it, so the
+numbers quoted in the README, the paper and the page cannot drift away
+from the data.
+
+This is an addition to the method, not a change to it. No metric
+definition, threshold, filter or fee treatment changed, and no published
+number moved. `DECISIONS.md` D45 records the decision.
+
+### 5.8 The measured size curves the pre-trade estimate uses
+
+The `Check` page estimates the cost of a trade. An estimate that carries a
+modelled term beside a measured one is not an estimate the project can
+defend, so the page uses measured curves only.
+
+`scripts/pool_buckets.py` measures, for every pool and every pre-registered
+size bucket, the same excess shortfall the headline index measures, over
+the published windows. Its market buckets are the published M2 buckets and
+its market headline is the published M1 distribution, which is how the
+measurement loop is checked against the pipeline. The page uses the curve
+of the selected pool at the selected size when that curve holds at least 30
+measured swaps, the market curve for the same size otherwise, and the
+published market headline as the last fallback. It states which curve it
+used and how many swaps that curve holds.
+
+The analysis is pinned to the published windows and written to
+`data/derived/pool_buckets.json`;
+`scripts/verify_pool_curves.py` regenerates it and compares it.
+
+This is an addition to the method, not a change to it. No metric
+definition, threshold, filter or fee treatment changed, and no published
+number moved. `DECISIONS.md` D46 records the decision.
+
 ## 6. Known limitations, published not optional
 
 | Limitation | Consequence |
@@ -375,6 +432,7 @@ between two published numbers is the construction rather than the market.
 | No private order flow visibility | Off-chain venues and pre transaction order flow are invisible |
 | USD notional uses a public price source | Notional bucketing is approximate for volatile assets |
 | Venue inference is inferred from the transaction target | A share of swaps cannot be attributed to a named venue |
+| The pre-trade estimate uses the curves of one publication window | The allowance does not move until the next publication, and the quoted price is a snapshot mid rather than a live quote. Section 5.8 states the fallback rule |
 | Most Arbitrum swap flow uses unpublished private executors | The trader's own bound is not recoverable for the majority of swaps, which bounds the reach of M3 |
 | Collection starts in December 2026 | The dataset does not cover historical periods, so seasonal or regime effects are not visible |
 
@@ -397,6 +455,8 @@ between two published numbers is the construction rather than the market.
 | 2026-12-15 | Section 1.1 states the three research questions the metric set answers | The questions were already fixed with the metric set at the pre-registration commit and are implied by the paper's opening, but they were never written down in one place. A collaborator, a proposal or a judge should not have to infer them from five metric definitions. The section restates them and points at the metric that answers each one. No definition, threshold, filter, fee treatment or published number changed, and the pre-registration commit and its tag are unchanged |
 | 2026-12-16 | Section 5.6 publishes the reference price sensitivity, as a dated analysis pinned to the published windows | The closest published competitor measures against a minute oracle and publishes the median of the absolute per-fill gap, and a reader is entitled to know how much of the difference between two published numbers is the construction rather than the market. The same swaps, over the same windows, with the same arithmetic, were measured against the pool's own price at the start of the minute: the median absolute gap moves from 5.4100 to 8.5929 basis points, against a median excess shortfall of 0.4634. The analysis is an addition and it is pinned, so a later publication cannot move it. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 | 2026-12-16 | The figures state the span of the measurement window instead of the date the file was generated | The subtitle of every figure carried the generation timestamp of the summary, so a figure regenerated on a later day produced different bytes for exactly the same measurement, which is the opposite of what the reproducibility contract says. The label is now derived from the collection windows the measurement covers, and it reads 2026-12-14 to 2026-12-15. The three figures were regenerated and every number printed on them is unchanged |
+| 2026-12-16 | Section 5.7 publishes the USDG benchmark, as a dated analysis pinned to the published windows | The buildathon prizes are paid in USDG and the judging criteria give extra consideration to projects that integrate it, and a token that the project claims to measure has to be measured by the same rule as every other token. The pools are found by the USDG token address rather than by name, and the same reference price, fee treatment, exact arithmetic and pre-registered buckets are used: 834 headline USDG swaps, with a median excess shortfall of 0.0038 basis points in USDG/USDC against 4.5301 in USDG/ARB. The analysis is an addition and it is pinned. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
+| 2026-12-16 | The pre-trade estimate is rebuilt on measured curves, and the constant product size impact term is removed | The page estimated the cost of a trade as the fee, plus a constant-product planning allowance, plus a published excess percentile, and the allowance was never checked against the measurement it sat next to. In the deepest USDG pool it overstated the cost of a 10,000 US dollar trade by a factor of about 1,840, and the page was live while it did so. The estimate now uses the pool's fee and the measured excess shortfall of that pool at that notional size, over the committed archive, with the fallbacks and the sample counts stated on the page. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest, and the market buckets of the new file are the published M2 buckets while its headline is the published M1 distribution |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count

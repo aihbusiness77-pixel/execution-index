@@ -12,7 +12,7 @@ The first mention in any document or spoken introduction carries the qualifier "
 
 The word "first" is not in the sentence. The claim of priority was withdrawn on December 16, 2026 when the literature review found a commercial competitor that publishes execution quality on Arbitrum, and a judge who reads the review will see the withdrawal. The properties are what can be defended: the fee separated on every row, the reference price reconstructed from the chain, the method fixed before the numbers, the swaps nobody can attribute included, and the whole thing free and reproducible offline.
 
-## 2. Deck outline (six slides, no more)
+## 2. Deck outline (seven slides, no more)
 
 | Slide | Title | Content |
 |---|---|---|
@@ -21,9 +21,14 @@ The word "first" is not in the sentence. The claim of priority was withdrawn on 
 | 3 | The numbers | Three numbers only: the median excess shortfall of 0.4634 bps, the tail at 128.4183 bps, and the fact that 22.509% of swaps pay more than a basis point beyond the published fee. Units and windows on every number. |
 | 4 | The method | Reference price reconstruction, fee read on chain, validation against an independent source, one command to reproduce. |
 | 5 | Where it breaks | The size curve, the trader's own protection, and the venue comparison. This is the actionable part. |
-| 6 | What happens next | Live daily snapshot, open dataset, the tool, the roadmap, the milestones. |
+| 6 | The same token, two pools | USDG measured with the index's own method: 0.0038 bps in USDG/USDC against 4.5301 bps in USDG/ARB, a factor of 1,192 for the same stablecoin in the same window. The judging criteria give extra consideration for USDG integration, so this is a measured integration, not a mention. |
+| 7 | What happens next | Live daily snapshot, open dataset, the tool, the roadmap, the milestones. |
 
 Rules for the deck: no more than six words per bullet, no emoji, one number per line, every number annotated with its window.
+
+The deck had six slides until December 16, 2026. The seventh was added
+because the judging criteria name USDG and the measurement was done by
+then, so it carries a slide rather than a bullet.
 
 ## 3. Demo script (90 seconds, three clicks)
 
@@ -31,11 +36,12 @@ Rules for the deck: no more than six words per bullet, no emoji, one number per 
 |---|---|---|
 | 0:00 | Title frame | Execution Index. Quoted price versus realized price, measured. |
 | 0:08 | Show the dataset header | 174,030 swaps, 39 pools, forty three collection windows, public chain data, one command to reproduce. |
-| 0:20 | Show the headline table | Median 0.4634 bps excess, p90 1.7922, p99 7.0071, and the tail, with units. |
-| 0:35 | Open `Check` | Token pair and amount entered. |
-| 0:45 | Show reference versus realized | The price the pool was at, the price the swap got, the difference in bps. |
-| 1:00 | Change the amount | The impact term changes with size. This is the part people understand immediately. |
-| 1:15 | Show the protection finding | 1.441% of swaps have a recoverable trader's bound. The rest is private executors. |
+| 0:18 | Show the headline table | Median 0.4634 bps excess, p90 1.7922, p99 7.0071, and the tail, with units. |
+| 0:30 | Show the USDG benchmark | The same stablecoin, two pools, a factor of 1,192 in the median excess shortfall. |
+| 0:42 | Open `Check` | Token pair and amount entered. |
+| 0:52 | Show reference versus realized | The price the pool was at, the price the swap got, the difference in bps. |
+| 1:05 | Change the amount | The measured allowance changes with size, and the page says which pool and size bucket it used. |
+| 1:18 | Show the protection finding | 1.441% of swaps have a recoverable trader's bound. The rest is private executors. |
 | 1:30 | Close | The daily snapshot is public. The method is public. Run it yourself. |
 
 No dead air. No narration that is not pointing at a number.
@@ -45,7 +51,7 @@ that one, not this table.
 
 ## 4. Judge Q&A bank
 
-Seventeen hostile questions, each with a short answer.
+Nineteen hostile questions, each with a short answer.
 
 | Question | Answer |
 |---|---|---|
@@ -64,6 +70,8 @@ Seventeen hostile questions, each with a short answer.
 | What is the roadmap after the hackathon? | Daily public snapshots, venue coverage extension, the `Check` tool on Arbitrum One and Robinhood Chain, and the measurement raised in the Flashbots research repository on the same dataset. |
 | What would you do with the grant money? | Extend the pool universe to the tail and to other venues, add the venue recommendation to `Check`, and fund a second monitored pool set on Robinhood Chain. The spend is published with the snapshots. |
 | Has somebody already measured this? | Yes, and we say so. Adams and colleagues measured what a DEX swap costs on two Ethereum pools, there is published work comparing execution across layer two chains and measuring MEV on Arbitrum over years, and there is a commercial product called ClearTrace that publishes execution quality on Arbitrum as a dataset with a DOI and a scorecard per edition. The review is in `paper/references.md`, with thirty-one references. We do not claim the question is new, and we name the competitor in the paper. What differs is checkable: per-swap rows rather than medians, the fee separated on every row, the reference price reconstructed from the chain instead of an oracle, the method fixed before the numbers, and the swaps nobody can attribute included. We also measured the difference between the two constructions rather than arguing about it: changing only the reference moves the median gap by more than the median excess shortfall the index reports. |
+| How does `Check` estimate the cost? Is it a simulation or a made up curve? | Neither. It is the same measurement, read per pool and per notional size bucket: the pool's fee, plus the measured excess shortfall of the swaps that pool executed at that size, over the published archive. There is no modelled price impact term, because the size effect is inside the measurement. The page states which curve it used and how many swaps that curve holds. |
+| The USDG benchmark is a sponsor slide. Is it a real integration? | It is a measurement with the same method, the same fee treatment and the same arithmetic as the headline, published in the README, the paper and the page, and reproducible with one command. The pools are found by the USDG token address rather than by name. Two pools, 834 headline USDG swaps, and a factor of 1,192 between them: 0.0038 basis points in USDG/USDC against 4.5301 in USDG/ARB. |
 | Your own second implementation does not convince me, because you wrote both. | Correct, and we label it as an internal cross check everywhere it appears. So we wrote the task down: one pool, one block range, the input data, the expected output, and every precision rule, in `docs/REPRODUCE-M1.md`. A pull request with a diff is worth more to us than one without, and a test in the suite holds a third implementation written with exact rational arithmetic. |
 | One window of one day on 47 pools is not a study. | It is a bootstrap, and the paper says so. What makes it more than a sample is that the collection is continuous and the method is fixed: the series is still running, every publication is pinned to the windows it was computed from, and the coverage section of every snapshot says which blocks were measured and which were missed. The series, not the first window, is the artifact. |
 
@@ -75,7 +83,7 @@ Content, in this order:
 2. The dataset is a measurement of Arbitrum's own users, published weekly and open.
 3. `Check` gives Arbitrum users a way to see execution cost before signing, and is usable by any wallet or aggregator as an open source component.
 4. Roadmap with dated milestones, which is the currency of the milestone based payout structure.
-5. USDG: the snapshot and the tool settle nothing today, but the deployment includes a USDG denominated reference path for the benchmark, so the integration is real and visible. If USDG liquidity on the target pools is insufficient at build time, this bullet is removed rather than faked.
+5. USDG: we measure USDG execution with the same method, the same fee treatment and the same arithmetic as the headline, and we publish the result. Two USDG pools in the universe, 834 headline USDG swaps, and the two pools disagree by a factor of 1,192: a median excess shortfall of 0.0038 basis points in USDG/USDC against 4.5301 in USDG/ARB. `Check` prices USDG against the curve measured in its own pool. If USDG liquidity on the target pools is insufficient at build time, this bullet is removed rather than faked.
 
 Bullet 1 is a claim about the state of the world, so it is used only if
 the deployment has happened and the addresses are in the README. If the
@@ -124,7 +132,7 @@ presentation, with a public repository.
 | Item | State |
 |---|---|
 | Project name and tagline match the kit | Done |
-| Deck, six slides, English, no emoji | Done, `DECK.md`, with speaker notes and a test that checks its numbers against the summary |
+| Deck, seven slides, English, no emoji | Done, `DECK.md`, with speaker notes and a test that checks its numbers against the summary |
 | Demo video, 90 seconds, uploaded | Not started, script is in `README.md` section 12 |
 | Live public URL for the snapshot | Done, `github.com/aihbusiness77-pixel/execution-index`, with a release per publication |
 | Live public URL for the tool | Done, `https://aihbusiness77-pixel.github.io/execution-index/`, published from the repository by GitHub Pages |

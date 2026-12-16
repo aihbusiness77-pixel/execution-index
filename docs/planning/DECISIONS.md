@@ -60,6 +60,7 @@ Status values: `LOCKED`, `OPEN`, `SUPERSEDED`.
 - Status: LOCKED
 - M1 execution shortfall versus pre-swap mid, net of the disclosed pool fee.
 - M2 shortfall by trade size bucket, which produces the price impact curve used by `Check`.
+- Correction, December 16, 2026: `Check` estimates from the measured size curves, per pool and per bucket, and no longer carries a modelled price impact term, so the phrase "price impact curve" is now a misnomer for what M2 feeds the tool. M2 itself did not change. See `DECISIONS.md` D46 at the repository root.
 - M3 slippage limit hit rate, decoded from `amountOutMin` in calldata, with the realised loss in bps.
 - M4 intra-block ordering effect, an adverse selection proxy, with its limitations stated.
 - M5 per venue comparison across routers and direct pool routes.

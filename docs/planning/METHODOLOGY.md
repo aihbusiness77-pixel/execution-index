@@ -34,6 +34,8 @@ Definition: M1 bucketed by notional value of the swap, buckets chosen as powers 
 
 Purpose: produces the price impact curve, which is the input to `Check`. This is the metric that turns the project from a report into a tool.
 
+Correction, December 16, 2026: `Check` no longer carries a modelled price impact term. It estimates from the measured size curves, per pool and per bucket, so the phrase "price impact curve" is now a misnomer for what M2 feeds the tool. The method of M2 itself did not change. See `DECISIONS.md` D46 at the repository root.
+
 ### M3: Slippage limit hit rate
 
 Definition: share of swaps that landed exactly on the trader's `amountOutMinimum`, and the distribution of realised shortfall for that subset.

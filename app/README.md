@@ -42,13 +42,14 @@ drifted away from the data is not published.
 
 ## The estimate model
 
-The model is deliberately small and is stated on the page itself.
+The model is deliberately small and is stated on the page itself. Every
+number in it is measured.
 
 ```
 gross shortfall estimate
-    = fee tier
-    + constant-product size impact
-    + selected published excess percentile
+    = the pool's fee
+    + the measured excess shortfall of that pool at that notional size,
+      at the selected percentile
 
 expected headroom
     = slippage tolerance in basis points
@@ -58,22 +59,26 @@ expected headroom
 - **The quoted price** is the selected pool's mid from the published raw
   window, at the block of the last observed Swap event in that pool. It is
   a static snapshot reference, not a live quote.
-- **The fee tier** comes from the pool's on-chain `fee()` value, converted
-  from parts per million to basis points by dividing by one hundred.
-- **The price impact** is a constant-product planning allowance. Half of
-  the pool's published total USD reserve is assigned to each side, giving
-  an input-side reserve `R`, and the price move is
-  `10000 * trade / (R + trade)` basis points. It rises with size and
-  approaches 10,000 basis points.
-- **The published excess percentile** is the median, p90 or p99 of the
-  excess shortfall beyond the disclosed fee, from
-  `data/derived/summary.json`.
+- **The fee** is what the pool charged in the measured swaps. For a pool
+  whose fee is fixed that is the tier it publishes, from `data/pools.json`.
+  For a pool whose fee moves with the tick it is the median fee the pool
+  actually charged, because that is the fee the measured allowance is net
+  of. Either way it is converted from parts per million to basis points by
+  dividing by one hundred.
+- **The measured allowance** is the median, p90 or p99 of the excess
+  shortfall beyond that fee, for the swaps that pool executed at the
+  selected notional size, measured over the committed archive with the
+  method of the index. It comes from `data/derived/pool_buckets.json`.
 
-The published excess profile already embeds impact observed in the
-snapshot, so adding an explicit size term can double-count some of the
-size effect. That is stated on the page. The model is a planning
-allowance, not a causal decomposition, and it is labelled as an estimate
-everywhere it appears.
+There is no modelled price impact term. The size effect is inside the
+measurement, because the measurement buckets swaps by size. When a pool has
+fewer than 30 measured swaps at a size, the market curve for the same size
+is used; when that is too thin as well, the published market headline is
+used. The page says which curve it used and how many swaps it holds, next
+to every number it shows.
+
+The model is a planning allowance, not a causal decomposition, and it is
+labelled as an estimate everywhere it appears.
 
 ## Where the numbers come from
 
@@ -85,6 +90,8 @@ artifacts:
 |---|---|
 | Excess percentiles (median, p90, p99) | `data/derived/summary.json`, M1 `excess_beyond_disclosed_fee` |
 | Threshold shares | `data/derived/summary.json`, M1 `excess_threshold_shares_pct` |
+| Measured size curves, per pool and per bucket | `data/derived/pool_buckets.json`, written into the page by `scripts/sync_app.py` |
+| The USDG benchmark table | `data/derived/usdg_benchmark.json`, written into the page by `scripts/sync_app.py` |
 | Pool addresses, fee tiers, reserves, token pairs | `data/pools.json` |
 | Pool mids | The last observed `sqrtPriceX96` per pool in the published collection windows |
 | Token prices | `data/prices.json` |

@@ -21,15 +21,16 @@ copied number goes stale the moment the collector commits a window.
 | The published snapshot, the row table, the release asset | Published and checked | Nothing |
 | The publication of the whole series | Published as `2026-12-15T095811Z`, 43 windows, 439,124 blocks, 174,030 swaps, its own release and an immutable row table | Nothing |
 | The paper, the deck, the figures, the `Check` page | Written, and every number in them is checked by the test suite | Nothing |
+| The USDG benchmark and the measured size curves the page estimates from | Measured over the committed archive, pinned to the published windows, published in the README, the paper and the page, and checked by two read-only scripts | Nothing |
 | The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
 | The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
 | The Buildathon registration | Not done | An account (H2) |
-| The four official questions | Not asked | A person in the Arbitrum Discord (H3) |
+| The five official questions | Not asked | A person in the Arbitrum Discord (H3) |
 | The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
 | The demo video | Scripted | A voice (H5) |
 
 Two things need a person today, and both are small: register for the
-Buildathon (H2), and ask the four questions in the Arbitrum Discord (H3).
+Buildathon (H2), and ask the five questions in the Arbitrum Discord (H3).
 
 The order that unblocks the most work is H2 first, then H3. The
 deployment (H4) is done, so what a judge can see on the day no longer
@@ -120,10 +121,10 @@ address for the questions of H3 is `openhouse@arbitrum.foundation`.
 
 Record the registration confirmation in `docs/planning/FINDINGS.md`.
 
-## H3. Ask the four official questions
+## H3. Ask the official questions
 
-Four questions in `DECISIONS.md` (O1 to O4) are unanswered and each one
-changes the submission strategy. They are listed in the Arbitrum Open
+Five questions in `DECISIONS.md` (O1 to O4 and O6) are unanswered and each
+one changes the submission strategy. They are listed in the Arbitrum Open
 House channels and at the workshops.
 
 The text to send is written down and ready to copy, in
@@ -135,10 +136,16 @@ Discord.
 |---|---|---|
 | O1 | May a project enter more than one category, and does that affect the ranking? | Decides whether the Promising Products track is a second shot or a distraction. |
 | O2 | Does one submission win one prize, or can it win several? | Decides whether to submit one entry or several. |
-| O3 | Does deploying on Arbitrum Sepolia count as the deployment requirement, or is mainnet required? | Decides whether the two testnet deployments are enough. |
+| O3 | Does the prize reserved for Robinhood Chain accept a Robinhood Chain testnet deployment, or does it need mainnet? | Decides whether the existing deployment is enough for one of the three prizes. |
 | O4 | Are travel costs covered for the Founder House award? | The Founder House is worth $235K and the founder cannot travel. If travel is covered, the calculus changes completely. |
+| O6 | Does the deployment requirement mean the product's user-facing entry point, or is a published contract enough? | Decides how much of the remaining time goes to the front end. |
 
 O4 is the highest value question in the list. Ask it first.
+
+The general deployment requirement is not a question any more. The published
+judging criteria say: "Your project must be deployed on an Arbitrum chain to
+qualify. For example: Arbitrum Sepolia, Arbitrum One, Robinhood Chain, or
+others." The two testnet deployments qualify under it.
 
 Ask them in the Arbitrum Discord, where the organisers are active, and
 record the answers with the date in `docs/planning/DECISIONS.md`.

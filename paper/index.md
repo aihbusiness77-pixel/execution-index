@@ -787,6 +787,50 @@ that the two numbers are not comparable by construction, that the largest
 single difference between them is the reference price, and that the
 remaining differences are named rather than waved at.
 
+## 5.10 The USDG benchmark
+
+USDG is Paxos's Global Dollar. It is the unit the buildathon prizes are
+paid in, and it is the stablecoin a user of this index is most likely to
+trade against a dollar. The same measurement, run on the two USDG pools of
+the frozen universe, shows what the same stablecoin costs in two different
+venues.
+
+The pools are selected by the USDG token address on Arbitrum One,
+`0x004b506865409877c9fa29bfb1eba929984b9bbc`, rather than by a name in a
+list, so the selection cannot drift with a renaming. In the published
+windows USDG traded 1,672 times; 834 of those swaps are at or above the 100
+US dollar notional floor, which is 0.731% of the 114,125 headline swaps.
+
+| Pool | Fee tier in the window | Headline swaps | Median gross | Median excess | p90 excess | p99 excess | Max excess |
+|---|---|---|---|---|---|---|---|
+| USDG / USDC, Camelot V3 | 9 to 12 ppm | 470 | 0.0938 bps | 0.0038 bps | 0.0326 | 0.1627 | 0.2356 |
+| USDG / ARB, Camelot V3 | 1,373 to 2,582 ppm | 364 | 20.2130 bps | 4.5301 bps | 12.5086 | 27.0898 | 44.9082 |
+| Both pools | | 834 | 0.1211 bps | 0.0251 bps | 7.4259 | 19.605 | 44.9082 |
+
+The two pools differ by three orders of magnitude in the median excess
+shortfall: 0.0038 basis points in the deep pool against 4.5301 in the thin
+one, a factor of 1,192 for the same stablecoin. Not one of the 470 swaps in
+the deep pool cost more than one basis point beyond the fee the pool
+published. In the thin pool 96.154% of the swaps cost more than one basis
+point beyond the fee, 42.308% cost more than five, and 15.385% cost more
+than ten.
+
+Two things follow. First, the venue is the decision, and the index makes
+the price of that decision measurable: the same asset, the same chain, the
+same window, a factor of 1,192 in the median cost of the same trade.
+Second, the aggregate hides it. The combined median excess of 0.0251 basis
+points across the 834 headline USDG swaps describes a stablecoin that is
+nearly free, and that number belongs to a set in which 56.4% of the swaps
+came from the deep pool and 43.6% from the thin one.
+
+The benchmark is a dated, pinned analysis, not a change to the published
+metric. It is computed by `scripts/usdg_benchmark.py`, checked by
+`scripts/verify_usdg_benchmark.py`, and stored in
+`data/derived/usdg_benchmark.json`. It uses the same reference price, the
+same fee treatment, the same exact arithmetic and the same pre-registered
+buckets as the headline, so its numbers are comparable with the ones above
+by construction.
+
 # 6. Threats to validity
 
 | Threat | Consequence and handling |

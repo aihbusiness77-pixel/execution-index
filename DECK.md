@@ -2,12 +2,17 @@
 
 ## Deck
 
-Six slides, for a three minute presentation. English only, no emoji. Every
+Seven slides, for a three minute presentation. English only, no emoji. Every
 number carries its window. One number per line.
 
 The spoken version of this deck is in the speaker notes under each slide.
 The ninety second demo script, which is a different artifact, is in
 [`README.md`](README.md) section 12.
+
+The deck had six slides until December 16, 2026. The judging criteria give
+extra consideration to projects that integrate Paxos's USDG, and by then
+the project had measured USDG with the index's own method, so the
+measurement earns a slide of its own rather than a bullet.
 
 ---
 
@@ -177,7 +182,46 @@ Speaker notes:
 
 ---
 
-## Slide 6. What happens next
+## Slide 6. The same token, two pools
+
+**USDG measured with the index's own method.**
+
+- USDG/USDC, Camelot V3: 0.0038 bps
+- USDG/ARB, Camelot V3: 4.5301 bps
+- Median excess shortfall, beyond the fee
+- USDG/USDC fee: 9 to 12 ppm
+- USDG/ARB fee: 1,373 to 2,582 ppm
+- 834 headline swaps, two pools
+- Pools found by token address
+
+Series: 2026-12-15T095811Z, the same windows as the headline.
+
+Speaker notes:
+
+> The prizes are paid in USDG, and the judging criteria give extra
+> consideration to projects that integrate it, so we did not mention USDG.
+> We measured it, with the same method, the same fee treatment and the same
+> exact arithmetic as the headline, and we published the result.
+>
+> The pools are found by the USDG token address rather than by a name, so
+> the selection cannot drift with a renaming. In the deep pool, USDG/USDC,
+> the median swap costs zero point zero zero three eight basis points more
+> than the fee. In the thin pool, USDG/ARB, it costs four point five three
+> zero one. Same token, same chain, same window: a factor of one thousand
+> one hundred and ninety two.
+>
+> Not one of the four hundred and seventy swaps in the deep pool cost more
+> than one basis point beyond the fee the pool published. In the thin pool,
+> more than ninety six percent did.
+>
+> That is the point of an index rather than a quote screen. Choosing the
+> pool is the decision the trader actually makes, and the index makes the
+> price of that decision measurable. `Check` prices USDG against the curve
+> measured in its own pool, not against the market median.
+
+---
+
+## Slide 7. What happens next
 
 **Daily snapshots, open data, one tool.**
 
@@ -196,9 +240,10 @@ Speaker notes:
 >
 > Check is the tool: a static page that shows what a trade is likely to
 > cost, in basis points, before it is signed. No backend, no account, no
-> custody. It reads the published distribution, so it cannot drift away
-> from the measurement. It is published on GitHub Pages, so the address in
-> this deck opens the tool rather than a screenshot of it.
+> custody. It reads the published distribution, measured per pool and per
+> trade size, so it cannot drift away from the measurement. It is published
+> on GitHub Pages, so the address in this deck opens the tool rather than a
+> screenshot of it.
 >
 > The publication also goes on chain. A contract carries the numbers, the
 > digest of the snapshot they came from and the pool table, and every
@@ -228,10 +273,10 @@ Speaker notes:
 
 | Rule | Where it is enforced |
 |---|---|
-| No more than six slides | This file has exactly six |
+| No more than seven slides | This file has exactly seven, and the seventh was added with a reason, on December 16, 2026 |
 | No more than six words per bullet | Every bullet above |
-| One number per line | Slides 3 and 5 |
-| Every number carries its window | The window line under slide 3, the tag under slide 4 |
+| One number per line | Slides 3, 5 and 6 |
+| Every number carries its window | The window line under slide 3, the tag under slide 4, the series line under slide 6 |
 | No emoji, no marketing adjectives | `tests/test_documents.py` checks the README and the paper for banned words, and no emoji |
 | Every number matches the published summary | `tests/test_documents.py` checks the README and the paper; this deck is checked by the same rule when it is copied into the submission |
 
@@ -247,5 +292,7 @@ Speaker notes:
 | 1.441% coverage, 69.482% exhausted | `data/derived/summary.json`, `M3` |
 | 0.4531 and 0.4983 bps by size | `data/derived/summary.json`, `M2` |
 | 85.434% classified venues | `data/derived/summary.json`, `M5` |
+| 0.0038 and 4.5301 bps for the two USDG pools | `data/derived/usdg_benchmark.json` |
+| 834 headline USDG swaps, 9 to 12 ppm against 1,373 to 2,582 ppm | `data/derived/usdg_benchmark.json` |
 | 174,069 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
 | Commit `3f2c4ec`, tag `pre-registration` | `git show pre-registration` |

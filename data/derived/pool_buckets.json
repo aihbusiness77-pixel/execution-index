@@ -1,0 +1,2071 @@
+{
+  "definition": {
+    "arithmetic": "exact rational, rounded once at the end",
+    "buckets": {
+      "100_1k": "from 100 to 1,000 US dollars",
+      "10k_100k": "from 10,000 to 100,000 US dollars",
+      "1k_10k": "from 1,000 to 10,000 US dollars",
+      "over_100k": "above 100,000 US dollars"
+    },
+    "excess_shortfall": "the gross shortfall minus that disclosed fee",
+    "fee": "the fee the pool charged at the block of the swap, read on chain",
+    "headline": "every swap at or above the floor, all sizes together",
+    "percentile": "nearest rank, the same rule the headline index uses",
+    "realized_price": "the swap event amounts, as an exact integer ratio",
+    "reference_price": "the price the previous swap in the same pool left behind"
+  },
+  "floor_usd": 100.0,
+  "market": {
+    "100_1k": {
+      "fee_ppm_max": 3000,
+      "fee_ppm_min": 9,
+      "max_excess_bps": 128.4183,
+      "median_excess_bps": 0.4531,
+      "median_fee_bps": 5.0,
+      "median_gross_bps": 5.367,
+      "n": 94953,
+      "p90_excess_bps": 1.8212,
+      "p90_gross_bps": 6.6815,
+      "p99_excess_bps": 7.1053,
+      "p99_gross_bps": 33.3814
+    },
+    "10k_100k": {
+      "fee_ppm_max": 500,
+      "fee_ppm_min": 9,
+      "max_excess_bps": 23.2659,
+      "median_excess_bps": 0.8038,
+      "median_fee_bps": 5.0,
+      "median_gross_bps": 5.7952,
+      "n": 593,
+      "p90_excess_bps": 5.1368,
+      "p90_gross_bps": 10.1368,
+      "p99_excess_bps": 12.3621,
+      "p99_gross_bps": 17.3621
+    },
+    "1k_10k": {
+      "fee_ppm_max": 3000,
+      "fee_ppm_min": 9,
+      "max_excess_bps": 69.7511,
+      "median_excess_bps": 0.4983,
+      "median_fee_bps": 5.0,
+      "median_gross_bps": 5.4661,
+      "n": 18563,
+      "p90_excess_bps": 1.5841,
+      "p90_gross_bps": 6.502,
+      "p99_excess_bps": 4.9627,
+      "p99_gross_bps": 9.9515
+    },
+    "over_100k": {
+      "fee_ppm_max": 500,
+      "fee_ppm_min": 9,
+      "max_excess_bps": 53380.7357,
+      "median_excess_bps": 0.0716,
+      "median_fee_bps": 0.09,
+      "median_gross_bps": 0.1616,
+      "n": 16,
+      "p90_excess_bps": 3427.746,
+      "p90_gross_bps": 3432.746,
+      "p99_excess_bps": 53380.7357,
+      "p99_gross_bps": 53385.7357
+    }
+  },
+  "market_headline": {
+    "fee_ppm_max": 3000,
+    "fee_ppm_min": 9,
+    "max_excess_bps": 53380.7357,
+    "median_excess_bps": 0.4634,
+    "median_fee_bps": 5.0,
+    "median_gross_bps": 5.3804,
+    "n": 114125,
+    "p90_excess_bps": 1.7922,
+    "p90_gross_bps": 6.6602,
+    "p99_excess_bps": 7.0071,
+    "p99_gross_bps": 32.988
+  },
+  "min_samples": 30,
+  "pools": {
+    "0x05477c22a5349cee601500da0489dad137fd6bfa": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 36.9203,
+          "median_excess_bps": 13.0695,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 43.0695,
+          "n": 16,
+          "p90_excess_bps": 25.5053,
+          "p90_gross_bps": 55.5053,
+          "p99_excess_bps": 36.9203,
+          "p99_gross_bps": 66.9203
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 36.9203,
+        "median_excess_bps": 13.0695,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 43.0695,
+        "n": 16,
+        "p90_excess_bps": 25.5053,
+        "p90_gross_bps": 55.5053,
+        "p99_excess_bps": 36.9203,
+        "p99_gross_bps": 66.9203
+      },
+      "name": "USDC / UNI 0.3%"
+    },
+    "0x076994463d511adbe0c113b93dcb084a839b0d80": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 7.527,
+          "median_excess_bps": 2.6219,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 32.6219,
+          "n": 13,
+          "p90_excess_bps": 6.2713,
+          "p90_gross_bps": 36.2713,
+          "p99_excess_bps": 7.527,
+          "p99_gross_bps": 37.527
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 46.3166,
+          "median_excess_bps": 28.9859,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 58.9859,
+          "n": 3,
+          "p90_excess_bps": 46.3166,
+          "p90_gross_bps": 76.3166,
+          "p99_excess_bps": 46.3166,
+          "p99_gross_bps": 76.3166
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 46.3166,
+        "median_excess_bps": 2.6776,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 32.6776,
+        "n": 16,
+        "p90_excess_bps": 28.9859,
+        "p90_gross_bps": 58.9859,
+        "p99_excess_bps": 46.3166,
+        "p99_gross_bps": 76.3166
+      },
+      "name": "EVA / WBTC 0.3%"
+    },
+    "0x09328be718d89228a985471bb470988a34d0b162": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 12,
+          "fee_ppm_min": 9,
+          "max_excess_bps": 0.0024,
+          "median_excess_bps": 0.0002,
+          "median_fee_bps": 0.09,
+          "median_gross_bps": 0.0902,
+          "n": 108,
+          "p90_excess_bps": 0.0009,
+          "p90_gross_bps": 0.091,
+          "p99_excess_bps": 0.0018,
+          "p99_gross_bps": 0.1211
+        },
+        "10k_100k": {
+          "fee_ppm_max": 12,
+          "fee_ppm_min": 9,
+          "max_excess_bps": 0.1562,
+          "median_excess_bps": 0.0151,
+          "median_fee_bps": 0.09,
+          "median_gross_bps": 0.1051,
+          "n": 144,
+          "p90_excess_bps": 0.0457,
+          "p90_gross_bps": 0.1429,
+          "p99_excess_bps": 0.1059,
+          "p99_gross_bps": 0.1959
+        },
+        "1k_10k": {
+          "fee_ppm_max": 12,
+          "fee_ppm_min": 9,
+          "max_excess_bps": 0.2007,
+          "median_excess_bps": 0.0035,
+          "median_fee_bps": 0.09,
+          "median_gross_bps": 0.0935,
+          "n": 208,
+          "p90_excess_bps": 0.01,
+          "p90_gross_bps": 0.1,
+          "p99_excess_bps": 0.1862,
+          "p99_gross_bps": 0.2762
+        },
+        "over_100k": {
+          "fee_ppm_max": 9,
+          "fee_ppm_min": 9,
+          "max_excess_bps": 0.2356,
+          "median_excess_bps": 0.0595,
+          "median_fee_bps": 0.09,
+          "median_gross_bps": 0.1495,
+          "n": 10,
+          "p90_excess_bps": 0.0882,
+          "p90_gross_bps": 0.1782,
+          "p99_excess_bps": 0.2356,
+          "p99_gross_bps": 0.3256
+        }
+      },
+      "fee_ppm": [
+        9,
+        12
+      ],
+      "headline": {
+        "fee_ppm_max": 12,
+        "fee_ppm_min": 9,
+        "max_excess_bps": 0.2356,
+        "median_excess_bps": 0.0038,
+        "median_fee_bps": 0.09,
+        "median_gross_bps": 0.0938,
+        "n": 470,
+        "p90_excess_bps": 0.0326,
+        "p90_gross_bps": 0.1257,
+        "p99_excess_bps": 0.1627,
+        "p99_gross_bps": 0.2762
+      },
+      "name": "USDG / USDC 0.001%"
+    },
+    "0x0e4831319a50228b9e450861297ab92dee15b44f": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 1.1806,
+          "median_excess_bps": 0.3818,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.3818,
+          "n": 14251,
+          "p90_excess_bps": 0.6071,
+          "p90_gross_bps": 5.6071,
+          "p99_excess_bps": 0.8739,
+          "p99_gross_bps": 5.8739
+        },
+        "10k_100k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 21.7919,
+          "median_excess_bps": 9.4126,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 14.4126,
+          "n": 2,
+          "p90_excess_bps": 21.7919,
+          "p90_gross_bps": 26.7919,
+          "p99_excess_bps": 21.7919,
+          "p99_gross_bps": 26.7919
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 9.4105,
+          "median_excess_bps": 1.027,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 6.027,
+          "n": 1955,
+          "p90_excess_bps": 2.1034,
+          "p90_gross_bps": 7.1034,
+          "p99_excess_bps": 4.4424,
+          "p99_gross_bps": 9.4424
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 21.7919,
+        "median_excess_bps": 0.4059,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 5.4059,
+        "n": 16208,
+        "p90_excess_bps": 0.8191,
+        "p90_gross_bps": 5.8191,
+        "p99_excess_bps": 2.237,
+        "p99_gross_bps": 7.237
+      },
+      "name": "USDC / WBTC 0.05%"
+    },
+    "0x135e49cc315fed87f989e072ee11132686cf84f3": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 41.9376,
+          "median_excess_bps": 5.9671,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 35.9671,
+          "n": 197,
+          "p90_excess_bps": 10.6811,
+          "p90_gross_bps": 40.6811,
+          "p99_excess_bps": 40.4295,
+          "p99_gross_bps": 70.4295
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 69.7511,
+          "median_excess_bps": 69.7511,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 99.7511,
+          "n": 1,
+          "p90_excess_bps": 69.7511,
+          "p90_gross_bps": 99.7511,
+          "p99_excess_bps": 69.7511,
+          "p99_gross_bps": 99.7511
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 69.7511,
+        "median_excess_bps": 5.9671,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 35.9671,
+        "n": 198,
+        "p90_excess_bps": 10.9789,
+        "p90_gross_bps": 40.9789,
+        "p99_excess_bps": 41.9376,
+        "p99_gross_bps": 71.9376
+      },
+      "name": "USDC / GMX 0.3%"
+    },
+    "0x1aeedd3727a6431b8f070c0afaa81cc74f273882": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 16.7831,
+          "median_excess_bps": 3.221,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 33.221,
+          "n": 462,
+          "p90_excess_bps": 7.1467,
+          "p90_gross_bps": 37.1467,
+          "p99_excess_bps": 14.0999,
+          "p99_gross_bps": 44.0999
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 55.2172,
+          "median_excess_bps": 22.8713,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 52.8713,
+          "n": 7,
+          "p90_excess_bps": 55.2172,
+          "p90_gross_bps": 85.2172,
+          "p99_excess_bps": 55.2172,
+          "p99_gross_bps": 85.2172
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 55.2172,
+        "median_excess_bps": 3.2463,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 33.2463,
+        "n": 469,
+        "p90_excess_bps": 7.5256,
+        "p90_gross_bps": 37.5256,
+        "p99_excess_bps": 19.527,
+        "p99_gross_bps": 49.527
+      },
+      "name": "GMX / WETH 0.3%"
+    },
+    "0x263f7b865de80355f91c00dfb975a821effbea24": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 26.2469,
+          "median_excess_bps": 8.1708,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 13.1708,
+          "n": 148,
+          "p90_excess_bps": 16.9093,
+          "p90_gross_bps": 21.9093,
+          "p99_excess_bps": 24.4183,
+          "p99_gross_bps": 29.4183
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 26.2469,
+        "median_excess_bps": 8.1708,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 13.1708,
+        "n": 148,
+        "p90_excess_bps": 16.9093,
+        "p90_gross_bps": 21.9093,
+        "p99_excess_bps": 24.4183,
+        "p99_gross_bps": 29.4183
+      },
+      "name": "AAVE / WETH 0.05%"
+    },
+    "0x2f5e87c9312fa29aed5c179e456625d79015299c": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 0.0846,
+          "median_excess_bps": 0.0389,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.0389,
+          "n": 1561,
+          "p90_excess_bps": 0.0672,
+          "p90_gross_bps": 5.0672,
+          "p99_excess_bps": 0.0773,
+          "p99_gross_bps": 5.0773
+        },
+        "10k_100k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 5.4666,
+          "median_excess_bps": 0.9619,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.9619,
+          "n": 283,
+          "p90_excess_bps": 2.1673,
+          "p90_gross_bps": 7.1673,
+          "p99_excess_bps": 5.1044,
+          "p99_gross_bps": 10.1044
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 0.7548,
+          "median_excess_bps": 0.1955,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.1955,
+          "n": 5260,
+          "p90_excess_bps": 0.4769,
+          "p90_gross_bps": 5.4769,
+          "p99_excess_bps": 0.6765,
+          "p99_gross_bps": 5.6765
+        },
+        "over_100k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 8.6907,
+          "median_excess_bps": 8.6907,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 13.6907,
+          "n": 1,
+          "p90_excess_bps": 8.6907,
+          "p90_gross_bps": 13.6907,
+          "p99_excess_bps": 8.6907,
+          "p99_gross_bps": 13.6907
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 8.6907,
+        "median_excess_bps": 0.1587,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 5.1587,
+        "n": 7105,
+        "p90_excess_bps": 0.5034,
+        "p90_gross_bps": 5.5034,
+        "p99_excess_bps": 1.25,
+        "p99_gross_bps": 6.25
+      },
+      "name": "WBTC / WETH 0.05%"
+    },
+    "0x30c83aaecc7ceabea96b881a62729a1df366efd5": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 339,
+          "max_excess_bps": 30.547,
+          "median_excess_bps": 2.9282,
+          "median_fee_bps": 4.55,
+          "median_gross_bps": 7.7061,
+          "n": 769,
+          "p90_excess_bps": 6.7602,
+          "p90_gross_bps": 12.4017,
+          "p99_excess_bps": 19.3785,
+          "p99_gross_bps": 27.2866
+        },
+        "1k_10k": {
+          "fee_ppm_max": 472,
+          "fee_ppm_min": 405,
+          "max_excess_bps": 36.1727,
+          "median_excess_bps": 16.0136,
+          "median_fee_bps": 4.05,
+          "median_gross_bps": 20.0636,
+          "n": 4,
+          "p90_excess_bps": 36.1727,
+          "p90_gross_bps": 40.8927,
+          "p99_excess_bps": 36.1727,
+          "p99_gross_bps": 40.8927
+        }
+      },
+      "fee_ppm": [
+        339,
+        355,
+        372,
+        389,
+        405,
+        422,
+        439,
+        455,
+        472,
+        489,
+        506,
+        522,
+        539,
+        556,
+        572,
+        589,
+        606,
+        622,
+        639,
+        656,
+        673,
+        689,
+        706,
+        723,
+        739,
+        756,
+        773,
+        789,
+        806,
+        823,
+        856,
+        873,
+        890,
+        923,
+        1040,
+        1057,
+        1073,
+        1090,
+        1123,
+        1374,
+        1407,
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 339,
+        "max_excess_bps": 36.1727,
+        "median_excess_bps": 2.9308,
+        "median_fee_bps": 4.55,
+        "median_gross_bps": 7.7074,
+        "n": 773,
+        "p90_excess_bps": 7.055,
+        "p90_gross_bps": 12.6015,
+        "p99_excess_bps": 22.4449,
+        "p99_gross_bps": 28.2746
+      },
+      "name": "WETH / USDC"
+    },
+    "0x49340dbb8fb5ece2f9b594e77ab774e65725e9d8": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 41.3791,
+          "median_excess_bps": 5.3168,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 6.3168,
+          "n": 944,
+          "p90_excess_bps": 9.5057,
+          "p90_gross_bps": 10.5057,
+          "p99_excess_bps": 18.8445,
+          "p99_gross_bps": 19.8445
+        },
+        "1k_10k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 53.7362,
+          "median_excess_bps": 22.6986,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 23.6986,
+          "n": 3,
+          "p90_excess_bps": 53.7362,
+          "p90_gross_bps": 54.7362,
+          "p99_excess_bps": 53.7362,
+          "p99_gross_bps": 54.7362
+        }
+      },
+      "fee_ppm": [
+        100
+      ],
+      "headline": {
+        "fee_ppm_max": 100,
+        "fee_ppm_min": 100,
+        "max_excess_bps": 53.7362,
+        "median_excess_bps": 5.3208,
+        "median_fee_bps": 1.0,
+        "median_gross_bps": 6.3208,
+        "n": 947,
+        "p90_excess_bps": 9.5878,
+        "p90_gross_bps": 10.5878,
+        "p99_excess_bps": 22.2892,
+        "p99_gross_bps": 23.2892
+      },
+      "name": "CHIP / USDC 0.01%"
+    },
+    "0x4cef551255ec96d89fec975446301b5c4e164c59": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 33.8761,
+          "median_excess_bps": 18.3851,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 48.3851,
+          "n": 11,
+          "p90_excess_bps": 27.6324,
+          "p90_gross_bps": 57.6324,
+          "p99_excess_bps": 33.8761,
+          "p99_gross_bps": 63.8761
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 33.8761,
+        "median_excess_bps": 18.3851,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 48.3851,
+        "n": 11,
+        "p90_excess_bps": 27.6324,
+        "p90_gross_bps": 57.6324,
+        "p99_excess_bps": 33.8761,
+        "p99_gross_bps": 63.8761
+      },
+      "name": "ZRO / WETH 0.3%"
+    },
+    "0x4fd47e5102dfbf95541f64ed6fe13d4ed26d2546": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 34.41,
+          "median_excess_bps": 5.9699,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 35.9699,
+          "n": 95,
+          "p90_excess_bps": 10.9027,
+          "p90_gross_bps": 40.9027,
+          "p99_excess_bps": 34.41,
+          "p99_gross_bps": 64.41
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 59.4781,
+          "median_excess_bps": 56.2427,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 86.2427,
+          "n": 2,
+          "p90_excess_bps": 59.4781,
+          "p90_gross_bps": 89.4781,
+          "p99_excess_bps": 59.4781,
+          "p99_gross_bps": 89.4781
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 59.4781,
+        "median_excess_bps": 5.9752,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 35.9752,
+        "n": 97,
+        "p90_excess_bps": 11.1877,
+        "p90_gross_bps": 41.1877,
+        "p99_excess_bps": 59.4781,
+        "p99_gross_bps": 89.4781
+      },
+      "name": "LPT / WETH 0.3%"
+    },
+    "0x53d3e59faac08184720bcb2816f4cf5b36d6767d": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 128.4183,
+          "median_excess_bps": 28.7715,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 58.7715,
+          "n": 54,
+          "p90_excess_bps": 29.5287,
+          "p90_gross_bps": 59.5287,
+          "p99_excess_bps": 128.4183,
+          "p99_gross_bps": 158.4183
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 128.4183,
+        "median_excess_bps": 28.7715,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 58.7715,
+        "n": 54,
+        "p90_excess_bps": 29.5287,
+        "p90_gross_bps": 59.5287,
+        "p99_excess_bps": 128.4183,
+        "p99_gross_bps": 158.4183
+      },
+      "name": "NST / WETH 0.3%"
+    },
+    "0x5969efdde3cf5c0d9a88ae51e47d721096a97203": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 3.2197,
+          "median_excess_bps": 0.5349,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.5349,
+          "n": 9856,
+          "p90_excess_bps": 1.1191,
+          "p90_gross_bps": 6.1191,
+          "p99_excess_bps": 2.0173,
+          "p99_gross_bps": 7.0173
+        },
+        "10k_100k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 4.6277,
+          "median_excess_bps": 4.6277,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 9.6277,
+          "n": 1,
+          "p90_excess_bps": 4.6277,
+          "p90_gross_bps": 9.6277,
+          "p99_excess_bps": 4.6277,
+          "p99_gross_bps": 9.6277
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 11.0887,
+          "median_excess_bps": 0.458,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.458,
+          "n": 1217,
+          "p90_excess_bps": 2.3337,
+          "p90_gross_bps": 7.3337,
+          "p99_excess_bps": 5.353,
+          "p99_gross_bps": 10.353
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 11.0887,
+        "median_excess_bps": 0.5269,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 5.5269,
+        "n": 11074,
+        "p90_excess_bps": 1.1736,
+        "p90_gross_bps": 6.1736,
+        "p99_excess_bps": 2.7263,
+        "p99_gross_bps": 7.7263
+      },
+      "name": "WBTC / USDT 0.05%"
+    },
+    "0x641c00a822e8b671738d32a431a4fb6074e5c79d": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 7.0351,
+          "median_excess_bps": 0.9087,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.9087,
+          "n": 6755,
+          "p90_excess_bps": 1.7485,
+          "p90_gross_bps": 6.7485,
+          "p99_excess_bps": 5.0112,
+          "p99_gross_bps": 10.0112
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 30.3934,
+          "median_excess_bps": 8.6257,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 13.6257,
+          "n": 31,
+          "p90_excess_bps": 18.899,
+          "p90_gross_bps": 23.899,
+          "p99_excess_bps": 30.3934,
+          "p99_gross_bps": 35.3934
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 30.3934,
+        "median_excess_bps": 0.9111,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 5.9111,
+        "n": 6786,
+        "p90_excess_bps": 1.786,
+        "p90_gross_bps": 6.786,
+        "p99_excess_bps": 5.187,
+        "p99_gross_bps": 10.187
+      },
+      "name": "WETH / USDT 0.05%"
+    },
+    "0x689c96ceab93f5e131631d225d75dea3fd37747e": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 13.7555,
+          "median_excess_bps": 2.3983,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 32.3983,
+          "n": 143,
+          "p90_excess_bps": 3.9199,
+          "p90_gross_bps": 33.9199,
+          "p99_excess_bps": 10.1316,
+          "p99_gross_bps": 40.1316
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 13.7555,
+        "median_excess_bps": 2.3983,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 32.3983,
+        "n": 143,
+        "p90_excess_bps": 3.9199,
+        "p90_gross_bps": 33.9199,
+        "p99_excess_bps": 10.1316,
+        "p99_gross_bps": 40.1316
+      },
+      "name": "ARB / WBTC 0.3%"
+    },
+    "0x6938f149a2b1ca7f4737109ab7d0df0c50b69087": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 2470,
+          "fee_ppm_min": 191,
+          "max_excess_bps": 24.2835,
+          "median_excess_bps": 0.1738,
+          "median_fee_bps": 2.8,
+          "median_gross_bps": 3.1823,
+          "n": 3690,
+          "p90_excess_bps": 1.4219,
+          "p90_gross_bps": 5.0159,
+          "p99_excess_bps": 4.7448,
+          "p99_gross_bps": 10.2987
+        },
+        "1k_10k": {
+          "fee_ppm_max": 1263,
+          "fee_ppm_min": 191,
+          "max_excess_bps": 19.8804,
+          "median_excess_bps": 0.3655,
+          "median_fee_bps": 2.8,
+          "median_gross_bps": 3.1422,
+          "n": 1737,
+          "p90_excess_bps": 1.432,
+          "p90_gross_bps": 4.5916,
+          "p99_excess_bps": 5.9301,
+          "p99_gross_bps": 11.2437
+        }
+      },
+      "fee_ppm": [
+        191,
+        235,
+        280,
+        325,
+        369,
+        414,
+        459,
+        503,
+        548,
+        593,
+        638,
+        682,
+        772,
+        816,
+        906,
+        950,
+        1219,
+        1263,
+        1308,
+        1576,
+        2470
+      ],
+      "headline": {
+        "fee_ppm_max": 2470,
+        "fee_ppm_min": 191,
+        "max_excess_bps": 24.2835,
+        "median_excess_bps": 0.2833,
+        "median_fee_bps": 2.8,
+        "median_gross_bps": 3.1568,
+        "n": 5427,
+        "p90_excess_bps": 1.4284,
+        "p90_gross_bps": 4.8696,
+        "p99_excess_bps": 4.9099,
+        "p99_gross_bps": 10.3743
+      },
+      "name": "WBTC / WETH 0.045%"
+    },
+    "0x6985cb98ce393fce8d6272127f39013f61e36166": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 10.3579,
+          "median_excess_bps": 1.0588,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 31.0588,
+          "n": 753,
+          "p90_excess_bps": 2.9133,
+          "p90_gross_bps": 32.9133,
+          "p99_excess_bps": 5.4031,
+          "p99_gross_bps": 35.4031
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 10.3579,
+        "median_excess_bps": 1.0588,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 31.0588,
+        "n": 753,
+        "p90_excess_bps": 2.9133,
+        "p90_gross_bps": 32.9133,
+        "p99_excess_bps": 5.4031,
+        "p99_gross_bps": 35.4031
+      },
+      "name": "USDC / WBTC 0.3%"
+    },
+    "0x74d0ae8b8e1fca6039707564704a25ad2ee036b0": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 58.2763,
+          "median_excess_bps": 12.0548,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 42.0548,
+          "n": 28,
+          "p90_excess_bps": 44.6436,
+          "p90_gross_bps": 74.6436,
+          "p99_excess_bps": 58.2763,
+          "p99_gross_bps": 88.2763
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 58.2763,
+        "median_excess_bps": 12.0548,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 42.0548,
+        "n": 28,
+        "p90_excess_bps": 44.6436,
+        "p90_gross_bps": 74.6436,
+        "p99_excess_bps": 58.2763,
+        "p99_gross_bps": 88.2763
+      },
+      "name": "GRT / WETH 0.3%"
+    },
+    "0x8e7dfd89de71e4a206295ca68760b2fc58ce053c": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 2543,
+          "fee_ppm_min": 370,
+          "max_excess_bps": 26.3804,
+          "median_excess_bps": 0.8391,
+          "median_fee_bps": 4.72,
+          "median_gross_bps": 5.7181,
+          "n": 5770,
+          "p90_excess_bps": 2.7036,
+          "p90_gross_bps": 8.2294,
+          "p99_excess_bps": 8.6988,
+          "p99_gross_bps": 15.3244
+        },
+        "1k_10k": {
+          "fee_ppm_max": 718,
+          "fee_ppm_min": 370,
+          "max_excess_bps": 14.1133,
+          "median_excess_bps": 3.171,
+          "median_fee_bps": 4.93,
+          "median_gross_bps": 8.3223,
+          "n": 25,
+          "p90_excess_bps": 8.5775,
+          "p90_gross_bps": 15.2897,
+          "p99_excess_bps": 14.1133,
+          "p99_gross_bps": 19.0433
+        }
+      },
+      "fee_ppm": [
+        370,
+        390,
+        411,
+        431,
+        452,
+        472,
+        493,
+        513,
+        534,
+        554,
+        575,
+        595,
+        616,
+        636,
+        657,
+        677,
+        698,
+        718,
+        739,
+        759,
+        780,
+        821,
+        862,
+        882,
+        903,
+        923,
+        944,
+        964,
+        985,
+        1046,
+        1067,
+        1108,
+        1128,
+        1169,
+        1210,
+        1251,
+        1272,
+        1313,
+        1374,
+        1538,
+        1600,
+        2543
+      ],
+      "headline": {
+        "fee_ppm_max": 2543,
+        "fee_ppm_min": 370,
+        "max_excess_bps": 26.3804,
+        "median_excess_bps": 0.8451,
+        "median_fee_bps": 4.72,
+        "median_gross_bps": 5.7248,
+        "n": 5795,
+        "p90_excess_bps": 2.7718,
+        "p90_gross_bps": 8.2769,
+        "p99_excess_bps": 8.9665,
+        "p99_gross_bps": 15.4243
+      },
+      "name": "WBTC / USDC 0.068%"
+    },
+    "0x91308bc9ce8ca2db82aa30c65619856cc939d907": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 11.096,
+          "median_excess_bps": 1.678,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 6.678,
+          "n": 667,
+          "p90_excess_bps": 4.8232,
+          "p90_gross_bps": 9.8232,
+          "p99_excess_bps": 6.8091,
+          "p99_gross_bps": 11.8091
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 27.8257,
+          "median_excess_bps": 27.6469,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 32.6469,
+          "n": 3,
+          "p90_excess_bps": 27.8257,
+          "p90_gross_bps": 32.8257,
+          "p99_excess_bps": 27.8257,
+          "p99_gross_bps": 32.8257
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 27.8257,
+        "median_excess_bps": 1.6819,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 6.6819,
+        "n": 670,
+        "p90_excess_bps": 4.8393,
+        "p90_gross_bps": 9.8393,
+        "p99_excess_bps": 7.017,
+        "p99_gross_bps": 12.017
+      },
+      "name": "LINK / WETH 0.05%"
+    },
+    "0x92c63d0e701caae670c9415d91c474f686298f00": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 14.3611,
+          "median_excess_bps": 12.1323,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 42.1323,
+          "n": 3,
+          "p90_excess_bps": 14.3611,
+          "p90_gross_bps": 44.3611,
+          "p99_excess_bps": 14.3611,
+          "p99_gross_bps": 44.3611
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 14.3611,
+        "median_excess_bps": 12.1323,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 42.1323,
+        "n": 3,
+        "p90_excess_bps": 14.3611,
+        "p90_gross_bps": 44.3611,
+        "p99_excess_bps": 14.3611,
+        "p99_gross_bps": 44.3611
+      },
+      "name": "ARB / WETH 0.3%"
+    },
+    "0x9b42809aaae8d088ee01fe637e948784730f0386": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 0.0475,
+          "median_excess_bps": 0.0158,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.0158,
+          "n": 1086,
+          "p90_excess_bps": 0.0298,
+          "p90_gross_bps": 1.0298,
+          "p99_excess_bps": 0.0402,
+          "p99_gross_bps": 1.0402
+        },
+        "10k_100k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 1.3998,
+          "median_excess_bps": 0.2768,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.2768,
+          "n": 40,
+          "p90_excess_bps": 0.7092,
+          "p90_gross_bps": 1.7092,
+          "p99_excess_bps": 1.3998,
+          "p99_gross_bps": 2.3998
+        },
+        "1k_10k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 0.32,
+          "median_excess_bps": 0.037,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.037,
+          "n": 521,
+          "p90_excess_bps": 0.0947,
+          "p90_gross_bps": 1.0947,
+          "p99_excess_bps": 0.2332,
+          "p99_gross_bps": 1.2332
+        }
+      },
+      "fee_ppm": [
+        100
+      ],
+      "headline": {
+        "fee_ppm_max": 100,
+        "fee_ppm_min": 100,
+        "max_excess_bps": 1.3998,
+        "median_excess_bps": 0.0193,
+        "median_fee_bps": 1.0,
+        "median_gross_bps": 1.0193,
+        "n": 1647,
+        "p90_excess_bps": 0.0612,
+        "p90_gross_bps": 1.0612,
+        "p99_excess_bps": 0.3247,
+        "p99_gross_bps": 1.3247
+      },
+      "name": "cbBTC / WBTC 0.01%"
+    },
+    "0xaebdca1bc8d89177ebe2308d62af5e74885dccc3": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 19.9061,
+          "median_excess_bps": 2.3273,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 32.3273,
+          "n": 308,
+          "p90_excess_bps": 4.614,
+          "p90_gross_bps": 34.614,
+          "p99_excess_bps": 11.6209,
+          "p99_gross_bps": 41.6209
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 19.9061,
+        "median_excess_bps": 2.3273,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 32.3273,
+        "n": 308,
+        "p90_excess_bps": 4.614,
+        "p90_gross_bps": 34.614,
+        "p99_excess_bps": 11.6209,
+        "p99_gross_bps": 41.6209
+      },
+      "name": "ARB / USDC 0.3%"
+    },
+    "0xb08a8794a5d3ccca3725d92964696858d3201909": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 74.861,
+          "median_excess_bps": 34.7902,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 39.7902,
+          "n": 6,
+          "p90_excess_bps": 74.861,
+          "p90_gross_bps": 79.861,
+          "p99_excess_bps": 74.861,
+          "p99_gross_bps": 79.861
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 74.861,
+        "median_excess_bps": 34.7902,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 39.7902,
+        "n": 6,
+        "p90_excess_bps": 74.861,
+        "p90_gross_bps": 79.861,
+        "p99_excess_bps": 74.861,
+        "p99_gross_bps": 79.861
+      },
+      "name": "PENDLE / WETH 0.05%"
+    },
+    "0xbdf6749254c8760b42f38b9985baaf1cecf17617": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 1218,
+          "fee_ppm_min": 199,
+          "max_excess_bps": 13.5127,
+          "median_excess_bps": 1.1714,
+          "median_fee_bps": 2.88,
+          "median_gross_bps": 4.0643,
+          "n": 9379,
+          "p90_excess_bps": 2.6898,
+          "p90_gross_bps": 5.8534,
+          "p99_excess_bps": 4.5503,
+          "p99_gross_bps": 8.0161
+        },
+        "1k_10k": {
+          "fee_ppm_max": 602,
+          "fee_ppm_min": 210,
+          "max_excess_bps": 21.3284,
+          "median_excess_bps": 5.7429,
+          "median_fee_bps": 2.77,
+          "median_gross_bps": 8.8874,
+          "n": 24,
+          "p90_excess_bps": 13.3321,
+          "p90_gross_bps": 15.6521,
+          "p99_excess_bps": 21.3284,
+          "p99_gross_bps": 23.5384
+        }
+      },
+      "fee_ppm": [
+        199,
+        210,
+        221,
+        232,
+        243,
+        255,
+        266,
+        277,
+        288,
+        299,
+        311,
+        322,
+        333,
+        344,
+        355,
+        367,
+        378,
+        389,
+        400,
+        411,
+        423,
+        434,
+        445,
+        456,
+        467,
+        479,
+        490,
+        501,
+        512,
+        523,
+        535,
+        546,
+        557,
+        579,
+        591,
+        602,
+        647,
+        669,
+        703,
+        1218
+      ],
+      "headline": {
+        "fee_ppm_max": 1218,
+        "fee_ppm_min": 199,
+        "max_excess_bps": 21.3284,
+        "median_excess_bps": 1.1747,
+        "median_fee_bps": 2.88,
+        "median_gross_bps": 4.0673,
+        "n": 9403,
+        "p90_excess_bps": 2.7058,
+        "p90_gross_bps": 5.8787,
+        "p99_excess_bps": 4.7595,
+        "p99_gross_bps": 8.2292
+      },
+      "name": "ARB / WETH 0.082%"
+    },
+    "0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 0.0139,
+          "median_excess_bps": 0.001,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.001,
+          "n": 176,
+          "p90_excess_bps": 0.0035,
+          "p90_gross_bps": 1.0035,
+          "p99_excess_bps": 0.0114,
+          "p99_gross_bps": 1.0114
+        },
+        "10k_100k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 2.5035,
+          "median_excess_bps": 0.0653,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.0653,
+          "n": 38,
+          "p90_excess_bps": 0.264,
+          "p90_gross_bps": 1.264,
+          "p99_excess_bps": 2.5035,
+          "p99_gross_bps": 3.5035
+        },
+        "1k_10k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 0.1997,
+          "median_excess_bps": 0.0089,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.0089,
+          "n": 123,
+          "p90_excess_bps": 0.0281,
+          "p90_gross_bps": 1.0281,
+          "p99_excess_bps": 0.1688,
+          "p99_gross_bps": 1.1688
+        },
+        "over_100k": {
+          "fee_ppm_max": 100,
+          "fee_ppm_min": 100,
+          "max_excess_bps": 2.111,
+          "median_excess_bps": 0.3116,
+          "median_fee_bps": 1.0,
+          "median_gross_bps": 1.3116,
+          "n": 3,
+          "p90_excess_bps": 2.111,
+          "p90_gross_bps": 3.111,
+          "p99_excess_bps": 2.111,
+          "p99_gross_bps": 3.111
+        }
+      },
+      "fee_ppm": [
+        100
+      ],
+      "headline": {
+        "fee_ppm_max": 100,
+        "fee_ppm_min": 100,
+        "max_excess_bps": 2.5035,
+        "median_excess_bps": 0.0037,
+        "median_fee_bps": 1.0,
+        "median_gross_bps": 1.0037,
+        "n": 340,
+        "p90_excess_bps": 0.0419,
+        "p90_gross_bps": 1.0419,
+        "p99_excess_bps": 0.3302,
+        "p99_gross_bps": 1.3302
+      },
+      "name": "USDC / USDT 0.01%"
+    },
+    "0xbf24f38243392a0b4b7a13d10dbf294f40ae401b": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 42.5995,
+          "median_excess_bps": 20.937,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 50.937,
+          "n": 2,
+          "p90_excess_bps": 42.5995,
+          "p90_gross_bps": 72.5995,
+          "p99_excess_bps": 42.5995,
+          "p99_gross_bps": 72.5995
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 42.5995,
+        "median_excess_bps": 20.937,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 50.937,
+        "n": 2,
+        "p90_excess_bps": 42.5995,
+        "p90_gross_bps": 72.5995,
+        "p99_excess_bps": 42.5995,
+        "p99_gross_bps": 72.5995
+      },
+      "name": "ANT / USDC 0.3%"
+    },
+    "0xc24f7d8e51a64dc1238880bd00bb961d54cbeb29": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 11.4664,
+          "median_excess_bps": 1.7563,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 31.7563,
+          "n": 231,
+          "p90_excess_bps": 4.2119,
+          "p90_gross_bps": 34.2119,
+          "p99_excess_bps": 9.3157,
+          "p99_gross_bps": 39.3157
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 32.8642,
+          "median_excess_bps": 26.5231,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 56.5231,
+          "n": 3,
+          "p90_excess_bps": 32.8642,
+          "p90_gross_bps": 62.8642,
+          "p99_excess_bps": 32.8642,
+          "p99_gross_bps": 62.8642
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 32.8642,
+        "median_excess_bps": 1.7609,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 31.7609,
+        "n": 234,
+        "p90_excess_bps": 4.3749,
+        "p90_gross_bps": 34.3749,
+        "p99_excess_bps": 22.7244,
+        "p99_gross_bps": 52.7244
+      },
+      "name": "UNI / WETH 0.3%"
+    },
+    "0xc473e2aee3441bf9240be85eb122abb059a3b57c": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 8.1131,
+          "median_excess_bps": 0.8984,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 30.8984,
+          "n": 1167,
+          "p90_excess_bps": 1.9515,
+          "p90_gross_bps": 31.9515,
+          "p99_excess_bps": 4.6362,
+          "p99_gross_bps": 34.6362
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 16.4537,
+          "median_excess_bps": 7.2356,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 37.2356,
+          "n": 10,
+          "p90_excess_bps": 12.0342,
+          "p90_gross_bps": 42.0342,
+          "p99_excess_bps": 16.4537,
+          "p99_gross_bps": 46.4537
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 16.4537,
+        "median_excess_bps": 0.9042,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 30.9042,
+        "n": 1177,
+        "p90_excess_bps": 2.016,
+        "p90_gross_bps": 32.016,
+        "p99_excess_bps": 6.0711,
+        "p99_gross_bps": 36.0711
+      },
+      "name": "USDC / WETH 0.3%"
+    },
+    "0xc6962004f452be9203591991d15f6b388e09e8d0": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 0.5236,
+          "median_excess_bps": 0.2394,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.2394,
+          "n": 17614,
+          "p90_excess_bps": 0.3371,
+          "p90_gross_bps": 5.3371,
+          "p99_excess_bps": 0.4433,
+          "p99_gross_bps": 5.4433
+        },
+        "10k_100k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 23.2659,
+          "median_excess_bps": 6.2879,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 11.2879,
+          "n": 85,
+          "p90_excess_bps": 9.9121,
+          "p90_gross_bps": 14.9121,
+          "p99_excess_bps": 23.2659,
+          "p99_gross_bps": 28.2659
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 5.3939,
+          "median_excess_bps": 0.6832,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.6832,
+          "n": 6874,
+          "p90_excess_bps": 1.2605,
+          "p90_gross_bps": 6.2605,
+          "p99_excess_bps": 3.2051,
+          "p99_gross_bps": 8.2051
+        },
+        "over_100k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 53380.7357,
+          "median_excess_bps": 3427.746,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 3432.746,
+          "n": 2,
+          "p90_excess_bps": 53380.7357,
+          "p90_gross_bps": 53385.7357,
+          "p99_excess_bps": 53380.7357,
+          "p99_gross_bps": 53385.7357
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 53380.7357,
+        "median_excess_bps": 0.2739,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 5.2739,
+        "n": 24575,
+        "p90_excess_bps": 0.8062,
+        "p90_gross_bps": 5.8062,
+        "p99_excess_bps": 2.4331,
+        "p99_gross_bps": 7.4331
+      },
+      "name": "USDC / WETH 0.05%"
+    },
+    "0xc6af8e73e2261264ef95466b97b13e03bd88165e": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 71.4601,
+          "median_excess_bps": 24.4477,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 54.4477,
+          "n": 4,
+          "p90_excess_bps": 71.4601,
+          "p90_gross_bps": 101.4601,
+          "p99_excess_bps": 71.4601,
+          "p99_gross_bps": 101.4601
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 71.4601,
+        "median_excess_bps": 24.4477,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 54.4477,
+        "n": 4,
+        "p90_excess_bps": 71.4601,
+        "p90_gross_bps": 101.4601,
+        "p99_excess_bps": 71.4601,
+        "p99_gross_bps": 101.4601
+      },
+      "name": "PENDLE / USDC 0.3%"
+    },
+    "0xc6f780497a95e246eb9449f5e4770916dcd6396a": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 2.0632,
+          "median_excess_bps": 0.4821,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 5.4821,
+          "n": 15283,
+          "p90_excess_bps": 1.0639,
+          "p90_gross_bps": 6.0639,
+          "p99_excess_bps": 1.6472,
+          "p99_gross_bps": 6.6472
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 13.6033,
+          "median_excess_bps": 2.301,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 7.301,
+          "n": 540,
+          "p90_excess_bps": 3.7778,
+          "p90_gross_bps": 8.7778,
+          "p99_excess_bps": 8.0448,
+          "p99_gross_bps": 13.0448
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 13.6033,
+        "median_excess_bps": 0.4915,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 5.4915,
+        "n": 15823,
+        "p90_excess_bps": 1.2059,
+        "p90_gross_bps": 6.2059,
+        "p99_excess_bps": 2.7281,
+        "p99_gross_bps": 7.7281
+      },
+      "name": "ARB / WETH 0.05%"
+    },
+    "0xcda53b1f66614552f834ceef361a8d12a0b8dad8": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 15.1896,
+          "median_excess_bps": 12.8864,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 17.8864,
+          "n": 12,
+          "p90_excess_bps": 14.4039,
+          "p90_gross_bps": 19.4039,
+          "p99_excess_bps": 15.1896,
+          "p99_gross_bps": 20.1896
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 15.1896,
+        "median_excess_bps": 12.8864,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 17.8864,
+        "n": 12,
+        "p90_excess_bps": 14.4039,
+        "p90_gross_bps": 19.4039,
+        "p99_excess_bps": 15.1896,
+        "p99_gross_bps": 20.1896
+      },
+      "name": "ARB / USDC 0.05%"
+    },
+    "0xdbaeb7f0dfe3a0aafd798ccecb5b22e708f7852c": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 13.4076,
+          "median_excess_bps": 1.9364,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 31.9364,
+          "n": 317,
+          "p90_excess_bps": 4.1024,
+          "p90_gross_bps": 34.1024,
+          "p99_excess_bps": 8.7815,
+          "p99_gross_bps": 38.7815
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 58.9126,
+          "median_excess_bps": 26.1047,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 56.1047,
+          "n": 5,
+          "p90_excess_bps": 58.9126,
+          "p90_gross_bps": 88.9126,
+          "p99_excess_bps": 58.9126,
+          "p99_gross_bps": 88.9126
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 58.9126,
+        "median_excess_bps": 1.948,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 31.948,
+        "n": 322,
+        "p90_excess_bps": 4.1929,
+        "p90_gross_bps": 34.1929,
+        "p99_excess_bps": 23.7439,
+        "p99_gross_bps": 53.7439
+      },
+      "name": "PENDLE / WETH 0.3%"
+    },
+    "0xdd672b3b768a16b9bcb4ee1060d3e8221435beaa": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 11.2217,
+          "median_excess_bps": 2.6012,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 32.6012,
+          "n": 202,
+          "p90_excess_bps": 5.525,
+          "p90_gross_bps": 35.525,
+          "p99_excess_bps": 9.8497,
+          "p99_gross_bps": 39.8497
+        },
+        "1k_10k": {
+          "fee_ppm_max": 3000,
+          "fee_ppm_min": 3000,
+          "max_excess_bps": 16.693,
+          "median_excess_bps": 13.9054,
+          "median_fee_bps": 30.0,
+          "median_gross_bps": 43.9054,
+          "n": 2,
+          "p90_excess_bps": 16.693,
+          "p90_gross_bps": 46.693,
+          "p99_excess_bps": 16.693,
+          "p99_gross_bps": 46.693
+        }
+      },
+      "fee_ppm": [
+        3000
+      ],
+      "headline": {
+        "fee_ppm_max": 3000,
+        "fee_ppm_min": 3000,
+        "max_excess_bps": 16.693,
+        "median_excess_bps": 2.6733,
+        "median_fee_bps": 30.0,
+        "median_gross_bps": 32.6733,
+        "n": 204,
+        "p90_excess_bps": 5.5801,
+        "p90_gross_bps": 35.5801,
+        "p99_excess_bps": 11.2217,
+        "p99_gross_bps": 41.2217
+      },
+      "name": "AAVE / WETH 0.3%"
+    },
+    "0xe41723a9fca1eac0f18728d4583510aa7377901b": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 2582,
+          "fee_ppm_min": 1373,
+          "max_excess_bps": 44.9082,
+          "median_excess_bps": 4.5301,
+          "median_fee_bps": 15.24,
+          "median_gross_bps": 20.213,
+          "n": 363,
+          "p90_excess_bps": 12.491,
+          "p90_gross_bps": 28.2838,
+          "p99_excess_bps": 26.2317,
+          "p99_gross_bps": 39.9617
+        },
+        "1k_10k": {
+          "fee_ppm_max": 1927,
+          "fee_ppm_min": 1927,
+          "max_excess_bps": 44.3816,
+          "median_excess_bps": 44.3816,
+          "median_fee_bps": 19.27,
+          "median_gross_bps": 63.6516,
+          "n": 1,
+          "p90_excess_bps": 44.3816,
+          "p90_gross_bps": 63.6516,
+          "p99_excess_bps": 44.3816,
+          "p99_gross_bps": 63.6516
+        }
+      },
+      "fee_ppm": [
+        1373,
+        1398,
+        1423,
+        1448,
+        1473,
+        1499,
+        1524,
+        1549,
+        1574,
+        1599,
+        1625,
+        1650,
+        1675,
+        1700,
+        1725,
+        1751,
+        1776,
+        1801,
+        1826,
+        1851,
+        1902,
+        1927,
+        1952,
+        1977,
+        2003,
+        2028,
+        2053,
+        2129,
+        2154,
+        2229,
+        2255,
+        2305,
+        2330,
+        2381,
+        2406,
+        2582
+      ],
+      "headline": {
+        "fee_ppm_max": 2582,
+        "fee_ppm_min": 1373,
+        "max_excess_bps": 44.9082,
+        "median_excess_bps": 4.5301,
+        "median_fee_bps": 15.24,
+        "median_gross_bps": 20.213,
+        "n": 364,
+        "p90_excess_bps": 12.5086,
+        "p90_gross_bps": 28.4239,
+        "p99_excess_bps": 27.0898,
+        "p99_gross_bps": 40.8198
+      },
+      "name": "USDG / ARB"
+    },
+    "0xf3eb87c1f6020982173c908e7eb31aa66c1f0296": {
+      "buckets": {
+        "100_1k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 16.1774,
+          "median_excess_bps": 1.0538,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 6.0538,
+          "n": 2509,
+          "p90_excess_bps": 2.3019,
+          "p90_gross_bps": 7.3019,
+          "p99_excess_bps": 4.9502,
+          "p99_gross_bps": 9.9502
+        },
+        "1k_10k": {
+          "fee_ppm_max": 500,
+          "fee_ppm_min": 500,
+          "max_excess_bps": 12.2267,
+          "median_excess_bps": 8.8441,
+          "median_fee_bps": 5.0,
+          "median_gross_bps": 13.8441,
+          "n": 4,
+          "p90_excess_bps": 12.2267,
+          "p90_gross_bps": 17.2267,
+          "p99_excess_bps": 12.2267,
+          "p99_gross_bps": 17.2267
+        }
+      },
+      "fee_ppm": [
+        500
+      ],
+      "headline": {
+        "fee_ppm_max": 500,
+        "fee_ppm_min": 500,
+        "max_excess_bps": 16.1774,
+        "median_excess_bps": 1.0544,
+        "median_fee_bps": 5.0,
+        "median_gross_bps": 6.0544,
+        "n": 2513,
+        "p90_excess_bps": 2.3086,
+        "p90_gross_bps": 7.3086,
+        "p99_excess_bps": 5.1455,
+        "p99_gross_bps": 10.1455
+      },
+      "name": "USDC / WETH 0.05%"
+    }
+  },
+  "publication_label": "2026-12-15T095811Z",
+  "windows": [
+    "swaps_20261214T001115Z",
+    "swaps_20261214T232520Z",
+    "swaps_20261214T234110Z",
+    "swaps_20261215T005459Z",
+    "swaps_20261215T020227Z",
+    "swaps_20261215T023502Z",
+    "swaps_20261215T041130Z",
+    "swaps_20261215T043038Z",
+    "swaps_20261215T044007Z",
+    "swaps_20261215T054159Z",
+    "swaps_20261215T055019Z",
+    "swaps_20261215T060023Z",
+    "swaps_20261215T061010Z",
+    "swaps_20261215T062010Z",
+    "swaps_20261215T063011Z",
+    "swaps_20261215T064012Z",
+    "swaps_20261215T065015Z",
+    "swaps_20261215T070017Z",
+    "swaps_20261215T071011Z",
+    "swaps_20261215T072014Z",
+    "swaps_20261215T073013Z",
+    "swaps_20261215T074011Z",
+    "swaps_20261215T075008Z",
+    "swaps_20261215T080013Z",
+    "swaps_20261215T081010Z",
+    "swaps_20261215T082018Z",
+    "swaps_20261215T083011Z",
+    "swaps_20261215T084013Z",
+    "swaps_20261215T084117Z",
+    "swaps_20261215T085007Z",
+    "swaps_20261215T085053Z",
+    "swaps_20261215T090016Z",
+    "swaps_20261215T090106Z",
+    "swaps_20261215T091007Z",
+    "swaps_20261215T091050Z",
+    "swaps_20261215T092010Z",
+    "swaps_20261215T092058Z",
+    "swaps_20261215T093017Z",
+    "swaps_20261215T093106Z",
+    "swaps_20261215T094010Z",
+    "swaps_20261215T094056Z",
+    "swaps_20261215T095009Z",
+    "swaps_20261215T095103Z"
+  ]
+}

@@ -1,25 +1,43 @@
 "use strict";
 
 /*
- * Check Estimate v1
+ * Check Estimate v2
  *
  * A deliberately small, transparent browser model. It does not fetch data,
  * sign a transaction, or connect to a wallet.
  *
+ * Every number it shows is a measured number:
+ *
+ *   - the quoted price is the pool mid left behind by the last Swap event
+ *     observed for that pool in the published collection windows;
+ *   - the fee is the tier the pool publishes;
+ *   - the execution allowance beyond that fee is the measured distribution
+ *     of excess shortfall for the selected pool and notional size bucket,
+ *     computed with the method of the index over the committed archive.
+ *
+ * There is no modelled price impact term. The size effect is inside the
+ * measurement, because the measurement buckets swaps by size.
+ *
  * Published values below are copied from:
- *   data/derived/summary.json  (generated 2026-12-15T17:31:46.219743+00:00)
- *   data/pools.json            (pool fees, addresses, and USD reserves)
- *   data/prices.json           (static token reference prices, fetched
- *                               2026-12-13T22:58:46.179039Z)
+ *   data/derived/summary.json      (generated 2026-12-15T17:31:46.219743+00:00)
+ *   data/derived/pool_buckets.json (the measured size curve of every pool)
+ *   data/derived/usdg_benchmark.json (the measured USDG benchmark)
+ *   data/pools.json                (pool fees, addresses, and USD reserves)
+ *   data/prices.json               (static token reference prices, fetched
+ *                                   2026-12-13T22:58:46.179039Z)
  *   the collection windows pinned in data/derived/summary.json
  *                               (last observed pool mid used for each
  *                               static quote)
+ *
+ * The measured curves are written in by scripts/sync_app.py, so the page
+ * cannot drift away from the archive it quotes.
  */
 
 (function () {
   const MIN_TRADE_USD = 100;
   const SNAPSHOT_DATE = "2026-12-15T095811Z";
   const PRICE_DATE = "2026-12-13";
+  const HEADLINE_SWAPS = 114125;
 
   const PUBLISHED_EXCESS_BPS = Object.freeze({
     median: 0.4634,
@@ -27,20 +45,29 @@
     p99: 7.0071,
   });
 
+  /*
+   * The pre-registered size buckets of the index, in US dollars. The
+   * boundaries are the same ones the measurement uses: a bucket holds the
+   * swaps from its low bound up to, but not including, its high bound.
+   */
+  const SIZE_BUCKETS = Object.freeze([
+    { name: "100_1k", low: 100, high: 1000, label: "$100 to $1,000" },
+    { name: "1k_10k", low: 1000, high: 10000, label: "$1,000 to $10,000" },
+    { name: "10k_100k", low: 10000, high: 100000, label: "$10,000 to $100,000" },
+    { name: "over_100k", low: 100000, high: Infinity, label: "above $100,000" },
+  ]);
+
   const PROFILES = Object.freeze({
     median: {
       label: "Median",
-      bps: PUBLISHED_EXCESS_BPS.median,
-      description: "the typical published swap",
+      description: "the typical measured swap",
     },
     p90: {
       label: "p90",
-      bps: PUBLISHED_EXCESS_BPS.p90,
       description: "nine swaps in ten at or below this excess",
     },
     p99: {
       label: "p99",
-      bps: PUBLISHED_EXCESS_BPS.p99,
       description: "one swap in 100 at or below this excess",
     },
   });
@@ -51,13 +78,21 @@
   // selected pool's snapshot mid.
   const TOKEN_PRICES_USD = Object.freeze({
     USDC: 0.9994360164,
+    USDG: 1.0000984597,
     WETH: 1473.46,
     WBTC: 47788.3164309064,
     USDT: 0.9987617483,
     ARB: 0.09895111321,
   });
 
-  const TOKEN_ORDER = Object.freeze(["USDC", "WETH", "WBTC", "USDT", "ARB"]);
+  const TOKEN_ORDER = Object.freeze([
+    "USDC",
+    "USDG",
+    "WETH",
+    "WBTC",
+    "USDT",
+    "ARB",
+  ]);
 
   /*
    * A small built-in table of common Arbitrum One pools.
@@ -168,7 +203,152 @@
       quote1Per0: 0.0986893132391054,
       quoteBlock: 533500072,
     },
+    /*
+     * The two USDG pools. USDG is Paxos's Global Dollar, and it is the unit
+     * the buildathon prizes are paid in. Both carry their own measured
+     * curve below, because the market curve is the wrong number for them:
+     * the USDG/USDC pool is the cheapest tier in the universe and the
+     * USDG/ARB pool is one of the most expensive.
+     */
+    {
+      id: "0x09328be718d89228a985471bb470988a34d0b162",
+      token0: "USDG",
+      token1: "USDC",
+      protocol: "Camelot V3",
+      feePpm: 9,
+      reserveUsd: 1014272.7592,
+      quote1Per0: 1.0001479434299831,
+      quoteBlock: 533500419,
+    },
+    {
+      id: "0xe41723a9fca1eac0f18728d4583510aa7377901b",
+      token0: "USDG",
+      token1: "ARB",
+      protocol: "Camelot V3",
+      feePpm: 1373,
+      reserveUsd: 13553.621,
+      quote1Per0: 10.153512939939969,
+      quoteBlock: 533501690,
+    },
   ]);
+
+  /*
+   * BEGIN MEASURED CURVES
+   * Written by scripts/sync_app.py from data/derived/pool_buckets.json.
+   * Do not edit by hand: the next sync overwrites this block.
+   */
+  const MEASURED = Object.freeze({
+    "minSamples": 30,
+    "market": {
+      "100_1k": { "n": 94953, "median": 0.4531, "p90": 1.8212, "p99": 7.1053 },
+      "10k_100k": { "n": 593, "median": 0.8038, "p90": 5.1368, "p99": 12.3621 },
+      "1k_10k": { "n": 18563, "median": 0.4983, "p90": 1.5841, "p99": 4.9627 },
+      "headline": { "n": 114125, "median": 0.4634, "p90": 1.7922, "p99": 7.0071 },
+      "over_100k": { "n": 16, "median": 0.0716, "p90": 3427.746, "p99": 53380.7357 }
+    },
+    "pools": {
+      "0x09328be718d89228a985471bb470988a34d0b162": {
+        "feePpm": [9, 12],
+        "feeBps": 0.09,
+        "buckets": {
+          "100_1k": { "n": 108, "median": 0.0002, "p90": 0.0009, "p99": 0.0018 },
+          "10k_100k": { "n": 144, "median": 0.0151, "p90": 0.0457, "p99": 0.1059 },
+          "1k_10k": { "n": 208, "median": 0.0035, "p90": 0.01, "p99": 0.1862 },
+          "over_100k": { "n": 10, "median": 0.0595, "p90": 0.0882, "p99": 0.2356 }
+        }
+      },
+      "0x0e4831319a50228b9e450861297ab92dee15b44f": {
+        "feePpm": [500, 500],
+        "feeBps": 5.0,
+        "buckets": {
+          "100_1k": { "n": 14251, "median": 0.3818, "p90": 0.6071, "p99": 0.8739 },
+          "10k_100k": { "n": 2, "median": 9.4126, "p90": 21.7919, "p99": 21.7919 },
+          "1k_10k": { "n": 1955, "median": 1.027, "p90": 2.1034, "p99": 4.4424 }
+        }
+      },
+      "0x2f5e87c9312fa29aed5c179e456625d79015299c": {
+        "feePpm": [500, 500],
+        "feeBps": 5.0,
+        "buckets": {
+          "100_1k": { "n": 1561, "median": 0.0389, "p90": 0.0672, "p99": 0.0773 },
+          "10k_100k": { "n": 283, "median": 0.9619, "p90": 2.1673, "p99": 5.1044 },
+          "1k_10k": { "n": 5260, "median": 0.1955, "p90": 0.4769, "p99": 0.6765 },
+          "over_100k": { "n": 1, "median": 8.6907, "p90": 8.6907, "p99": 8.6907 }
+        }
+      },
+      "0x5969efdde3cf5c0d9a88ae51e47d721096a97203": {
+        "feePpm": [500, 500],
+        "feeBps": 5.0,
+        "buckets": {
+          "100_1k": { "n": 9856, "median": 0.5349, "p90": 1.1191, "p99": 2.0173 },
+          "10k_100k": { "n": 1, "median": 4.6277, "p90": 4.6277, "p99": 4.6277 },
+          "1k_10k": { "n": 1217, "median": 0.458, "p90": 2.3337, "p99": 5.353 }
+        }
+      },
+      "0x641c00a822e8b671738d32a431a4fb6074e5c79d": {
+        "feePpm": [500, 500],
+        "feeBps": 5.0,
+        "buckets": {
+          "100_1k": { "n": 6755, "median": 0.9087, "p90": 1.7485, "p99": 5.0112 },
+          "1k_10k": { "n": 31, "median": 8.6257, "p90": 18.899, "p99": 30.3934 }
+        }
+      },
+      "0x6985cb98ce393fce8d6272127f39013f61e36166": {
+        "feePpm": [3000, 3000],
+        "feeBps": 30.0,
+        "buckets": {
+          "100_1k": { "n": 753, "median": 1.0588, "p90": 2.9133, "p99": 5.4031 }
+        }
+      },
+      "0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6": {
+        "feePpm": [100, 100],
+        "feeBps": 1.0,
+        "buckets": {
+          "100_1k": { "n": 176, "median": 0.001, "p90": 0.0035, "p99": 0.0114 },
+          "10k_100k": { "n": 38, "median": 0.0653, "p90": 0.264, "p99": 2.5035 },
+          "1k_10k": { "n": 123, "median": 0.0089, "p90": 0.0281, "p99": 0.1688 },
+          "over_100k": { "n": 3, "median": 0.3116, "p90": 2.111, "p99": 2.111 }
+        }
+      },
+      "0xc473e2aee3441bf9240be85eb122abb059a3b57c": {
+        "feePpm": [3000, 3000],
+        "feeBps": 30.0,
+        "buckets": {
+          "100_1k": { "n": 1167, "median": 0.8984, "p90": 1.9515, "p99": 4.6362 },
+          "1k_10k": { "n": 10, "median": 7.2356, "p90": 12.0342, "p99": 16.4537 }
+        }
+      },
+      "0xc6962004f452be9203591991d15f6b388e09e8d0": {
+        "feePpm": [500, 500],
+        "feeBps": 5.0,
+        "buckets": {
+          "100_1k": { "n": 17614, "median": 0.2394, "p90": 0.3371, "p99": 0.4433 },
+          "10k_100k": { "n": 85, "median": 6.2879, "p90": 9.9121, "p99": 23.2659 },
+          "1k_10k": { "n": 6874, "median": 0.6832, "p90": 1.2605, "p99": 3.2051 },
+          "over_100k": { "n": 2, "median": 3427.746, "p90": 53380.7357, "p99": 53380.7357 }
+        }
+      },
+      "0xc6f780497a95e246eb9449f5e4770916dcd6396a": {
+        "feePpm": [500, 500],
+        "feeBps": 5.0,
+        "buckets": {
+          "100_1k": { "n": 15283, "median": 0.4821, "p90": 1.0639, "p99": 1.6472 },
+          "1k_10k": { "n": 540, "median": 2.301, "p90": 3.7778, "p99": 8.0448 }
+        }
+      },
+      "0xe41723a9fca1eac0f18728d4583510aa7377901b": {
+        "feePpm": [1373, 2582],
+        "feeBps": 15.24,
+        "buckets": {
+          "100_1k": { "n": 363, "median": 4.5301, "p90": 12.491, "p99": 26.2317 },
+          "1k_10k": { "n": 1, "median": 44.3816, "p90": 44.3816, "p99": 44.3816 }
+        }
+      }
+    }
+  });
+  /*
+   * END MEASURED CURVES
+   */
 
   const form = document.getElementById("check-form");
   const tokenInInput = document.getElementById("token-in");
@@ -177,6 +357,7 @@
   const toleranceInput = document.getElementById("slippage-tolerance");
   const poolSelect = document.getElementById("pool-select");
   const profileSelect = document.getElementById("profile-select");
+  const profileHint = document.getElementById("profile-select-hint");
   const estimateButton = document.getElementById("estimate-button");
   const resetButton = document.getElementById("reset-button");
   const formError = document.getElementById("form-error");
@@ -191,16 +372,13 @@
   const outputQuantities = document.getElementById("output-quantities");
   const shortfallValue = document.getElementById("shortfall-value");
   const feeValue = document.getElementById("fee-value");
-  const impactValue = document.getElementById("impact-value");
-  const profileValue = document.getElementById("profile-value");
+  const feeScope = document.getElementById("fee-scope");
+  const executionValue = document.getElementById("execution-value");
+  const executionScope = document.getElementById("execution-scope");
   const headroomValue = document.getElementById("headroom-value");
   const estimatedCost = document.getElementById("estimated-cost");
 
   const numberFormatter = new Intl.NumberFormat("en-US");
-  const bpsFormatter = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 3,
-  });
   const usdCostFormatter = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -256,14 +434,129 @@
       const profile = PROFILES[key];
       const option = document.createElement("option");
       option.value = key;
-      option.textContent = profile.label + " — " + formatBps(profile.bps) + " bps";
+      option.textContent = profile.label;
+      option.title = profile.description;
       profileSelect.appendChild(option);
     });
     profileSelect.value = "median";
   }
 
+  /*
+   * The size bucket of a trade, with the boundaries the measurement uses:
+   * a bucket holds the swaps from its low bound up to, but not including,
+   * its high bound.
+   */
+  function bucketForTrade(tradeSize) {
+    for (let index = 0; index < SIZE_BUCKETS.length; index += 1) {
+      const bucket = SIZE_BUCKETS[index];
+      if (tradeSize >= bucket.low && tradeSize < bucket.high) {
+        return bucket;
+      }
+    }
+    return SIZE_BUCKETS[0];
+  }
+
+  /*
+   * The fee component of the estimate.
+   *
+   * For a pool with a fixed fee this is the tier the pool publishes. For
+   * a pool whose fee moves with the tick it is the median fee the pool
+   * actually charged in the measured swaps, because that is the fee the
+   * measured allowance is net of. The published tier stays visible in the
+   * pool list either way.
+   */
+  function feeComponentFor(pool) {
+    const curves = pool ? MEASURED.pools[pool.id] : null;
+    if (curves && curves.feeBps !== undefined && curves.feeBps !== null) {
+      const low = curves.feePpm[0];
+      const high = curves.feePpm[1];
+      const range =
+        low === high
+          ? formatFeePpm(low) + " in this window"
+          : formatFeePpm(low) + " to " + formatFeePpm(high) + " in this window";
+      return {
+        bps: curves.feeBps,
+        scope:
+          "the median fee this pool charged in the measured swaps (" +
+          range +
+          ")",
+      };
+    }
+    return {
+      bps: pool.feePpm / 100,
+      scope: "the fee tier the pool publishes",
+    };
+  }
+
+  /*
+   * The measured reference for a pool and a trade size.
+   *
+   * The first choice is the pool's own measured curve at that size. When
+   * the pool has too few measured swaps at that size to carry a
+   * percentile, the market curve for the same size is used. When the
+   * market curve is too thin as well, the market curve for all sizes is
+   * used, which is the published headline distribution.
+   *
+   * All three are measured over the same archive with the same method,
+   * and the page says which one it used.
+   */
+  function referenceFor(pool, bucketName) {
+    const poolCurves = pool ? MEASURED.pools[pool.id] : null;
+    if (poolCurves) {
+      const curve = poolCurves.buckets[bucketName];
+      if (curve && curve.n >= MEASURED.minSamples) {
+        return {
+          values: curve,
+          scope: "measured in this pool at this size",
+          n: curve.n,
+        };
+      }
+    }
+    const marketCurve = MEASURED.market[bucketName];
+    if (marketCurve && marketCurve.n >= MEASURED.minSamples) {
+      return {
+        values: marketCurve,
+        scope: "measured across the market at this size",
+        n: marketCurve.n,
+      };
+    }
+    const headline = MEASURED.market.headline || {
+      n: HEADLINE_SWAPS,
+      median: PUBLISHED_EXCESS_BPS.median,
+      p90: PUBLISHED_EXCESS_BPS.p90,
+      p99: PUBLISHED_EXCESS_BPS.p99,
+    };
+    return {
+      values: headline,
+      scope: "measured across the market, all sizes",
+      n: headline.n,
+    };
+  }
+
+  function updateProfileHint(reference) {
+    if (!profileHint) {
+      return;
+    }
+    profileHint.textContent =
+      "Measured excess beyond the disclosed fee, " +
+      reference.scope +
+      ", " +
+      numberFormatter.format(reference.n) +
+      " swaps: median " +
+      formatBps(reference.values.median) +
+      " bps, p90 " +
+      formatBps(reference.values.p90) +
+      " bps, p99 " +
+      formatBps(reference.values.p99) +
+      " bps.";
+  }
+
   function formatFeePercent(feePpm) {
     return (feePpm / 10000).toFixed(3) + "%";
+  }
+
+  function formatFeePpm(feePpm) {
+    return numberFormatter.format(feePpm) + " ppm";
   }
 
   function formatCompactUsd(value) {
@@ -319,10 +612,26 @@
   }
 
   function formatBps(value) {
-    if (Math.abs(value) < 0.0005) {
-      value = 0;
+    const absolute = Math.abs(value);
+    if (absolute < 1e-9) {
+      return "0.00";
     }
-    return bpsFormatter.format(value);
+    /*
+     * The measured numbers run from 0.0002 basis points, in the deepest
+     * stablecoin pool, to tens of basis points. A fixed number of
+     * decimals would print the first of those as zero, so the number of
+     * decimals follows the size of the value.
+     */
+    let maximumFractionDigits = 3;
+    if (absolute < 0.01) {
+      maximumFractionDigits = 6;
+    } else if (absolute < 0.1) {
+      maximumFractionDigits = 4;
+    }
+    return new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: maximumFractionDigits,
+    }).format(value);
   }
 
   function formatSignedBps(value) {
@@ -477,9 +786,9 @@
       errors.push(toleranceInput);
     }
 
-    const profile = PROFILES[profileSelect.value];
-    if (!profile) {
-      setFieldError(profileSelect, "Select a published reference profile.");
+    const profileKey = profileSelect.value;
+    if (!Object.prototype.hasOwnProperty.call(PROFILES, profileKey)) {
+      setFieldError(profileSelect, "Select a measured percentile.");
       errors.push(profileSelect);
     }
 
@@ -496,7 +805,7 @@
       tradeSize: tradeSize,
       tolerancePercent: tolerancePercent,
       pool: selectedPool,
-      profile: profile,
+      profileKey: profileKey,
     };
   }
 
@@ -508,8 +817,7 @@
     outputQuantities.textContent = "Estimated input and output quantities are unavailable for this input.";
     shortfallValue.textContent = "Not available";
     feeValue.textContent = "Not available";
-    impactValue.textContent = "Not available";
-    profileValue.textContent = "Not available";
+    executionValue.textContent = "Not available";
     headroomValue.textContent = "Not available";
     estimatedCost.textContent = "Estimated cost in USD is unavailable for this input.";
   }
@@ -530,25 +838,25 @@
      * Model:
      * 1. The quoted price is the selected pool's static snapshot mid. It is a
      *    reference from the published collection windows, not a live quote.
-     * 2. The selected pool's fee tier contributes feePpm / 100 bps.
-     * 3. Price impact uses a constant-product planning approximation. Half of
-     *    the published total USD reserve is assigned to each side, giving an
-     *    input-side reserve R. The price move is then 10,000 * trade / (R +
-     *    trade) bps, which rises with trade size and approaches 10,000 bps.
-     * 4. The chosen published excess percentile is added as a residual market
-     *    execution allowance. Total gross shortfall is fee + impact + profile.
+     * 2. The selected pool's fee tier contributes feePpm / 100 bps. That is
+     *    the fee the pool publishes and the trader pays.
+     * 3. The execution allowance beyond that fee is measured, not modelled:
+     *    it is the chosen percentile of the excess shortfall of the swaps
+     *    this pool executed at this notional size, over the published
+     *    archive, with the method of the index. If the pool has too few
+     *    measured swaps at that size, the market curve for the same size is
+     *    used instead, and the page says which curve it used.
+     * 4. Total gross shortfall is fee + measured allowance.
      *
-     * The published excess profile already embeds impact observed in the
-     * snapshot. Adding the explicit size term is an intentionally simple and
-     * somewhat conservative planning model, not a calibrated causal
-     * decomposition.
+     * There is no price impact term to add: the size effect is inside the
+     * measurement, because the measurement buckets swaps by size.
      */
-    const feeBps = input.pool.feePpm / 100;
-    const inputSideReserveUsd = input.pool.reserveUsd / 2;
-    const impactBps =
-      10000 * (input.tradeSize / (inputSideReserveUsd + input.tradeSize));
-    const profileBps = input.profile.bps;
-    const grossShortfallBps = feeBps + impactBps + profileBps;
+    const bucket = bucketForTrade(input.tradeSize);
+    const reference = referenceFor(input.pool, bucket.name);
+    const fee = feeComponentFor(input.pool);
+    const feeBps = fee.bps;
+    const allowanceBps = reference.values[input.profileKey];
+    const grossShortfallBps = feeBps + allowanceBps;
     const toleranceBps = input.tolerancePercent * 100;
     const headroomBps = toleranceBps - grossShortfallBps;
     const quotedPrice = quotedPriceForPool(
@@ -608,9 +916,16 @@
 
     shortfallValue.textContent = formatBps(grossShortfallBps);
     feeValue.textContent = formatBps(feeBps);
-    impactValue.textContent = formatBps(impactBps);
-    profileValue.textContent = formatBps(profileBps);
+    executionValue.textContent = formatBps(allowanceBps);
     headroomValue.textContent = formatSignedBps(headroomBps);
+    updateProfileHint(reference);
+    if (executionScope) {
+      executionScope.textContent =
+        reference.scope + ", " + numberFormatter.format(reference.n) + " swaps";
+    }
+    if (feeScope) {
+      feeScope.textContent = fee.scope;
+    }
 
     estimatedCost.textContent =
       "Estimated execution cost: $" +
@@ -643,9 +958,13 @@
       formatFeePercent(input.pool.feePpm) +
       " fee · $" +
       numberFormatter.format(input.tradeSize) +
-      " · " +
-      input.profile.label +
-      " profile · static snapshot, not a live quote";
+      " (" +
+      bucket.label +
+      ") · " +
+      PROFILES[input.profileKey].label +
+      " allowance (" +
+      reference.scope +
+      ") · static snapshot, not a live quote";
   }
 
   function reset() {

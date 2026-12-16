@@ -512,8 +512,13 @@ class TestDeck(unittest.TestCase):
         parts = re.split(r"^## Slide \d+\.", self.deck, flags=re.MULTILINE)[1:]
         return parts
 
-    def test_the_deck_has_six_slides(self) -> None:
-        self.assertEqual(len(self.slides()), 6)
+    def test_the_deck_has_seven_slides(self) -> None:
+        # The seventh slide is the USDG benchmark. It was added on
+        # December 16, 2026, because the judging criteria give extra
+        # consideration to USDG integration and the measurement was done
+        # by then.
+        self.assertEqual(len(self.slides()), 7)
+        self.assertIn("The same token, two pools", self.deck)
 
     def test_every_bullet_is_at_most_six_words(self) -> None:
         for number, slide in enumerate(self.slides(), start=1):

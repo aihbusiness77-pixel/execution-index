@@ -47,7 +47,7 @@
           <p class="eyebrow">Product view</p>
           <h2 id="check-title">Check</h2>
         </div>
-        <p>Enter a hypothetical swap. The local model combines the published shortfall distribution with the selected pool’s fee tier and a size-dependent impact curve.</p>
+        <p>Enter a hypothetical swap. The local model combines the selected pool’s fee with the measured execution allowance of that pool at that notional size, over the published archive.</p>
       </div>
 
       <div class="workbench">
@@ -66,6 +66,7 @@
                 <label for="token-in">Token in</label>
                 <select id="token-in" name="token-in" aria-describedby="token-in-error">
                   <option value="USDC">USDC</option>
+                  <option value="USDG">USDG</option>
                   <option value="WETH">WETH</option>
                   <option value="WBTC">WBTC</option>
                   <option value="USDT">USDT</option>
@@ -80,6 +81,7 @@
                   <option value="WETH">WETH</option>
                   <option value="USDT">USDT</option>
                   <option value="WBTC">WBTC</option>
+                  <option value="USDG">USDG</option>
                 </select>
                 <p class="field-error" id="token-out-error" hidden></p>
               </div>
@@ -114,13 +116,13 @@
               </div>
 
               <div class="field field-wide">
-                <label for="profile-select">Reference slippage profile</label>
+                <label for="profile-select">Measured excess percentile</label>
                 <select id="profile-select" name="profile-select" aria-describedby="profile-select-hint profile-select-error">
-                  <option value="median">Median — 0.463 bps</option>
-                  <option value="p90">p90 — 1.792 bps</option>
-                  <option value="p99">p99 — 7.007 bps</option>
+                  <option value="median">Median</option>
+                  <option value="p90">p90</option>
+                  <option value="p99">p99</option>
                 </select>
-                <p class="field-hint" id="profile-select-hint">Published excess beyond the disclosed fee: median 0.463 bps, p90 1.792 bps, p99 7.007 bps.</p>
+                <p class="field-hint" id="profile-select-hint">Measured excess beyond the disclosed fee, measured across the market, all sizes, 114,125 swaps: median 0.463 bps, p90 1.792 bps, p99 7.007 bps.</p>
                 <p class="field-error" id="profile-select-error" hidden></p>
               </div>
             </div>
@@ -135,8 +137,8 @@
 
           <aside class="model-note" aria-labelledby="model-note-title">
             <h4 id="model-note-title">Estimate model</h4>
-            <p>Gross shortfall estimate = selected fee tier + constant-product size impact + selected published excess percentile. Expected headroom = slippage tolerance minus gross shortfall. Quotes are fixed snapshot pool mids, not live prices.</p>
-            <p>The published excess profile already embeds observed impact, so this simple planning allowance may double-count some size effect; it is not a causal decomposition.</p>
+            <p>Gross shortfall estimate = the pool’s fee + the measured execution allowance beyond that fee, at the selected percentile, for the selected pool and notional size bucket. The allowance is measured over the published archive with the method of the index. When the pool has too few measured swaps at that size, the market curve for the same size is used, and the page says which curve it used.</p>
+            <p>The fee is the tier the pool publishes; for the pools whose fee moves with the tick it is the median fee the pool charged in the measured swaps, which is the fee the measured allowance is net of. There is no modelled price impact term: the size effect is inside the measured allowance, because the measurement buckets swaps by size. Quotes are fixed snapshot pool mids, not live prices.</p>
           </aside>
 
           <aside class="measurement-note" aria-labelledby="bound-note-title">
@@ -192,24 +194,17 @@
             </div>
             <div class="metric-row">
               <dt>
-                Fee tier component estimate
-                <span>selected pool fee tier</span>
+                Fee component estimate
+                <span id="fee-scope">the fee tier the pool publishes</span>
               </dt>
               <dd><span id="fee-value">Not available</span><span class="metric-unit">bps</span></dd>
             </div>
             <div class="metric-row">
               <dt>
-                Price impact component estimate
-                <span>size-dependent planning allowance</span>
+                Measured execution allowance beyond fee
+                <span id="execution-scope">measured in the archive, not modelled</span>
               </dt>
-              <dd><span id="impact-value">Not available</span><span class="metric-unit">bps</span></dd>
-            </div>
-            <div class="metric-row">
-              <dt>
-                Reference profile component estimate
-                <span>published excess beyond fee</span>
-              </dt>
-              <dd><span id="profile-value">Not available</span><span class="metric-unit">bps</span></dd>
+              <dd><span id="execution-value">Not available</span><span class="metric-unit">bps</span></dd>
             </div>
             <div class="metric-row">
               <dt>
@@ -221,7 +216,7 @@
           </dl>
 
           <div class="method-line">
-            <p><strong>Method:</strong> Check Estimate v1 — snapshot pool mid × (fee tier + constant-product size impact + published excess percentile); headroom = tolerance − total.</p>
+            <p><strong>Method:</strong> Check Estimate v2 — realized price = snapshot pool mid × (1 − (pool fee + measured excess percentile for the pool and size bucket) ÷ 10,000); headroom = tolerance − total.</p>
             <p id="estimated-cost">Estimated cost in USD is unavailable without JavaScript.</p>
           </div>
         </article>
@@ -310,6 +305,54 @@
       <p class="source-note">Source: <code>data/derived/summary.json</code>, M1 <code>excess_beyond_disclosed_fee</code> and <code>excess_threshold_shares_pct</code>; generated 2026-12-15T17:31:46.219743+00:00. The corresponding narrative snapshot is <code>snapshots/published/2026-12-15T095811Z.md</code>.</p>
     </section>
 
+    <section class="panel usdg-panel" aria-labelledby="usdg-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Stablecoin benchmark</p>
+          <h2 id="usdg-title">What USDG costs to trade</h2>
+        </div>
+        <p>USDG is Paxos's Global Dollar. The index measures it in two pools, and the two pools differ by a factor of 1,192 in the median excess shortfall.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Measured excess shortfall beyond the disclosed fee, USDG pairs, at or above a 100 US dollar notional</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pool</th>
+              <th scope="col">Fee charged</th>
+              <th scope="col">Swaps</th>
+              <th scope="col">Median</th>
+              <th scope="col">p90</th>
+              <th scope="col">p99</th>
+            </tr>
+          </thead>
+          <tbody id="usdg-benchmark">
+            <tr>
+              <th scope="row">USDG / USDC 0.001%, Camelot V3</th>
+              <td>9 to 12 ppm charged in the window</td>
+              <td>470</td>
+              <td>0.0038 bps</td>
+              <td>0.0326 bps</td>
+              <td>0.1627 bps</td>
+            </tr>
+            <tr>
+              <th scope="row">USDG / ARB, Camelot V3</th>
+              <td>1,373 to 2,582 ppm charged in the window</td>
+              <td>364</td>
+              <td>4.5301 bps</td>
+              <td>12.5086 bps</td>
+              <td>27.0898 bps</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="distribution-note">The same stablecoin costs a median of 0.0038 basis points in the deep pool and 4.5301 basis points in the thin one, against a market median of 0.4634. Both pools carry their own measured profile in the estimator above, so choosing the pool is the decision the trader actually makes.</p>
+
+      <p class="source-note">Source: <code>data/derived/usdg_benchmark.json</code>, measured with the same method, the same fee treatment and the same arithmetic as the headline index, over the published collection windows. The pools are found by the USDG token address, not by name.</p>
+    </section>
+
     <section class="panel chain-panel" aria-labelledby="chain-title">
       <div class="section-heading">
         <div>
@@ -381,7 +424,7 @@
           <span class="step-number" aria-hidden="true">05</span>
           <div>
             <h3>Distribution, not one number</h3>
-            <p>Median, p90, p99, and the full set of pre-registered threshold shares are published. Check uses that distribution as a selectable reference profile rather than collapsing execution quality to an average.</p>
+            <p>Median, p90, p99, and the full set of pre-registered threshold shares are published. Check reads the same measurement per pool and per notional size bucket, so the estimate it shows is the distribution of the swaps that pool executed at that size, and the page names the curve and its sample count.</p>
           </div>
         </li>
       </ol>

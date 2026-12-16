@@ -78,7 +78,8 @@ Before opening a pull request:
 1. Run the test suite.
 2. Run `bash scripts/reproduce.sh` and check that it reproduces every
    published number: the metrics from the archive, the golden fixtures,
-   the external reproduction task and the reference price sensitivity.
+   the external reproduction task, the reference price sensitivity, the USDG
+   benchmark and the measured size curves the `Check` page estimates from.
 3. Run `python scripts/pipeline.py --blocks 20000` and check that the
    snapshot it produces is consistent with the previous one.
 4. If your change alters a metric, include the new snapshot and the diff in

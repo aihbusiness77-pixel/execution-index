@@ -125,8 +125,8 @@ Exit gate: a stranger can clone, run one command, and get our numbers.
 |---|---|---|
 | P3.1 `Check` v1 | Single screen, static build, deployable to GitHub Pages | Three clicks to a result, no dead air |
 | P3.2 Demo script | 90 second script, English, no emoji | Rehearsed three times |
-| P3.3 Q&A bank | 17 hostile questions with answers | Every number defended from memory |
-| P3.4 Deck | Six slides maximum | Judge can read it in 60 seconds |
+| P3.3 Q&A bank | 19 hostile questions with answers | Every number defended from memory |
+| P3.4 Deck | Seven slides maximum, six until December 16, 2026 | Judge can read it in 60 seconds |
 | P3.5 Flashbots collaboration | An issue in the research repository pointing at the measurement, or a proposal if the programme reopens | The issue is open, and it states what the data answers and what it does not |
 | P3.6 Deployments | Arbitrum Sepolia and Robinhood Chain testnet | Contract addresses in README |
 

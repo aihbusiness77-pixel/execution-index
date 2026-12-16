@@ -91,6 +91,12 @@ jobs:
       - name: Check that the published numbers are reproduced from the archive
         run: python scripts/verify_published.py
 
+      - name: Check that the USDG benchmark is reproduced from the archive
+        run: python scripts/verify_usdg_benchmark.py
+
+      - name: Check that the measured size curves are reproduced from the archive
+        run: python scripts/verify_pool_curves.py
+
       - name: Check that the committed contract is what the compiler produces
         run: |
           # The compiled artifact is committed so that the project can
