@@ -912,7 +912,41 @@ December 16, 2026. It is a valid address for the form, and it is the
 address whose deployment history the paper can point at, but it is not
 necessarily the best address for the money.
 
-## F28: Pending
+## F28: The founder is registered, December 16, 2026
+
+The registration that blocked everything else is done. The dashboard at
+`https://arbitrum-saopaulo.hackquest.io/dashboard` shows the entry as
+registered for the Arbitrum Open House São Paulo Online Buildathon, and
+the buildathon card shows the three remaining items of its own to-do
+list: join the community, join the workshops, and the registration
+itself, which is now closed out.
+
+| Item | What it is | Where |
+|---|---|---|
+| The entry | Registered as an individual | The dashboard |
+| The idea | The Execution Index, described in the registration | The "About You" form |
+| The website | `https://aihbusiness77-pixel.github.io/execution-index/` | The "About You" form |
+| The wallet | `0xF625594382309B423921A5ED11031d1968069A3a`, the project's publisher address | The "About You" form |
+| The project entry | Created from the dashboard with one field, the project name | The dashboard |
+| The community | The Telegram group the buildathon page links | The buildathon page, "To Do" |
+| The questions | The Discord, or the email address below | `openhouse@arbitrum.foundation` |
+
+Two facts about the registration are worth keeping on the record.
+
+The first is that the wallet address in the form is the address that
+published the contract on both testnets, so a judge who reads the
+registration can follow the trail to the deployment. It is also the
+address whose key sits in exactly one file on one machine,
+`.secrets/wallet.json`, which is ignored by git and is not backed up
+anywhere else. The prize is paid in instalments over months, so that is
+a custody risk worth closing before March, not after.
+
+The second is that the registration asks for an Arbitrum One wallet
+address, and the prize is paid in USDG on Arbitrum One. The two facts
+together are why the project measures USDG with its own method: the token
+the prize is paid in is the token the index is judged on.
+
+## F29: Pending
 
 | Item | Expected date |
 |---|---|

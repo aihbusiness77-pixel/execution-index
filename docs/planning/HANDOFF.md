@@ -24,17 +24,19 @@ copied number goes stale the moment the collector commits a window.
 | The USDG benchmark and the measured size curves the page estimates from | Measured over the committed archive, pinned to the published windows, published in the README, the paper, the page and a slide of the deck, and checked by two read-only scripts | Nothing |
 | The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
 | The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
-| The Buildathon registration | Not done | An account (H2) |
+| The Buildathon registration | Done on December 16, 2026 | Nothing |
 | The five official questions | Not asked | A person in the Arbitrum Discord (H3) |
 | The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
 | The demo video | Scripted | A voice (H5) |
 
-Two things need a person today, and both are small: register for the
-Buildathon (H2), and ask the five questions in the Arbitrum Discord (H3).
+One thing needs a person today, and it is small: ask the five questions in
+the Arbitrum Discord (H3). The registration (H2) was completed on December
+16, 2026, and the deployment (H4) is done, so what a judge can see on the
+day no longer depends on a faucet.
 
-The order that unblocks the most work is H2 first, then H3. The
-deployment (H4) is done, so what a judge can see on the day no longer
-depends on a faucet.
+The order that unblocks the most work is H3 first, then H5. The questions
+are worth asking before the build window opens, because the answer to O4
+decides whether the in-person phase is in scope at all.
 
 ## H1. Create the GitHub repository and push (blocking, about twenty minutes)
 
@@ -97,14 +99,17 @@ the repository's Actions tab within twenty minutes, and check that
 
 ## H2. Register for the Buildathon
 
-The registration opened on November 2, 2026. The build window is February
-8 to February 28, 2027 and the submission deadline is March 1, 2027.
+**Done on December 16, 2026.** The registration was completed as an
+individual, and the dashboard shows the entry as registered:
+<https://arbitrum-saopaulo.hackquest.io/dashboard>. The registration
+closes on March 1, 2027 at 04:59, and the build window runs from February
+8 to February 28, 2027.
 
-Register as an individual. Solo participation is explicitly allowed and
-existing projects are allowed, which matters because the measurement
-already exists before the window opens. The official page says it in
-words: "Yes. Existing projects are welcome, and teams with a working
-product or prototype are especially encouraged to apply."
+Solo participation is explicitly allowed and existing projects are
+allowed, which matters because the measurement already exists before the
+window opens. The official page says it in words: "Yes. Existing projects
+are welcome, and teams with a working product or prototype are especially
+encouraged to apply."
 
 The registration is a HackQuest account and it needs a person:
 
@@ -116,10 +121,25 @@ https://arbitrum-saopaulo.hackquest.io/?redirect=%2Fbuildathon%2F39c0c303-d485-4
 form is the alternative. The page was read on December 15, 2026 and the
 sign-in dialog is the first thing it shows.
 
+**What the registration asked for, and what was entered.** The "About You"
+form asks for the name, the location, a description of the idea, the
+website of the project, and an Arbitrum One wallet address. The wallet
+address entered is the project's publisher address,
+`0xF625594382309B423921A5ED11031d1968069A3a`, whose key is in
+`.secrets/wallet.json` on the founder's machine. It is a valid address on
+Arbitrum One and it can receive the USDG the prize is paid in, but it
+holds no ETH and has never sent a transaction on Arbitrum One, so it has
+to be funded with a little ETH before a prize can be moved out of it. See
+`docs/planning/FINDINGS.md` F27.
+
+**What the dashboard still shows.** The project entry itself is created
+from the dashboard with a single field, the project name. The name to
+enter is `Execution Index`. The buildathon page also lists a community
+channel to join and the workshop schedule, and the submission itself is
+made from the dashboard during the build window.
+
 The official page is `https://openhouse.arbitrum.io/`, and the contact
 address for the questions of H3 is `openhouse@arbitrum.foundation`.
-
-Record the registration confirmation in `docs/planning/FINDINGS.md`.
 
 ## H3. Ask the official questions
 
