@@ -21,7 +21,7 @@ copied number goes stale the moment the collector commits a window.
 | The published snapshot, the row table, the release asset | Published and checked | Nothing |
 | The publication of the whole series | Published as `2026-12-15T095811Z`, 43 windows, 439,124 blocks, 174,030 swaps, its own release and an immutable row table | Nothing |
 | The paper, the deck, the figures, the `Check` page | Written, and every number in them is checked by the test suite | Nothing |
-| The USDG benchmark and the measured size curves the page estimates from | Measured over the committed archive, pinned to the published windows, published in the README, the paper and the page, and checked by two read-only scripts | Nothing |
+| The USDG benchmark and the measured size curves the page estimates from | Measured over the committed archive, pinned to the published windows, published in the README, the paper, the page and a slide of the deck, and checked by two read-only scripts | Nothing |
 | The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
 | The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
 | The Buildathon registration | Not done | An account (H2) |
@@ -129,7 +129,7 @@ House channels and at the workshops.
 
 The text to send is written down and ready to copy, in
 `docs/planning/OFFICIAL-QUESTIONS.md`: a full email to
-`openhouse@arbitrum.foundation` and a four line version for the
+`openhouse@arbitrum.foundation` and a five line version for the
 Discord.
 
 | ID | Question | Why it matters |

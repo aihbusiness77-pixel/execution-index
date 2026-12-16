@@ -392,8 +392,8 @@ fee the pool published; in the thin pool 96.154% did.
 The analysis is dated and pinned to the windows it was written against, it
 is written to `data/derived/usdg_benchmark.json`, and
 `scripts/verify_usdg_benchmark.py` regenerates it and compares it, so the
-numbers quoted in the README, the paper and the page cannot drift away
-from the data.
+numbers quoted in the README, the paper, the page and the deck cannot
+drift away from the data.
 
 This is an addition to the method, not a change to it. No metric
 definition, threshold, filter or fee treatment changed, and no published

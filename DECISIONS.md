@@ -1163,5 +1163,5 @@ The contact address for O1 to O4 and O6 is `openhouse@arbitrum.foundation`, and
 the questions can also be asked in the Arbitrum Discord. The page and
 what it settles is recorded in `docs/planning/FINDINGS.md` F18. The text
 to send is written down in `docs/planning/OFFICIAL-QUESTIONS.md`, as an
-email and as a four line version for the Discord, so that sending the
+email and as a five line version for the Discord, so that sending the
 questions takes one copy and one paste.
