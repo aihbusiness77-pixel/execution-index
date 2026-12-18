@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -142,6 +143,14 @@ class TestFigures(unittest.TestCase):
         self.assertIn(f"{shares['worse_than_1bps']:.3f}%", distribution)
         self.assertIn(f"{shares['worse_than_5bps']:.3f}%", distribution)
         self.assertIn(f"{shares['worse_than_10bps']:.3f}%", distribution)
+        # The tail statement is the one that was wrong once. It is now
+        # computed from the published shares, and the test says so.
+        self.assertIn(
+            f"{shares['worse_than_50bps']}% of swaps were worse than 50 bps, "
+            f"{shares['worse_than_100bps']}% worse than 100 bps",
+            distribution,
+        )
+        self.assertNotIn("No swap reached", distribution)
 
         size = read_text(os.path.join(FIGURE_DIR, FIGURES[1]))
         buckets = self.summary["M2"]["buckets"]
@@ -152,6 +161,43 @@ class TestFigures(unittest.TestCase):
         self.assertIn(
             f"{self.summary['M4']['adverse_share_above_5bps_pct']:.3f}%",
             ordering,
+        )
+        self.assertIn(
+            f"The median ordering effect is {self.summary['M4']['overall']['median']:.1f} bps",
+            ordering,
+        )
+
+    def test_the_figure_script_writes_no_hand_written_claim(self) -> None:
+        """Every number on a chart is computed, never typed in by hand.
+
+        A literal string printed on a chart is a claim about the data
+        written by a person. The first version of the tail statement in
+        figure one was exactly that, and it went stale: it said that no
+        swap reached the fifty or the hundred basis point threshold while
+        the published shares said that thirteen swaps were worse than
+        fifty and three were worse than a hundred. The chart has to be
+        able to say something that is true of whatever data it is drawn
+        from, so the claims are computed, and this test refuses the
+        alternative.
+        """
+        import ast
+
+        tree = ast.parse(read_text(SCRIPT))
+        offenders: list[str] = []
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            function = node.func
+            if not isinstance(function, ast.Attribute) or function.attr != "text":
+                continue
+            for argument in node.args:
+                if isinstance(argument, ast.Constant) and isinstance(argument.value, str):
+                    if any(character.isdigit() for character in argument.value):
+                        offenders.append(argument.value)
+        self.assertEqual(
+            offenders,
+            [],
+            "the figure script prints a hand written number: " + "; ".join(offenders),
         )
 
     def test_the_figures_state_their_window(self) -> None:

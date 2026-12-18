@@ -1023,7 +1023,45 @@ pipeline that produced it agrees with itself. A number is published when an
 independent re-derivation over the committed archive reproduces it. That is
 `DECISIONS.md` D47.
 
-## F30: Pending
+## F30: A chart said something false, and it was found by reading it, December 18, 2026
+
+The first figure of the paper carried a sentence that was wrong.
+
+> No swap reached the 50 bps or the 100 bps threshold
+
+The published table says the opposite. Of the 114,125 headline swaps,
+**13 are worse than 50 basis points beyond the fee and 3 are worse than
+100**, which is 0.011 percent and 0.003 percent. The worst one is
+53,380.7357 basis points beyond the fee. The sentence was not an
+estimate that drifted; it was a hand written claim, and it had been true
+for an earlier publication and stopped being true when the series grew.
+
+The prose was never wrong: the README, the paper and the published
+snapshot all carried 0.011 percent and 0.003 percent. Only the chart
+carried the sentence, which is exactly why nobody caught it, because the
+numbers beside it were right.
+
+**The fix.** Both chart claims that were written by hand are now computed:
+the tail statement is read from the published threshold shares, and the
+median ordering effect on the third figure is read from the published
+summary. The third figure's median was typed in as "0.0 bps" and happens
+to be right today; it is computed now as well, because a number typed by
+hand is a number that goes stale without anybody noticing.
+
+**The guard.** `tests/test_figures.py` now parses `scripts/figures.py` and
+refuses a literal string that carries a digit into any chart label. The
+rule is in the test's docstring with this defect as the reason, so the
+next person who wants to type a number onto a chart finds out why they
+should not.
+
+**What it says about the rest.** Every other number on the three charts
+was already computed from the row table and the summary, and the test
+suite already checked that the figures on disk are byte for byte what the
+script produces. The defect was not a broken pipeline; it was a sentence.
+That is the kind of thing only reading the artifact finds, which is the
+argument for reading the artifact.
+
+## F31: Pending
 
 | Item | Expected date |
 |---|---|

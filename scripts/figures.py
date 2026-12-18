@@ -393,7 +393,13 @@ def figure_distribution(rows: list[dict], summary: dict) -> str:
     canvas.text(
         LEFT + PLOT_WIDTH * 0.58,
         TOP + 74,
-        "No swap reached the 50 bps or the 100 bps threshold",
+        # The tail statement is computed from the published shares, not
+        # written by hand. It was written by hand once, and it went stale:
+        # it said that no swap reached the fifty or the hundred basis
+        # point threshold while thirteen swaps were worse than fifty and
+        # three were worse than a hundred.
+        f"{shares['worse_than_50bps']}% of swaps were worse than 50 bps, "
+        f"{shares['worse_than_100bps']}% worse than 100 bps",
         size=12,
         colour=MUTED,
     )
@@ -516,6 +522,10 @@ def figure_ordering(rows: list[dict], summary: dict) -> str:
     maximum = max(values)
     share = summary["M4"]["adverse_share_above_5bps_pct"]
     positive = sum(1 for value in values if value > 0)
+    median_ordering = float(summary["M4"]["overall"]["median"])
+    median_text = (
+        f"{median_ordering:.1f}" if median_ordering.is_integer() else f"{median_ordering:g}"
+    )
 
     canvas = Canvas(
         "Intra-block ordering is a small part of the cost",
@@ -551,7 +561,12 @@ def figure_ordering(rows: list[dict], summary: dict) -> str:
     canvas.text(
         LEFT + PLOT_WIDTH * 0.52,
         TOP + 56,
-        "The median ordering effect is 0.0 bps",
+        # Computed, for the same reason as the tail statement in figure
+        # one: a hand written number on a chart is a number that goes
+        # stale without anybody noticing. The published median is used,
+        # and a whole number keeps its decimal so that the chart and the
+        # summary read the same way.
+        f"The median ordering effect is {median_text} bps",
         size=12,
         colour=MUTED,
     )
