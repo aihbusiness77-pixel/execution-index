@@ -82,9 +82,9 @@ FONT_CANDIDATES = {
     ],
 }
 
-VOICE = "en-US-GuyNeural"
-RATE = "-4%"
-PITCH = "-2Hz"
+VOICE = "en-US-EmmaNeural"
+RATE = "-6%"
+PITCH = "+0Hz"
 
 TOOL_URL = "https://aihbusiness77-pixel.github.io/execution-index/"
 REPO_URL = "https://github.com/aihbusiness77-pixel/execution-index"
@@ -301,71 +301,71 @@ def build_scenes(facts: dict) -> list[dict]:
     """The scenes, in order, with the narration and the facts they show."""
     return [
         {
+            "id": "00-hook",
+            "narration": (
+                "A swap shows you a price, and then it gives you a different one. The gap "
+                "between the two is what you actually pay, and it is invisible until you "
+                "measure it. This is Execution Index."
+            ),
+            "kind": "hook",
+        },
+        {
             "id": "01-title",
             "narration": (
-                "On Arbitrum, a trader sees a quoted price and a fee. Neither of them "
-                "measures what the trade will cost. Execution Index measures it."
+                f"The published series on Arbitrum One: {facts['swaps']:,} swaps in "
+                f"{facts['pools']} pools, over {facts['blocks']:,} blocks, with no gap in the "
+                "coverage."
             ),
             "kind": "title",
         },
         {
-            "id": "02-dataset",
-            "narration": (
-                f"This is the published series on Arbitrum One: {facts['blocks']:,} blocks, "
-                f"{facts['swaps']:,} swaps in {facts['pools']} pools, and no gap in the coverage."
-            ),
-            "kind": "dataset",
-        },
-        {
-            "id": "03-cost",
+            "id": "02-cost",
             "narration": (
                 f"The median swap costs {facts['gross_median']:.2f} basis points gross. Remove "
-                f"the published fee and the median costs {facts['excess_median']:.2f} basis "
-                "points more than the quoted price. More than one swap in five costs more than a "
-                "basis point beyond that fee."
+                f"the fee and {facts['excess_median']:.2f} basis points remain: the price moved "
+                "between the quote and the fill. And "
+                f"{facts['worse_1']:.1f} percent of swaps pay more than a full basis point "
+                "beyond the fee."
             ),
             "kind": "cost",
         },
         {
-            "id": "04-protection",
+            "id": "03-protection",
             "narration": (
-                "We tried to read the slippage bound each trader set. We recovered it for "
-                f"{facts['coverage_pct']:.3f} percent of swaps; the rest routes through private "
-                "executors that publish no interface. Of the trades we can read, "
-                f"{round(facts['unprotected'])} percent set no bound at all. Of those that did, "
-                "not one received less than they asked for."
+                "The last defense is the slippage bound a trader sets. We could read it for "
+                f"{facts['coverage_pct']:.1f} percent of swaps: the rest goes through private "
+                "executors that publish nothing. Of the bounds we could read, "
+                f"{facts['unprotected']:.0f} percent set no limit at all, and none of the "
+                "others was ever violated."
             ),
             "kind": "protection",
         },
         {
-            "id": "05-usdg",
+            "id": "04-usdg",
             "narration": (
-                "And U S D G, the token the prizes are paid in, measured with the same method. "
-                f"The deep pool, U S D G over U S D C, costs {facts['usdg_deep_median']:.4f} basis "
-                f"points beyond the fee. The thin pool, U S D G over A R B, costs "
-                f"{facts['usdg_thin_median']:.4f}. Same token, same chain, same window: a factor "
-                f"of {facts['usdg_factor']:,}. Choosing the pool is the decision, and now it is "
-                "measurable."
+                "The same method on U S D G, the token the prizes are paid in. The deep pool "
+                f"costs {facts['usdg_deep_median']:.4f} basis points beyond its fee; the thin "
+                f"pool, {facts['usdg_thin_median']:.2f}. Same token, same chain: a factor of "
+                f"{facts['usdg_factor']:,}. Choosing the pool is the decision."
             ),
             "kind": "usdg",
         },
         {
-            "id": "06-check",
+            "id": "05-check",
             "narration": (
-                "So protection on Arbitrum is mostly not a number. It is a private executor. We "
-                "publish the distribution instead, every window, from public data, reproducible "
-                "with one command. That is the input to Check: before you sign, you can see "
-                "what your trade is likely to cost. A ten thousand dollar swap in the deepest "
-                f"pool estimates {facts['check']['shortfall_bps']:.1f} basis points against a "
-                "fifty basis point tolerance."
+                "So we publish the distribution, and put a tool on top of it: Check. Pick a "
+                "pool, a size, a tolerance, and see the cost before you sign. Ten thousand "
+                f"dollars in the deepest pool: {facts['check']['shortfall_bps']:.1f} basis "
+                "points, against a fifty basis point tolerance. No account, no key, no gas."
             ),
             "kind": "check",
         },
         {
-            "id": "07-close",
+            "id": "06-close",
             "narration": (
-                "The method is public. The data is public. Run it yourself: one command, "
-                "offline, no account, no key, no gas."
+                "The method is public, the data is public, and every number is re-derived by "
+                "an independent implementation on every push. Run it yourself: one command, "
+                "offline."
             ),
             "kind": "close",
         },
@@ -583,6 +583,25 @@ def chart_usdg(facts: dict, path: str) -> None:
     plt.close(figure)
 
 
+def slide_hook(facts: dict, path: str) -> None:
+    """The opening: the problem in two lines, before any number."""
+    image, draw = slide_base("", "", facts)
+    face = font("light", 88)
+    draw.text((96, 340), "You see a price.", font=face, fill=TEXT)
+    lead = "You pay a "
+    draw.text((96, 460), lead, font=face, fill=TEXT)
+    lead_width = text_width(draw, lead, face)
+    draw.text((96 + lead_width, 460), "different one.", font=face, fill=ACCENT)
+    draw.text(
+        (96, 620),
+        f"{facts['swaps']:,} swaps on Arbitrum One, measured one by one.",
+        font=font("regular", 36),
+        fill=MUTED,
+    )
+    draw.line((96, 700, 340, 700), fill=ACCENT, width=3)
+    image.save(path)
+
+
 def slide_title(facts: dict, path: str) -> None:
     image, draw = slide_base("", "", facts)
     draw.text((96, 330), "Execution Index", font=font("light", 116), fill=TEXT)
@@ -610,39 +629,6 @@ def slide_title(facts: dict, path: str) -> None:
         fill=QUIET,
     )
     draw.text((96, 918), TOOL_URL, font=font("mono", 24), fill=ACCENT)
-    image.save(path)
-
-
-def slide_dataset(facts: dict, path: str) -> None:
-    image, draw = slide_base("01 / The measurement", "What we measured", facts)
-    cards = [
-        (f"{facts['blocks']:,}", "blocks covered", f"{facts['gaps']} missing"),
-        (f"{facts['swaps']:,}", f"swaps in {facts['pools']} pools", f"{facts['transactions']:,} transactions"),
-        (f"{facts['headline']:,}", "headline swaps", f"at or above {facts['floor_usd']:,.0f} USD notional"),
-        (f"{facts['publication']}", "the publication", "every number is pinned to it"),
-    ]
-    x = 96
-    for value, label, note in cards:
-        stat_card(draw, (x, 360, x + 400, 620), value, label, note, value_size=46 if len(value) < 12 else 26)
-        x += 424
-    draw_wrapped(
-        draw,
-        (96, 700),
-        "The archive is the database: the numbers are rebuilt from the committed raw windows "
-        "by one offline command.",
-        font("regular", 30),
-        MUTED,
-        WIDTH - 192,
-    )
-    draw_wrapped(
-        draw,
-        (96, 780),
-        "The method was pre-registered before the final numbers existed: the reference price, "
-        "the fee treatment, the exact arithmetic, the five thresholds and the notional floor.",
-        font("regular", 30),
-        MUTED,
-        WIDTH - 192,
-    )
     image.save(path)
 
 
@@ -784,63 +770,85 @@ def slide_usdg(facts: dict, path: str) -> None:
     image.save(path)
 
 
-def slide_check(facts: dict, path: str) -> None:
-    image, draw = slide_base("05 / The tool", "Check: what will this trade cost?", facts)
-    check = facts["check"]
-    rounded(draw, (96, 360, 1180, 920), 12, fill=SURFACE, outline=BORDER, width=1)
-    draw.text((130, 396), "02 / ESTIMATE", font=font("mono", 20), fill=ACCENT)
-    draw.text((130, 430), "Quote versus realization", font=font("semibold", 34), fill=TEXT)
-    draw.text((130, 486), check["verdict"], font=font("regular", 26), fill=ACCENT)
-    draw.text(
-        (130, 530),
-        f"{check['pair']} · {check['venue']} · {check['size']} ({check['bucket']}) · "
-        f"{check['profile']}",
-        font=font("regular", 20),
-        fill=QUIET,
-    )
-    draw.line((130, 580, 1146, 580), fill=BORDER, width=1)
+def draw_check_panel(draw, check: dict) -> None:
+    """The estimate panel, drawn, for when the live capture is absent."""
+    x0, y0, x1 = 1253, 60, 1864
+    rounded(draw, (x0, y0, x1, 1040), 12, fill=SURFACE, outline=BORDER, width=1)
+    draw.text((x0 + 34, y0 + 40), "02 / ESTIMATE", font=font("mono", 20), fill=ACCENT)
+    draw.text((x0 + 34, y0 + 78), "Quote versus realization", font=font("semibold", 32), fill=TEXT)
+    draw.text((x0 + 34, y0 + 140), check["verdict"], font=font("regular", 24), fill=ACCENT)
     rows = [
-        ("Quoted price", check["quoted"], f"WETH per USDC · pool mid at block {check['block']}"),
-        ("Realized price estimate", check["realized"], "WETH per USDC · estimate"),
+        ("Quoted price", check["quoted"]),
+        ("Realized price estimate", check["realized"]),
+        ("Execution shortfall estimate", check["shortfall"] + " bps"),
+        ("Fee component estimate", check["fee"] + " bps"),
+        ("Measured execution allowance", check["allowance"] + " bps"),
+        ("Expected slippage headroom", check["headroom"] + " bps"),
     ]
-    y = 610
-    for label, value, note in rows:
-        draw.text((130, y), label, font=font("regular", 22), fill=MUTED)
-        draw.text((130, y + 30), value, font=font("mono", 34), fill=TEXT)
-        draw.text((620, y + 40), note, font=font("regular", 19), fill=QUIET)
-        y += 96
-    draw.line((130, 790, 1146, 790), fill=BORDER, width=1)
-    metrics = [
-        ("Execution shortfall", check["shortfall"], "bps, incl. fee", ACCENT),
-        ("Fee component", check["fee"], "bps, the pool tier", TEXT),
-        ("Measured allowance", check["allowance"], f"bps, {check['samples']} swaps", BLUE),
-        ("Slippage headroom", check["headroom"], f"bps vs {check['tolerance']}", ACCENT),
-    ]
-    x = 130
-    for label, value, note, colour in metrics:
-        draw.text((x, 818), label, font=font("regular", 19), fill=MUTED)
-        draw.text((x, 846), value, font=font("semibold", 38), fill=colour)
-        draw.text((x, 892), note, font=font("regular", 17), fill=QUIET)
-        x += 254
-    draw.text((1240, 430), "No account. No backend.", font=font("regular", 28), fill=TEXT)
-    draw.text((1240, 480), "No key, no gas, no custody.", font=font("regular", 28), fill=MUTED)
-    draw_wrapped(
-        draw,
-        (1240, 560),
-        "The estimate is measured: the pool's fee, plus the measured excess shortfall of that "
-        "pool at that notional size, over the published archive.",
-        font("regular", 24),
-        MUTED,
-        1824 - 1240,
+    y = y0 + 210
+    for label, value in rows:
+        draw.text((x0 + 34, y), label, font=font("regular", 22), fill=MUTED)
+        draw.text((x0 + 34, y + 30), value, font=font("mono", 30), fill=TEXT)
+        y += 112
+
+
+def slide_check(facts: dict, path: str) -> None:
+    """The tool, with the live page beside the numbers it produced."""
+    from PIL import Image
+
+    image, draw = slide_base("05 / The tool", "", facts)
+    check = facts["check"]
+
+    # The real page, captured from the live site, cropped to the estimate
+    # panel. It is evidence, so it is shown rather than redrawn. The
+    # capture is not committed, because it is a picture of a page that
+    # anyone can open: when it is absent the panel below is drawn from the
+    # computed numbers instead.
+    shot_path = os.path.join(BUILD, "check_page_top.png")
+    if os.path.exists(shot_path):
+        shot = Image.open(shot_path).convert("RGB")
+        panel = shot.crop((480, 300, 982, 1110))
+        height = 1000
+        panel = panel.resize((int(panel.width * height / panel.height), height), Image.LANCZOS)
+        x = WIDTH - panel.width - 56
+        image.paste(panel, (x, 40))
+        draw.rectangle((x - 1, 39, x + panel.width, 41 + height), outline=BORDER, width=1)
+    else:
+        draw_check_panel(draw, check)
+
+    left = 96
+    draw.text((left, 196), "05 / THE TOOL", font=font("semibold", 20), fill=ACCENT)
+    draw.text((left, 240), "Check", font=font("light", 96), fill=TEXT)
+    draw.text(
+        (left, 356),
+        "Before you sign: the likely cost of this trade.",
+        font=font("regular", 36),
+        fill=MUTED,
     )
-    rounded(draw, (1240, 760, 1824, 830), 10, fill=ACCENT_SOFT, outline=ACCENT, width=1)
-    draw.text((1264, 795), "There is no modelled price impact term.", font=font("regular", 22), fill=ACCENT)
-    # The URL is long, and at the size the other slides use it runs off the
-    # right edge of the frame. Shrink it until it fits the column.
-    url_size = 22
-    while url_size > 12 and text_width(draw, TOOL_URL, font("mono", url_size)) > 1824 - 1240:
-        url_size -= 2
-    draw.text((1240, 866), TOOL_URL, font=font("mono", url_size), fill=ACCENT)
+
+    rows = [
+        ("01", "The fee the pool publishes", f"{check['fee']} bps"),
+        ("02", f"The measured allowance ({check['samples']} swaps)", f"{check['allowance']} bps"),
+        ("03", f"Estimated shortfall, tolerance {check['tolerance']}", f"{check['shortfall']} bps"),
+        ("04", "Expected headroom against the tolerance", f"{check['headroom']} bps"),
+    ]
+    y = 470
+    for index, label, value in rows:
+        draw.text((left, y), index, font=font("mono", 22), fill=ACCENT)
+        draw.text((left + 70, y), label, font=font("regular", 26), fill=MUTED)
+        draw.text((left + 70 + 640, y), value, font=font("semibold", 26), fill=TEXT, anchor="ra")
+        draw.line((left + 70, y + 48, left + 710, y + 48), fill=BORDER, width=1)
+        y += 74
+
+    draw.text(
+        (left, 800),
+        "No account, no key, no gas, no custody.",
+        font=font("regular", 28),
+        fill=TEXT,
+    )
+    rounded(draw, (left, 850, left + 520, 916), 10, fill=ACCENT_SOFT, outline=ACCENT, width=1)
+    draw.text((left + 22, 873), "There is no modelled price impact term.", font=font("regular", 21), fill=ACCENT)
+    draw.text((left, 940), TOOL_URL, font=font("mono", 20), fill=ACCENT)
     image.save(path)
 
 
@@ -866,8 +874,8 @@ def slide_close(facts: dict, path: str) -> None:
 
 
 RENDERERS = {
+    "hook": slide_hook,
     "title": slide_title,
-    "dataset": slide_dataset,
     "cost": slide_cost,
     "protection": slide_protection,
     "usdg": slide_usdg,
@@ -989,7 +997,7 @@ def caption_style() -> str:
     )
 
 
-def render_scene(scene: dict, facts: dict, directory: str) -> str:
+def render_scene(scene: dict, facts: dict, directory: str, fade_in: bool = False, fade_out: bool = False) -> str:
     """One scene: the slide, the narration, the captions, the motion."""
     slide = os.path.join(directory, scene["id"] + ".png")
     RENDERERS[scene["kind"]](facts, slide)
@@ -1003,9 +1011,11 @@ def render_scene(scene: dict, facts: dict, directory: str) -> str:
         # A slow push in, so the frame is not a still image.
         "zoompan=z='min(zoom+0.00045,1.06)':d=%d:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         ":s=%dx%d:fps=%d" % (frames, WIDTH, HEIGHT, FPS),
-        "fade=t=in:st=0:d=0.45",
-        "fade=t=out:st=%.2f:d=0.45" % max(0.0, total - 0.45),
     ]
+    if fade_in:
+        filters.append("fade=t=in:st=0:d=0.6")
+    if fade_out:
+        filters.append("fade=t=out:st=%.2f:d=0.6" % max(0.0, total - 0.6))
     if captions:
         # The caption path is passed relative to the build directory and
         # ffmpeg is run there: the filter argument parser splits on the
@@ -1030,6 +1040,12 @@ def render_scene(scene: dict, facts: dict, directory: str) -> str:
         "[v]",
         "-map",
         "1:a",
+        # The narration is shorter than the scene by design. The silence
+        # is padded to the video length so that every part has streams of
+        # the same duration, which is what the crossfade in the concat
+        # step needs to keep picture and voice aligned.
+        "-af",
+        "apad",
         "-t",
         f"{total:.3f}",
         "-c:v",
@@ -1057,30 +1073,47 @@ def render_scene(scene: dict, facts: dict, directory: str) -> str:
 
 
 def concat(parts: list[str], output: str) -> None:
-    listing = os.path.join(BUILD, "parts.txt")
-    with open(listing, "w", encoding="utf-8") as handle:
-        for part in parts:
-            handle.write(f"file '{part.replace(chr(92), '/')}'\n")
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-y",
-            "-loglevel",
-            "error",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            listing,
-            "-c",
-            "copy",
-            "-movflags",
-            "+faststart",
-            output,
-        ],
-        check=True,
-    )
+    """Join the scenes with a crossfade on the picture and on the voice."""
+    duration = 0.5
+    command = ["ffmpeg", "-y", "-loglevel", "error"]
+    for part in parts:
+        command += ["-i", part]
+    filters = []
+    video = "[0:v]"
+    audio = "[0:a]"
+    offset = 0.0
+    for index in range(1, len(parts)):
+        offset += duration_of(parts[index - 1]) - duration
+        filters.append(
+            f"{video}[{index}:v]xfade=transition=fade:duration={duration}:offset={offset:.3f}[v{index}]"
+        )
+        filters.append(f"{audio}[{index}:a]acrossfade=d={duration}[a{index}]")
+        video = f"[v{index}]"
+        audio = f"[a{index}]"
+    command += [
+        "-filter_complex",
+        ";".join(filters),
+        "-map",
+        video,
+        "-map",
+        audio,
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "21",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "160k",
+        "-movflags",
+        "+faststart",
+        output,
+    ]
+    subprocess.run(command, check=True)
 
 
 def write_narration(scenes: list[dict], facts: dict) -> None:
@@ -1137,8 +1170,14 @@ def main() -> int:
         return 0
 
     parts = []
-    for scene in scenes:
-        part = render_scene(scene, facts, BUILD)
+    for position, scene in enumerate(scenes):
+        part = render_scene(
+            scene,
+            facts,
+            BUILD,
+            fade_in=position == 0,
+            fade_out=position == len(scenes) - 1,
+        )
         parts.append(part)
         print(f"scene {scene['id']}: {duration_of(part):.2f}s")
     os.makedirs(os.path.dirname(arguments.out), exist_ok=True)
