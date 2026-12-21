@@ -25,16 +25,17 @@ copied number goes stale the moment the collector commits a window.
 | The independent reimplementation request | Written down as a task with the input, the expected output and every precision rule | A diff from somebody else (H7) |
 | The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
 | The Buildathon registration | Done on December 16, 2026 | Nothing |
-| The buildathon project entry | Created and public on December 16, 2026, with the name, the description, the progress note, the tech stack, the category and the GitHub link | The demo video (H5) |
+| The buildathon project entry | Created and public on December 16, 2026, with the name, the description, the progress note, the tech stack, the category and the GitHub link | The demo video upload (H5) |
 | The five official questions | Not asked | A person in the Arbitrum Discord (H3) |
 | The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
-| The demo video | Scripted | A voice (H5) |
+| The demo video | Rendered on December 18, 2026: `media/execution-index-demo.mp4`, narrated and captioned | A person to upload it to the project entry (H5) |
 | The wallet key | In `.secrets/wallet.json` on one machine, ignored by git, not backed up anywhere | A person: a copy on paper or on a second offline medium |
 
-Two things need a person today, and both are small: ask the five questions
-in the Arbitrum Discord (H3), and write the wallet key on paper. The
-registration (H2) was completed on December 16, 2026, the project entry is
-public, and the deployment (H4) is done, so what a judge can see on the day
+Three things need a person today, and all are small: ask the five questions
+in the Arbitrum Discord (H3), upload the rendered demo video to the project
+entry (H5), and write the wallet key on paper. The registration (H2) was
+completed on December 16, 2026, the project entry is public, and the
+deployment (H4) is done, so what a judge can see on the day
 no longer depends on a faucet.
 
 The wallet key is the one item with no deadline attached to it that still
@@ -151,15 +152,16 @@ made from the dashboard during the build window.
 and public at `https://arbitrum-saopaulo.hackquest.io/projects/Execution-Index`.
 It carries the project name, the one line intro, the full description, the
 progress note, the tech stack (Python, Solidity, Web3), the DeFi category,
-the team leader and the GitHub link. The project page shows the entry as
-"Below Entry Standard" because the demo video is missing, which is H5.
+the team leader and the GitHub link. The project page showed the entry as
+"Below Entry Standard" while the demo video was missing; the video is now
+rendered (H5) and only the upload is left.
 
 Three things on that form still need a person, and only one of them is
 needed before the window opens:
 
 | Field | State | What it needs |
 |---|---|---|
-| The demo video | Empty | The 90 second recording, H5, the script is in `README.md` section 12 |
+| The demo video | Rendered, `media/execution-index-demo.mp4` | The upload, H5 |
 | The wallet | Not connected | A wallet connection in the founder's own browser. The wallet address is already in the registration form and the page does not need it to be connected twice, so this is a low priority |
 | The pitch video | Empty | Optional, and not required by the entry standard |
 
@@ -298,14 +300,24 @@ or `https://sepoliafaucet.com`, which ask for a GitHub login and ask for
 nothing else. Any source of testnet ETH is acceptable: the deployment
 costs a fraction of a cent and the contract is the same contract.
 
-## H5. Record the demo (ninety seconds, twice)
+## H5. Upload the demo video (rendered on December 18, 2026)
 
-The demo script is in `README.md` section 12. It is written to be spoken,
-not read. The numbers in it are the published ones and they are checked
-by the test suite.
+**The video is rendered.** It is `media/execution-index-demo.mp4`, two
+minutes and nine seconds, 1080p, with a spoken narration and burned in
+captions, and the cover image for the form is
+`media/execution-index-demo-cover.png`. It is produced by
+`scripts/make_demo_video.py` from the published artifacts, so every
+number it shows and every number it speaks is read from the publication
+rather than typed in, and the narration text is written out in
+`media/demo/narration.txt` for review.
 
-Rehearse it twice with a timer. Then once with a colleague who has not
-seen the project, and ask them the three questions it invites:
+What a person still has to do is upload it: the HackQuest project entry's
+demo video field takes the file, and that is a form submission on a
+signed in account.
+
+The longer script in `README.md` section 12 is the source for a spoken
+pitch, and it stays useful if the video is ever re-recorded by hand. The
+three questions it invites are worth having answers ready for:
 
 1. How do you know the fee is right?
 2. How do you know the reference price is right?
