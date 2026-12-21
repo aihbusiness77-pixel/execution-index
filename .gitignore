@@ -82,3 +82,4 @@ data/raw/selector_lookup.json
 media/demo/build/
 media/*.mp4
 media/*.png
+media/*.html
