@@ -97,6 +97,9 @@ jobs:
       - name: Check that the measured size curves are reproduced from the archive
         run: python scripts/verify_pool_curves.py
 
+      - name: Check that the M4 attribution reproduces
+        run: python scripts/verify_m4_attribution.py
+
       - name: Check that the audit of the removed constant-product term reproduces
         run: python scripts/old_estimator_audit.py --check
 

@@ -101,7 +101,7 @@ class TestTheFile(unittest.TestCase):
     def test_the_reproduction_entry_point_runs_it(self) -> None:
         reproduce = read(REPRODUCE)
         self.assertIn("validation/independent_m3.py", reproduce)
-        self.assertIn("9/9", reproduce)
+        self.assertIn("9/10", reproduce)
 
 
 class TestTheRules(unittest.TestCase):

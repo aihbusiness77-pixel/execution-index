@@ -749,6 +749,16 @@ reimplement the decoder that recovers the bound from the calldata, and it
 says so; a wrong decoding is invisible to it, and what it catches is a
 wrong aggregation, filter, percentile or rounding.
 
+**The ordering proxy, decomposed.** M4's ordering effect is a difference
+of two shortfalls, which reads as additive although the shortfalls are
+multiplicative. The exact decomposition is own shortfall plus pure ordering
+plus an interaction term, and the published proxy drops the interaction.
+`scripts/m4_attribution.py` computes the three terms in exact rational
+arithmetic for all 114,125 headline swaps: the identity holds with 0
+errors, the interaction is negligible (p99 0.0025 basis points against an
+ordering p99 of 7.37), and the replayed proxy matches the published M4
+block field for field. The additive reading of M4 is therefore justified.
+
 **Independent reimplementation.** Status: open. A second implementation of
 M1, by a second person or in a second language, on at least one pool over
 one day, with the outputs diffed, is the single highest value contribution

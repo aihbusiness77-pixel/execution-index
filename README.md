@@ -493,8 +493,8 @@ bash scripts/reproduce.sh
 That rebuilds every published number from the committed archive, offline,
 and checks it against the published summary. It needs Python 3.11 and
 nothing else: no packages, no API keys, no paid services, no gas. It runs
-nine checks, the last two of which re-derive every published number with an
-implementation that shares no code with the production package.
+ten checks, two of which re-derive published numbers with implementations
+that share no code with the production package.
 
 To do the same against the live chain, collecting a fresh window as well:
 

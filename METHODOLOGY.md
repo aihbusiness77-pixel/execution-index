@@ -497,6 +497,40 @@ a wrong rounding, and it does not catch a wrong decoding. The decoder's own
 evidence is elsewhere: no successful swap violated its own bound, which is
 what a decoder that mixed up the arguments would produce.
 
+### 5.11 The M4 attribution
+
+M4 reports the intra-block ordering effect as the difference of two
+shortfalls, the block-start shortfall minus the pre-swap shortfall. That
+difference reads as if the cost were additive, but the shortfalls are
+multiplicative. With `g` the swap's own shortfall and `p` the price move from
+the block start to the pre-swap mid, both signed in basis point units, the
+exact identity is
+
+    block shortfall = g + p + g * p / 10,000
+
+with the sign of the direction on the product. The published proxy drops the
+third term. `scripts/m4_attribution.py` computes all three terms
+independently in exact rational arithmetic and checks the identity as a
+rational for every swap.
+
+| Check | Result |
+|---|---|
+| Headline swaps decomposed | 114,125 |
+| The exact identity | 0 errors, the residual is zero as a rational |
+| The replayed proxy against the published M4 block | Every field matches: n, median, p10, p90, p99, mean, min, max |
+| Swaps first in their block | 93,660, so the ordering effect is zero by construction for them |
+| The interaction term, p99 | 0.0025 basis points |
+| The interaction term, largest magnitude | 47,842.32 basis points, in the extreme tail where both factors are extreme |
+| Swaps with an interaction above 0.1 basis points | 0.029% |
+| Swaps with an interaction above 1 basis point | 0.001% |
+| The interaction as a share of the ordering proxy, median | 0.05%, p99 0.32% |
+
+The reading is that the additive interpretation of M4 is justified: the
+dropped term is negligible for almost every swap, and the handful of extreme
+values come from swaps where both the own shortfall and the ordering move
+are already extreme. The published M4 number does not move, and the
+analysis is pinned to the windows of its publication like the others.
+
 ## 6. Known limitations, published not optional
 
 | Limitation | Consequence |
@@ -534,6 +568,7 @@ what a decoder that mixed up the arguments would produce.
 | 2026-12-16 | The tail statement on the first figure is computed from the published shares, and the median ordering effect on the third figure is read from the published summary | The first figure said that no swap reached the fifty or the hundred basis point threshold. It was a hand written sentence and it was wrong: thirteen headline swaps were worse than fifty basis points and three were worse than a hundred. The chart now states the published shares, 0.011 percent and 0.003 percent, and the median ordering effect on the third figure is read from the summary instead of being typed in. A number typed by hand into a chart is a number that goes stale without anybody noticing, and the test suite now refuses one. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 | 2026-12-16 | Section 5.9 publishes the full-archive independent audit, as a validation that runs on every push | Every published number comes out of one pipeline, and a pipeline that is wrong is wrong consistently. `validation/independent_audit.py` re-derives all of them from the committed archive with code that shares nothing with the production package, and compares all 174,030 published rows one by one: 174 comparisons pass and the worst difference in a row is zero. This is a validation and not a change to the method. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 | 2026-12-21 | Section 5.10 publishes the M3 cross check, as a validation that runs on every push | M3 was the one published block the independent audit did not cover. `validation/independent_m3.py` recounts it from the decoded columns of the row table with its own counting, exact rational headroom, nearest-rank percentile and rounding, and all 29 published values match, including the partition identity of the 1,645 recovered orders. It does not reimplement the decoder, and it says so. This is a validation and not a change to the method. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
+| 2026-12-21 | Section 5.11 publishes the M4 attribution, as a dated analysis pinned to the published windows | M4 reports the ordering effect as the difference of two shortfalls, which reads as additive while the shortfalls are multiplicative. The exact decomposition into own shortfall, pure ordering and interaction is computed for all 114,125 headline swaps, the identity is checked as a rational with 0 errors, and the interaction term is negligible: p99 of 0.0025 basis points against an ordering p99 of 7.37. The replay of the proxy matches the published M4 block field for field, so the analysis also confirms what M4 says. The analysis is an addition and it is pinned. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count

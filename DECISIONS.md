@@ -1220,6 +1220,28 @@ This is not a method change: no metric definition, threshold, filter, fee
 treatment or published number changed, and the publication
 `2026-12-15T095811Z` is the same artifact with the same digest.
 
+## D49. The M4 ordering proxy is validated by an exact decomposition, not by traces
+
+M4 reports the ordering effect as the difference of two shortfalls. The
+original plan was to bound that proxy against a traced sample, and it cannot
+be done: public Arbitrum endpoints serve no traces and no archive state, and
+the budget is zero. The offline alternative is exact and stronger for the
+question the proxy raises. The shortfalls are multiplicative, so the exact
+identity is block = own + pure ordering + interaction, and the published
+proxy drops the interaction.
+
+`scripts/m4_attribution.py` computes the three terms independently in exact
+rational arithmetic and checks the identity as a rational for every
+headline swap: 0 errors over 114,125 swaps. The interaction term is
+negligible, with a p99 of 0.0025 basis points against an ordering p99 of
+7.37, and the replay of the proxy matches the published M4 block field for
+field. The additive reading of M4 is therefore justified, and the analysis
+is pinned and reproducible.
+
+This is not a method change: no metric definition, threshold, filter, fee
+treatment or published number changed, and the publication
+`2026-12-15T095811Z` is the same artifact with the same digest.
+
 ## Open questions
 
 | ID | Question | Owner | State on December 16, 2026 |
