@@ -463,6 +463,40 @@ over the whole archive rather than over one pool. It does not close the gap
 that only an external implementation closes, and the request for one stays
 open.
 
+### 5.10 The M3 cross check
+
+M3 is the trader's own protection, and its published block is arithmetic
+over the decoded bound columns of the row table: how many swaps carry a
+recovered order, how many of those set no bound, how many bounds were
+validated or invalid, how much headroom was left, and how many bounds were
+exhausted. `validation/independent_m3.py` recounts all of it with its own
+code: its own counting, exact rational headroom instead of the pipeline's
+floating point steps, its own nearest-rank percentile and its own rounding,
+and it compares the result with the published M3 block field by field.
+
+| Check | Result |
+|---|---|
+| Recovered orders | 1,645 of 114,125 headline swaps, 1.441% coverage |
+| Exact output orders | 42, 2.553% of the recovered |
+| No bound set | 346, 21.033% of the recovered |
+| Bounded swaps | 1,257, of which 1,255 validated and 2 invalid |
+| Violated bounds | 0 |
+| Headroom exhausted | 872, 69.482% of the validated |
+| The headroom distribution | n, median, p10, p90, p99, mean, min and max all match |
+| The excess shortfall of the exhausted swaps | n, median, p10, p90, p99, mean, min and max all match |
+
+29 comparisons pass. The count identity is checked as well: the recovered
+orders partition into the unset bounds, the negative bounds, the bounded
+swaps, the exact-output orders and the orders with no bound argument, and
+the bounded swaps split into validated and invalid.
+
+What it cannot catch is the decoder that recovers the bound from the router
+calldata: this check starts from the decoded columns, as the published page
+does. It catches a wrong aggregation, a wrong filter, a wrong percentile or
+a wrong rounding, and it does not catch a wrong decoding. The decoder's own
+evidence is elsewhere: no successful swap violated its own bound, which is
+what a decoder that mixed up the arguments would produce.
+
 ## 6. Known limitations, published not optional
 
 | Limitation | Consequence |
@@ -499,6 +533,7 @@ open.
 | 2026-12-16 | The pre-trade estimate is rebuilt on measured curves, and the constant product size impact term is removed | The page estimated the cost of a trade as the fee, plus a constant-product planning allowance, plus a published excess percentile, and the allowance was never checked against the measurement it sat next to. In the deepest USDG pool it overstated the cost of a 10,000 US dollar trade by a factor of 1,841 against the measured median gross shortfall of the same swaps, and 12,812 against the measured median excess; the same formula was live on the ten pools the page listed, where it put the cost of that trade in USDC/USDT at 241.747 basis points against a measured median excess of 0.0653. The estimate now uses the pool's fee and the measured excess shortfall of that pool at that notional size, over the committed archive, with the fallbacks and the sample counts stated on the page. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest, and the market buckets of the new file are the published M2 buckets while its headline is the published M1 distribution. The audit of the removed term is `scripts/old_estimator_audit.py` |
 | 2026-12-16 | The tail statement on the first figure is computed from the published shares, and the median ordering effect on the third figure is read from the published summary | The first figure said that no swap reached the fifty or the hundred basis point threshold. It was a hand written sentence and it was wrong: thirteen headline swaps were worse than fifty basis points and three were worse than a hundred. The chart now states the published shares, 0.011 percent and 0.003 percent, and the median ordering effect on the third figure is read from the summary instead of being typed in. A number typed by hand into a chart is a number that goes stale without anybody noticing, and the test suite now refuses one. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 | 2026-12-16 | Section 5.9 publishes the full-archive independent audit, as a validation that runs on every push | Every published number comes out of one pipeline, and a pipeline that is wrong is wrong consistently. `validation/independent_audit.py` re-derives all of them from the committed archive with code that shares nothing with the production package, and compares all 174,030 published rows one by one: 174 comparisons pass and the worst difference in a row is zero. This is a validation and not a change to the method. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
+| 2026-12-21 | Section 5.10 publishes the M3 cross check, as a validation that runs on every push | M3 was the one published block the independent audit did not cover. `validation/independent_m3.py` recounts it from the decoded columns of the row table with its own counting, exact rational headroom, nearest-rank percentile and rounding, and all 29 published values match, including the partition identity of the 1,645 recovered orders. It does not reimplement the decoder, and it says so. This is a validation and not a change to the method. No metric definition, threshold, filter, fee treatment or published number changed: the publication `2026-12-15T095811Z` is the same artifact with the same digest |
 
 The second row is recorded because it happened before this commit, not
 after it. The draft in `docs/planning/METHODOLOGY.md` defined M3 as a count

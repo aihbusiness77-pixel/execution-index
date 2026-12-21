@@ -53,36 +53,40 @@ if [ "$COLLECT" = "1" ]; then
   echo "5/5 checking the published numbers against the archive"
   "$PYTHON" scripts/verify_published.py
 else
-  echo "1/8 rebuilding the published numbers from the committed archive"
+  echo "1/9 rebuilding the published numbers from the committed archive"
   "$PYTHON" scripts/verify_published.py
 
   echo
-  echo "2/8 replaying the golden fixtures"
+  echo "2/9 replaying the golden fixtures"
   "$PYTHON" scripts/verify_fixtures.py
 
   echo
-  echo "3/8 verifying the external reproduction task"
+  echo "3/9 verifying the external reproduction task"
   "$PYTHON" scripts/make_repro_task.py --verify
 
   echo
-  echo "4/8 reproducing the reference price sensitivity"
+  echo "4/9 reproducing the reference price sensitivity"
   "$PYTHON" scripts/verify_reference_sensitivity.py
 
   echo
-  echo "5/8 reproducing the USDG benchmark"
+  echo "5/9 reproducing the USDG benchmark"
   "$PYTHON" scripts/verify_usdg_benchmark.py
 
   echo
-  echo "6/8 reproducing the measured size curves the Check page estimates from"
+  echo "6/9 reproducing the measured size curves the Check page estimates from"
   "$PYTHON" scripts/verify_pool_curves.py
 
   echo
-  echo "7/8 auditing the removed constant-product term against the old page"
+  echo "7/9 auditing the removed constant-product term against the old page"
   "$PYTHON" scripts/old_estimator_audit.py --check
 
   echo
-  echo "8/8 re-deriving every published number with an implementation that shares no code"
+  echo "8/9 re-deriving every published number with an implementation that shares no code"
   "$PYTHON" validation/independent_audit.py
+
+  echo
+  echo "9/9 recounting M3, the trader's own protection, from the row table"
+  "$PYTHON" validation/independent_m3.py
 fi
 
 echo

@@ -1193,6 +1193,33 @@ catches a coding error, a stale artifact and a decoding error over the whole
 archive. Only an external implementation closes the remaining gap, and
 `docs/REPRODUCE-M1.md` still asks for one.
 
+## D48. M3 gets its own independent recount, and the decoder is out of its scope
+
+The rule from D47 is that no published number is accepted because the
+pipeline that produced it agrees with itself. The full-archive audit covers
+coverage, M1, M2, the row table, the release digest, the USDG benchmark and
+the size curves. M3, the trader's own protection, is a different computation
+over different columns, and it had no second implementation.
+
+`validation/independent_m3.py` recounts the whole M3 block from the decoded
+columns of the row table with its own counting, exact rational headroom
+instead of floating point steps, its own nearest-rank percentile and its own
+rounding. All 29 published values match, and the partition identity of the
+1,645 recovered orders is checked as well. It is the ninth step of
+`scripts/reproduce.sh` and it runs on every push.
+
+What it deliberately does not do is reimplement the decoder that recovers
+the bound from the router calldata. It starts from the decoded columns, as
+the published page does, so a wrong decoding is invisible to it. What it
+catches is a wrong aggregation, a wrong filter, a wrong percentile or a
+wrong rounding. The decoder's consistency evidence is separate: no
+successful swap violated its own bound, which a decoder that mixed up the
+arguments would produce.
+
+This is not a method change: no metric definition, threshold, filter, fee
+treatment or published number changed, and the publication
+`2026-12-15T095811Z` is the same artifact with the same digest.
+
 ## Open questions
 
 | ID | Question | Owner | State on December 16, 2026 |

@@ -739,6 +739,16 @@ stale artifact and a decoding error over the whole archive, and it does not
 catch a misconception held twice. The difference from the cross check above
 is its coverage, not its independence.
 
+**M3, recounted.** The audit above does not cover M3, the trader's own
+protection, which is a different computation over different columns.
+`validation/independent_m3.py` recounts the whole block from the decoded
+columns of the row table with its own counting, exact rational headroom,
+nearest-rank percentile and rounding: all 29 published values match,
+including the partition of the 1,645 recovered orders. It does not
+reimplement the decoder that recovers the bound from the calldata, and it
+says so; a wrong decoding is invisible to it, and what it catches is a
+wrong aggregation, filter, percentile or rounding.
+
 **Independent reimplementation.** Status: open. A second implementation of
 M1, by a second person or in a second language, on at least one pool over
 one day, with the outputs diffed, is the single highest value contribution

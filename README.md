@@ -474,6 +474,14 @@ runner. The same caveat applies: the author wrote both, so it catches a
 coding error, a stale artifact and a decoding error, and it does not catch
 a misconception held twice.
 
+M3 gets the same treatment in `validation/independent_m3.py`. It recounts
+the trader's protection block from the decoded columns of the row table
+with its own counting, its own exact rational headroom and its own
+percentile rule, and compares all 29 published values. It does not
+reimplement the decoder that recovers the bound from the calldata, and it
+says so: a wrong decoding is invisible to it. What it catches is a wrong
+aggregation, a wrong filter or a wrong rounding.
+
 ## 8. Reproduction
 
 ```bash
@@ -485,7 +493,7 @@ bash scripts/reproduce.sh
 That rebuilds every published number from the committed archive, offline,
 and checks it against the published summary. It needs Python 3.11 and
 nothing else: no packages, no API keys, no paid services, no gas. It runs
-eight checks, the last of which re-derives every published number with an
+nine checks, the last two of which re-derive every published number with an
 implementation that shares no code with the production package.
 
 To do the same against the live chain, collecting a fresh window as well:

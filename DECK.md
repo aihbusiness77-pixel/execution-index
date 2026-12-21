@@ -231,6 +231,7 @@ Speaker notes:
 - Every publication kept on chain
 - External reimplementation task published
 - Every published number re-derived independently
+- M3 recounted by a second implementation
 
 Speaker notes:
 

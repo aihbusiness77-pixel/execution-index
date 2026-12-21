@@ -103,6 +103,9 @@ jobs:
       - name: Check that every published number survives an independent re-derivation
         run: python validation/independent_audit.py --require-row-table
 
+      - name: Check that M3 survives an independent recount
+        run: python validation/independent_m3.py --require-row-table
+
       - name: Check that the committed contract is what the compiler produces
         run: |
           # The compiled artifact is committed so that the project can

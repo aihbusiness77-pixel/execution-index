@@ -67,7 +67,7 @@ class TestTheIndependentAudit(unittest.TestCase):
     def test_the_audit_is_part_of_the_reproduction_entry_point(self) -> None:
         reproduce = read(REPRODUCE)
         self.assertIn("validation/independent_audit.py", reproduce)
-        self.assertIn("8/8", reproduce)
+        self.assertIn("8/9", reproduce)
 
     def test_the_audit_states_what_it_cannot_catch(self) -> None:
         """A cross check that shares an author cannot close the misconception gap."""
