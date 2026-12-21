@@ -1,0 +1,230 @@
+{
+  "attribution_method": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+  "candidates": [
+    {
+      "address": "0x6a000f20005980200259b80c5102003040001068",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 24562,
+      "code_markers": [],
+      "pool_protocols": {
+        "camelot_v3": 747,
+        "ramses_v3": 80,
+        "uniswap_v3": 3110
+      },
+      "pools": 24,
+      "selectors": [
+        {
+          "selector": "0xe3ead59e",
+          "swaps": 3659
+        },
+        {
+          "selector": "0x876a02f6",
+          "swaps": 271
+        },
+        {
+          "selector": "0x7f457675",
+          "swaps": 7
+        }
+      ],
+      "swaps": 3937
+    },
+    {
+      "address": "0xe200007fb83b7916a300dfa97c00000073e2edd2",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 17623,
+      "code_markers": [],
+      "pool_protocols": {
+        "camelot_v3": 745,
+        "ramses_v3": 135,
+        "uniswap_v3": 2407
+      },
+      "pools": 34,
+      "selectors": [
+        {
+          "selector": "0x7ef30000",
+          "swaps": 738
+        },
+        {
+          "selector": "0x8f014202",
+          "swaps": 54
+        },
+        {
+          "selector": "0x8f014602",
+          "swaps": 40
+        },
+        {
+          "selector": "0x8f005d00",
+          "swaps": 38
+        }
+      ],
+      "swaps": 3287
+    },
+    {
+      "address": "0xac2ffe0628b74e49bebabf27a2731a262a4b9159",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 6124,
+      "code_markers": [],
+      "pool_protocols": {
+        "uniswap_v3": 2903
+      },
+      "pools": 1,
+      "selectors": [
+        {
+          "selector": "0xbe542586",
+          "swaps": 2903
+        }
+      ],
+      "swaps": 2903
+    },
+    {
+      "address": "0xea84593154d5834ef39b832bf9745126771861a2",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 20119,
+      "code_markers": [],
+      "pool_protocols": {
+        "camelot_v3": 158,
+        "ramses_v3": 527,
+        "uniswap_v3": 1278
+      },
+      "pools": 20,
+      "selectors": [
+        {
+          "selector": "0x755f317c",
+          "swaps": 1963
+        }
+      ],
+      "swaps": 1963
+    },
+    {
+      "address": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 18652,
+      "code_markers": [
+        "owner",
+        "Address not whitelisted"
+      ],
+      "pool_protocols": {
+        "camelot_v3": 392,
+        "ramses_v3": 50,
+        "uniswap_v3": 1029
+      },
+      "pools": 29,
+      "selectors": [
+        {
+          "selector": "0xe21fd0e9",
+          "swaps": 1471
+        }
+      ],
+      "swaps": 1471
+    },
+    {
+      "address": "0x32a4e6384c44687f9061977c662949779a39e802",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 21250,
+      "code_markers": [
+        "owner",
+        "Ownable2Step"
+      ],
+      "pool_protocols": {
+        "camelot_v3": 59,
+        "ramses_v3": 14,
+        "uniswap_v3": 1145
+      },
+      "pools": 30,
+      "selectors": [
+        {
+          "selector": "0x00000001",
+          "swaps": 1218
+        }
+      ],
+      "swaps": 1218
+    },
+    {
+      "address": "0x1069eeb62e2f4bb2c6fe3989c2db16dadaefdf18",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 8928,
+      "code_markers": [],
+      "pool_protocols": {
+        "camelot_v3": 44,
+        "ramses_v3": 15,
+        "uniswap_v3": 1052
+      },
+      "pools": 27,
+      "selectors": [
+        {
+          "selector": "0xc1c0e9c4",
+          "swaps": 1111
+        }
+      ],
+      "swaps": 1111
+    },
+    {
+      "address": "0x99e034d4fa7960553a980bcd11e6fa1cb4ee94e1",
+      "attribution": "none: no verifiable public source answered for this address. The explorer refuses automated access (Cloudflare) and no open mirror was found, so no protocol name is claimed.",
+      "code_bytes": 2595,
+      "code_markers": [],
+      "pool_protocols": {
+        "camelot_v3": 740,
+        "uniswap_v3": 13
+      },
+      "pools": 4,
+      "selectors": [
+        {
+          "selector": "0xa602d357",
+          "swaps": 753
+        }
+      ],
+      "swaps": 753
+    }
+  ],
+  "code_read_on": "2026-12-21 from https://arb1.arbitrum.io/rpc",
+  "definition": "the largest transaction destinations that the venue registry does not name, with the facts that can be measured about them and no protocol label that a verifiable source does not support",
+  "publication_label": "2026-12-15T095811Z",
+  "registry_changed": false,
+  "why_not": "a label changes M5, a published number, so labels are applied with the next publication rather than to the pinned one",
+  "windows": [
+    "swaps_20261214T001115Z",
+    "swaps_20261214T232520Z",
+    "swaps_20261214T234110Z",
+    "swaps_20261215T005459Z",
+    "swaps_20261215T020227Z",
+    "swaps_20261215T023502Z",
+    "swaps_20261215T041130Z",
+    "swaps_20261215T043038Z",
+    "swaps_20261215T044007Z",
+    "swaps_20261215T054159Z",
+    "swaps_20261215T055019Z",
+    "swaps_20261215T060023Z",
+    "swaps_20261215T061010Z",
+    "swaps_20261215T062010Z",
+    "swaps_20261215T063011Z",
+    "swaps_20261215T064012Z",
+    "swaps_20261215T065015Z",
+    "swaps_20261215T070017Z",
+    "swaps_20261215T071011Z",
+    "swaps_20261215T072014Z",
+    "swaps_20261215T073013Z",
+    "swaps_20261215T074011Z",
+    "swaps_20261215T075008Z",
+    "swaps_20261215T080013Z",
+    "swaps_20261215T081010Z",
+    "swaps_20261215T082018Z",
+    "swaps_20261215T083011Z",
+    "swaps_20261215T084013Z",
+    "swaps_20261215T084117Z",
+    "swaps_20261215T085007Z",
+    "swaps_20261215T085053Z",
+    "swaps_20261215T090016Z",
+    "swaps_20261215T090106Z",
+    "swaps_20261215T091007Z",
+    "swaps_20261215T091050Z",
+    "swaps_20261215T092010Z",
+    "swaps_20261215T092058Z",
+    "swaps_20261215T093017Z",
+    "swaps_20261215T093106Z",
+    "swaps_20261215T094010Z",
+    "swaps_20261215T094056Z",
+    "swaps_20261215T095009Z",
+    "swaps_20261215T095103Z"
+  ]
+}
