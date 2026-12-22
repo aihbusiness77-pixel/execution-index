@@ -26,7 +26,7 @@ copied number goes stale the moment the collector commits a window.
 | The contract, the signer, the deployment | Deployed on both testnets on 2026-12-16, read back and checked against the published numbers, with the addresses in the README and in `data/deployments.json` | Nothing |
 | The Buildathon registration | Done on December 16, 2026 | Nothing |
 | The buildathon project entry | Created and public on December 16, 2026, with the name, the description, the progress note, the tech stack, the category and the GitHub link | The demo video upload (H5) |
-| The five official questions | Not asked | A person in the Arbitrum Discord (H3) |
+| The five official questions | Sent on December 22, 2026 to `openhouse@arbitrum.foundation` (the Discord account is suspended, so the email was used) | An answer from the organisers |
 | The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
 | The demo video | Rendered on December 18, 2026: `media/execution-index-demo.mp4`, narrated and captioned | A person to upload it to the project entry (H5) |
 | The wallet key | In `.secrets/wallet.json` on one machine, ignored by git, not backed up anywhere | A person: a copy on paper or on a second offline medium |
