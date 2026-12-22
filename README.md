@@ -14,6 +14,28 @@ Repository: <https://github.com/aihbusiness77-pixel/execution-index>
 Dataset: [`data/archive/`](data/archive) · Method: [`METHODOLOGY.md`](METHODOLOGY.md)
 · Latest snapshot: [`snapshots/`](snapshots) · Paper: [`paper/index.md`](paper/index.md)
 
+## For a judge, in one minute
+
+1. **Try the tool**: <https://aihbusiness77-pixel.github.io/execution-index/>.
+   Pick `USDG → USDC`, a trade size of 10,000, and the median profile, then
+   run the estimate. Change the size or the percentile and watch the numbers
+   move, or try `USDC → WETH`, where two pools of the same pair are compared
+   side by side. Then pick `USDG → ARB` and see the same token cost far more
+   in a thin pool. No account, no key, no gas.
+2. **Check a claim**: <https://aihbusiness77-pixel.github.io/execution-index/proof.html>
+   carries the digest of the publication, the address of the contract that
+   attests it on chain, and the two commands that re-derive it.
+3. **Reproduce it**:
+   ```bash
+   git clone https://github.com/aihbusiness77-pixel/execution-index.git
+   cd execution-index
+   bash scripts/reproduce.sh
+   ```
+   Python 3.11, no packages, no API key, no network access.
+
+The rest of this file is the evidence for the claims above, in the order they
+were established.
+
 ---
 
 ## 1. Problem
