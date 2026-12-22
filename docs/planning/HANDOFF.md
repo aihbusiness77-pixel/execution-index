@@ -29,7 +29,7 @@ copied number goes stale the moment the collector commits a window.
 | The five official questions | Sent on December 22, 2026 to `openhouse@arbitrum.foundation` (the Discord account is suspended, so the email was used) | An answer from the organisers |
 | The Flashbots collaboration issue | Opened on 2026-12-16 as issue 208 in `flashbots/mev-research`, with the text as posted committed in `docs/FLASHOBOTS-ISSUE.md` | Nothing (H6) |
 | The demo video | Rendered on December 18, 2026: `media/execution-index-demo.mp4`, narrated and captioned | A person to upload it to the project entry (H5) |
-| The wallet key | In `.secrets/wallet.json` on one machine, ignored by git, not backed up anywhere | A person: a copy on paper or on a second offline medium |
+| The wallet key | Backed up by the owner and verified in MetaMask on December 22, 2026: the imported address matches | Nothing |
 
 Three things need a person today, and all are small: ask the five questions
 in the Arbitrum Discord (H3), upload the rendered demo video to the project
