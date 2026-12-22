@@ -232,7 +232,7 @@ Speaker notes:
 - External reimplementation task published
 - Every published number re-derived independently
 - M3 recounted by a second implementation
-- Proof of measurement page: digest, on-chain attestation, verify commands
+- Proof of measurement: digest, contract, commands
 
 Speaker notes:
 
