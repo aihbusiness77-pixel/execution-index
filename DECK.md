@@ -232,6 +232,7 @@ Speaker notes:
 - External reimplementation task published
 - Every published number re-derived independently
 - M3 recounted by a second implementation
+- Proof of measurement page: digest, on-chain attestation, verify commands
 
 Speaker notes:
 
@@ -304,4 +305,6 @@ Speaker notes:
 | 834 headline USDG swaps, 9 to 12 ppm against 1,373 to 2,582 ppm | `data/derived/usdg_benchmark.json` |
 | 174,069 events re-read, 0 mismatches | `data/validation/independent_m1.json` |
 | 174,030 published rows re-derived, 0 differences | `validation/independent_audit.py` |
+| 29 M3 values recounted, all matching | `validation/independent_m3.py` |
+| The M4 interaction term, p99 0.0025 bps against an ordering p99 of 7.37 | `data/derived/m4_attribution.json` |
 | Commit `3f2c4ec`, tag `pre-registration` | `git show pre-registration` |
