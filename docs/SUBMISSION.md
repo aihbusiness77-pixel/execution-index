@@ -96,8 +96,9 @@ The key is in `.secrets/wallet.json` on one machine. Do this once:
 4. After writing it, read it back and compare every character against the
    file before closing the file.
 
-Two testnet-only keys were pasted into a chat earlier and are burned: they
-hold nothing, they were never used, and they must never be funded.
+One rule for any other address: a wallet whose key has ever been shared
+anywhere, including a chat, is never funded again. The only wallet this
+project uses is the deployment wallet above.
 
 ## Making the external reimplementation more likely
 
