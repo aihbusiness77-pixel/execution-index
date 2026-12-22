@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Proof of measurement: what Execution Index published, the digest of every artifact, and how to re-derive it.">
+  <title>Execution Index - proof of measurement</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #090d12;
+      --surface: #111820;
+      --border: #293643;
+      --text: #f1f5f7;
+      --muted: #a7b3bf;
+      --quiet: #8493a1;
+      --accent: #67d9c4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
+    .mark {
+      width: 44px; height: 44px; border-radius: 8px; background: var(--accent);
+      color: #062721; font-weight: 700; display: grid; place-items: center;
+    }
+    .brand p { margin: 0; }
+    .brand .name { font-weight: 600; }
+    .brand .tag { color: var(--muted); font-size: 14px; }
+    h1 { font-size: 40px; font-weight: 300; margin: 0 0 8px; }
+    .lede { color: var(--muted); max-width: 720px; margin: 0 0 36px; }
+    h2 { font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 36px 0 10px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+    th { color: var(--muted); font-weight: 500; width: 38%; }
+    code { font-family: Consolas, "SFMono-Regular", monospace; font-size: 13.5px; color: var(--text); word-break: break-all; }
+    pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; overflow-x: auto; }
+    pre code { color: var(--accent); }
+    a { color: var(--accent); }
+    .note { color: var(--quiet); font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <span class="mark">EI</span>
+    <div>
+      <p class="name">Execution Index</p>
+      <p class="tag">Quoted price vs realized price, measured.</p>
+    </div>
+  </div>
+
+  <h1>Proof of measurement</h1>
+  <p class="lede">Every value on this page is read from the published artifacts, and every one of
+  them can be checked without trusting this project: the data is public, the digests are
+  published, and the commands at the bottom re-derive the numbers.</p>
+
+  <h2>What was measured</h2>
+  <table>
+    <tr><th>Publication</th><td><code>2026-12-15T095811Z</code></td></tr>
+    <tr><th>Collection windows</th><td>43, pinned by name in the publication</td></tr>
+    <tr><th>Blocks</th><td>439,124 covered, 0 missing</td></tr>
+    <tr><th>Swaps</th><td>174,030 measured, 114,125 at or above the 100 USD floor</td></tr>
+    <tr><th>Pools and transactions</th><td>39 pools, 166,726 distinct transactions</td></tr>
+  </table>
+
+  <h2>The digests</h2>
+  <table>
+    <tr><th>Published snapshot</th><td><code>be4bac6588c524304b208781ee2715d9f24786326e716e88b9267c85dcd6a01b</code></td></tr>
+    <tr><th>Published row table</th><td><code>cec71910d076a8ad194e435fb22ccc155420b4327ca7ccc7392d18a7db853bed</code>, 13,065,348 bytes</td></tr>
+    <tr><th>Archive in the repository</th><td>23,337,920 bytes of compressed raw windows</td></tr>
+  </table>
+  <p class="note">The snapshot digest is computed from the file on disk; the contract on chain
+  carries the same value, so the chain and the repository can be compared directly.</p>
+
+  <h2>Where the data is</h2>
+  <table>
+    <tr><th>The raw archive</th><td><code>data/archive/*.ndjson.xz</code> in the repository</td></tr>
+    <tr><th>The published row table</th><td><a href="https://github.com/aihbusiness77-pixel/execution-index/releases/tag/data-2026-12-15T095811Z">the release data-2026-12-15T095811Z</a></td></tr>
+    <tr><th>The snapshot</th><td><code>snapshots/published/2026-12-15T095811Z.json</code></td></tr>
+  </table>
+
+  <h2>What the contract carries</h2>
+  <table>
+    <tr><th>Network</th><th>Contract</th><th>Publication id</th></tr>
+    <tr><td>Arbitrum Sepolia</td><td><code>0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D</code></td><td>1</td></tr><tr><td>Robinhood Chain testnet</td><td><code>0xcC38F304c32c3A701E24Cb7adC76A4BD0fbdeB1D</code></td><td>1</td></tr>
+  </table>
+  <p class="note">The address is the same on both networks: the same publisher and nonce.
+  The contract stores the publication label, the metrics it was given and the snapshot digest.</p>
+
+  <h2>The method version</h2>
+  <table>
+    <tr><th>Pre-registration</th><td>commit <code>3f2c4ec</code>, tag <code>pre-registration</code></td></tr>
+    <tr><th>Changes after it</th><td><a href="https://github.com/aihbusiness77-pixel/execution-index/blob/main/METHODOLOGY.md">the change log in METHODOLOGY.md</a>, every row with its reason</td></tr>
+  </table>
+
+  <h2>How to verify it yourself</h2>
+  <pre><code>git clone github.com/aihbusiness77-pixel/execution-index
+cd execution-index
+python scripts/verify_published.py   # the numbers, from the committed archive
+bash scripts/reproduce.sh            # every check, one command</code></pre>
+  <p class="note">Python 3.11 and nothing else. No packages, no API key, no network access,
+  no gas.</p>
+</main>
+</body>
+</html>
