@@ -1,11 +1,11 @@
 :root {
   color-scheme: dark;
-  --page: #070b10;
-  --surface: #0f161e;
-  --surface-raised: #141d26;
-  --surface-soft: #0c131a;
-  --border: #24303c;
-  --border-strong: #36475a;
+  --page: #0d1420;
+  --surface: #131c2b;
+  --surface-raised: #182233;
+  --surface-soft: #101827;
+  --border: #2a3850;
+  --border-strong: #3d4f6b;
   --text: #f4f7f9;
   --muted: #aeb9c4;
   --quiet: #8b98a5;
@@ -1335,8 +1335,9 @@ tbody tr:last-child td {
 
 body {
   background:
-    radial-gradient(circle at 16% -10%, rgba(47, 120, 108, 0.16), transparent 34rem),
-    radial-gradient(circle at 92% 4%, rgba(60, 90, 150, 0.10), transparent 30rem),
+    radial-gradient(circle at 12% -8%, rgba(45, 150, 130, 0.20), transparent 36rem),
+    radial-gradient(circle at 88% -4%, rgba(120, 92, 220, 0.16), transparent 34rem),
+    radial-gradient(circle at 70% 110%, rgba(60, 110, 180, 0.10), transparent 40rem),
     var(--page);
   -webkit-font-smoothing: antialiased;
 }
