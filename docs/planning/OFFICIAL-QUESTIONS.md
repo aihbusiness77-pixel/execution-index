@@ -62,7 +62,8 @@ deployment satisfy the Robinhood Chain prize, or does that prize need a
 mainnet deployment?
 
 **4. Founder House.** The Founder House phase is in person in Sao Paulo,
-and I am one person with a full-time job and no travel budget. Are travel
+and I am one person with a full-time job. Travel is possible
+for me only if it is fully covered. Are travel
 costs covered for the Founder House awards, and if they are, is the award
 something an online participant can still be considered for? If travel is
 not covered, I will not enter that phase, and I would rather say so now
