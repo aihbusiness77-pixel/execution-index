@@ -32,9 +32,10 @@ Status values: `LOCKED`, `OPEN`, `SUPERSEDED`.
 
 ## D06: No travel. Founder House phase is out of scope
 
-- Status: LOCKED
+- Status: LOCKED, revisited on December 22, 2026
 - Rationale: the team has zero budget and no travel availability. This removes the $235K in person pool and the two Robinhood Chain awards ($30K Founder-in-Residence, $25K Innovation Award), which are all inside the in person phase.
 - Consequence: the target is the online Buildathon only: General Category ($30K/$15K/$10K), Promising Products ($7K/$5K/$3K) and the discretionary $30K grants pool.
+- Revisit: the founder has said that travel is possible if it is fully covered. The decision therefore now depends on the answer to O4, whether the Founder House award covers travel, and O4 is the first question to send. If it does, the in person phase and its prizes are back in scope, and the entry is prepared for both phases. Until the answer arrives, the online buildathon stays the target.
 
 ## D07: Measure on Arbitrum mainnet, deploy on testnets
 

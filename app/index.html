@@ -215,6 +215,23 @@
             </div>
           </dl>
 
+          <div class="pool-compare" id="pool-compare" hidden>
+            <h4>Compare the pools of this pair</h4>
+            <p class="pool-compare-note" id="pool-compare-note"></p>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Pool</th>
+                  <th scope="col">Fee</th>
+                  <th scope="col">Allowance</th>
+                  <th scope="col">Shortfall</th>
+                  <th scope="col">Swaps</th>
+                </tr>
+              </thead>
+              <tbody id="pool-compare-body"></tbody>
+            </table>
+          </div>
+
           <div class="method-line">
             <p><strong>Method:</strong> Check Estimate v2 — realized price = snapshot pool mid × (1 − (pool fee + measured excess percentile for the pool and size bucket) ÷ 10,000); headroom = tolerance − total.</p>
             <p id="estimated-cost">Estimated cost in USD is unavailable without JavaScript.</p>

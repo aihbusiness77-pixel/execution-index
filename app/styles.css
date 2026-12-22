@@ -1265,3 +1265,63 @@ tbody tr:last-child td {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The pool comparison: every pool of the selected pair, at the selected
+   size, ordered by the estimated shortfall. The cheapest row is the only
+   one in the accent colour, and the swaps column carries the sample count
+   that says how much measurement is behind each number. */
+.pool-compare {
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+
+.pool-compare h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.pool-compare-note {
+  margin: 0 0 12px;
+  color: var(--quiet);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pool-compare table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pool-compare th {
+  text-align: right;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pool-compare th:first-child,
+.pool-compare td:first-child {
+  text-align: left;
+}
+
+.pool-compare td {
+  text-align: right;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.pool-compare-best td {
+  color: var(--accent);
+}
+
+.pool-compare-best td:first-child::after {
+  content: " · lowest";
+  color: var(--quiet);
+  font-size: 12px;
+}

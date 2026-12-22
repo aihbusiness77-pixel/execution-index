@@ -384,3 +384,28 @@ class TestModelTransparency(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestThePoolComparison(unittest.TestCase):
+    """The comparison of every pool of a pair, at a size, on the page."""
+
+    def test_the_page_has_the_comparison(self) -> None:
+        page = read_text(PAGE)
+        self.assertIn('id="pool-compare"', page)
+        self.assertIn('id="pool-compare-body"', page)
+        self.assertIn('id="pool-compare-note"', page)
+
+    def test_every_row_is_measured_with_the_same_rule(self) -> None:
+        # The comparison must not invent a second estimator: it uses the
+        # same reference, the same fallback and the same sample minimum as
+        # the single pool estimate.
+        script = read_text(SCRIPT)
+        self.assertIn("function renderPoolComparison", script)
+        self.assertIn("referenceFor(pool, bucketName)", script)
+        self.assertIn("MEASURED.minSamples", script)
+
+    def test_the_comparison_shows_the_sample_count(self) -> None:
+        # A cheap number from three swaps is not a measurement, so the
+        # count is on every row and its scope is in the tooltip.
+        script = read_text(SCRIPT)
+        self.assertIn("samples.title = row.scope", script)

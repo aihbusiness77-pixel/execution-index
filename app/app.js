@@ -377,6 +377,9 @@
   const executionScope = document.getElementById("execution-scope");
   const headroomValue = document.getElementById("headroom-value");
   const estimatedCost = document.getElementById("estimated-cost");
+  const poolCompare = document.getElementById("pool-compare");
+  const poolCompareNote = document.getElementById("pool-compare-note");
+  const poolCompareBody = document.getElementById("pool-compare-body");
 
   const numberFormatter = new Intl.NumberFormat("en-US");
   const usdCostFormatter = new Intl.NumberFormat("en-US", {
@@ -549,6 +552,73 @@
       " bps, p99 " +
       formatBps(reference.values.p99) +
       " bps.";
+  }
+
+  /*
+   * The pools of this pair, at this size, side by side.
+   *
+   * Every pool is estimated with the same rule as the selected one: its
+   * fee plus the chosen percentile of its measured excess, the pool's own
+   * curve when it has enough swaps at this size and the market curve
+   * otherwise. The rows are ordered by the total, so the cheapest pool is
+   * first, and the sample count is shown on every row because a cheap
+   * number from three swaps is not a measurement.
+   */
+  function renderPoolComparison(input, bucketName) {
+    if (!poolCompare) {
+      return;
+    }
+    const matching = poolsForPair(input.tokenIn, input.tokenOut);
+    if (matching.length < 2) {
+      poolCompare.hidden = true;
+      poolCompareBody.replaceChildren();
+      return;
+    }
+    const rows = matching.map(function (pool) {
+      const fee = feeComponentFor(pool);
+      const reference = referenceFor(pool, bucketName);
+      const allowance = reference.values[input.profileKey];
+      return {
+        pool: pool,
+        fee: fee.bps,
+        allowance: allowance,
+        total: fee.bps + allowance,
+        n: reference.n,
+        scope: reference.scope,
+      };
+    });
+    rows.sort(function (left, right) {
+      return left.total - right.total || left.pool.id.localeCompare(right.pool.id);
+    });
+    poolCompareBody.replaceChildren();
+    rows.forEach(function (row, index) {
+      const tr = document.createElement("tr");
+      if (index === 0) {
+        tr.className = "pool-compare-best";
+      }
+      const name = document.createElement("td");
+      name.textContent = row.pool.protocol + " " + formatFeePercent(row.pool.feePpm);
+      const fee = document.createElement("td");
+      fee.textContent = formatBps(row.fee);
+      const allowance = document.createElement("td");
+      allowance.textContent = formatBps(row.allowance);
+      const total = document.createElement("td");
+      total.textContent = formatBps(row.total);
+      const samples = document.createElement("td");
+      samples.textContent = numberFormatter.format(row.n);
+      samples.title = row.scope;
+      tr.append(name, fee, allowance, total, samples);
+      poolCompareBody.appendChild(tr);
+    });
+    poolCompareNote.textContent =
+      "At $" +
+      numberFormatter.format(input.tradeSize) +
+      " with the " +
+      PROFILES[input.profileKey].label.toLowerCase() +
+      " profile, measured over the published archive. A pool with fewer than " +
+      MEASURED.minSamples +
+      " swaps at this size falls back to the market curve; the swaps column says which curve carried the number.";
+    poolCompare.hidden = false;
   }
 
   function formatFeePercent(feePpm) {
@@ -820,6 +890,10 @@
     executionValue.textContent = "Not available";
     headroomValue.textContent = "Not available";
     estimatedCost.textContent = "Estimated cost in USD is unavailable for this input.";
+    if (poolCompare) {
+      poolCompare.hidden = true;
+      poolCompareBody.replaceChildren();
+    }
   }
 
   function calculate() {
@@ -965,6 +1039,8 @@
       " allowance (" +
       reference.scope +
       ") · static snapshot, not a live quote";
+
+    renderPoolComparison(input, bucket.name);
   }
 
   function reset() {
