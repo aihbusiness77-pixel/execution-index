@@ -1069,6 +1069,6 @@ argument for reading the artifact.
 | First seven day continuous collection window | January 10, 2027 |
 | First weekly snapshot | January 15, 2027 |
 | Validation results against external labels | January 20, 2027 |
-| Independent reimplementation of M1 by a second person | Open, the task is written down, the highest value contribution the project asks for |
+| Independent reimplementation of M1 by a second person | Done on December 26, 2026 by an external implementer in JavaScript (Node 26.13.0): 2,739 scored rows agree field by field with the spec and frozen CSV at ba9296a; all summary statistics and threshold shares match. One documentation defect found and fixed: `docs/REPRODUCE-M1.md` printed `2^64` decimal for `2^192`; the formula itself uses `2^192`, corrected to `6277101735386680763835789423207666416102355444464034512896` (`1n << 192n`) |
 | A second look at the grey literature the first search did not cover | Done on December 16, 2026: it found a commercial competitor, F22. One more pass remains open before the submission |
 

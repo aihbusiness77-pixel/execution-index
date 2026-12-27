@@ -274,14 +274,17 @@ snapshot.
 ### 5.5 Cross check
 
 An independent implementation of M1 by a second person or a second language,
-on at least one pool over one day, with the outputs diffed. Status: open.
-
-The task is written down, so that it can be carried out rather than
-merely requested. `docs/REPRODUCE-M1.md` states the metric as an
-executable specification, and the repository holds the input, the
-expected output and the rules: one pool, one block range, 2,740 rows of
-chain data, and the expected per-swap and summary values. The package is
-built by `scripts/make_repro_task.py` and checked by
+on at least one pool over one day, with the outputs diffed. Status: done on
+December 26, 2026 by an external implementer in JavaScript (Node 26.13.0):
+2,739 scored rows agree field by field with the spec and frozen CSV at
+`ba9296a`; all summary statistics and threshold shares match (headline and
+unfiltered; gross and excess). The task remains written down so that a
+second independent implementation can be carried out rather than merely
+requested. `docs/REPRODUCE-M1.md` states the metric as an executable
+specification, and the repository holds the input, the expected output and
+the rules: one pool, one block range, 2,740 rows of chain data, and the
+expected per-swap and summary values. The package is built by
+`scripts/make_repro_task.py` and checked by
 `scripts/make_repro_task.py --verify`, which recomputes the expected
 output from the committed input and compares it with the committed
 expected output. A test carries a third implementation, written with
@@ -314,8 +317,11 @@ This is a weaker validation than an external one, and it is labelled that way
 everywhere it appears. A second implementation by the same author catches
 coding errors, stale artifacts and decoding errors. It cannot catch a
 misconception that the author holds twice, because both implementations would
-be wrong in the same direction and the diff would be clean. Only an external
-reimplementation closes that gap, so the request for one stays open.
+be wrong in the same direction and the diff would be clean. The external
+reimplementation closed that gap on December 26, 2026; the result is
+recorded in `docs/planning/FINDINGS.md` (F32) and decided in `DECISIONS.md`
+(D50), including the one documentation defect it found and the project's
+volunteer-only budget answer.
 
 ### 5.6 Reference price sensitivity
 

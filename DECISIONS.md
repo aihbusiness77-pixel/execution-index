@@ -1242,6 +1242,40 @@ This is not a method change: no metric definition, threshold, filter, fee
 treatment or published number changed, and the publication
 `2026-12-15T095811Z` is the same artifact with the same digest.
 
+## D50. External reimplementation of M1 succeeded on December 26, 2026, and the project stays volunteer-only
+
+The highest-value gap was an independent implementation of M1 by a second
+person, written without importing either Python implementation. On
+December 26, 2026 it was done: a JavaScript (Node 26.13.0) implementation
+reproduced M1 from the spec and the frozen CSV at `ba9296a` (the raw
+archive snapshot corresponding to tag `data-2026-12-15T095811Z`).
+
+Results:
+- All 2,739 scored rows agree field by field with the Python pipeline,
+  including USD notionals and floor flags.
+- All summary statistics and threshold shares match (headline and
+  unfiltered; gross and excess).
+- One documentation defect found and fixed: `docs/REPRODUCE-M1.md` printed
+  the decimal `2^64` (`18446744073709551616`) where the formula uses
+  `2^192`. Corrected to `6277101735386680763835789423207666416102355444464034512896`
+  (`1n << 192n`) with a warning not to type decimals by hand.
+- The external set covers blocks 533,063,585–533,113,584 (one seed,
+  headline swaps only); its headline medians are gross 5.3745 and excess
+  0.2651 bps against the full publication's gross 5.3804 and excess 0.4634
+  bps, consistent with a smaller, earlier sample over one pool range.
+
+Budget answer: the project is volunteer-only with zero budget. There is no
+budget of 5 USDC on Base for a separate Node checker, and none will be
+accepted without a public decision recorded here first. The external
+implementation was produced free of charge and remains the property of its
+author; the project only records the match and the fixed documentation
+defect.
+
+This closes the gap in D47/D48 that only an external implementation could
+close. No metric definition, threshold, filter, fee treatment or published
+number changed, and the publication `2026-12-15T095811Z` is the same
+artifact with the same digest.
+
 ## Open questions
 
 | ID | Question | Owner | State on December 16, 2026 |

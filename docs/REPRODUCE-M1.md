@@ -73,7 +73,8 @@ reference = (sqrt_price_x96^2 * 10^decimals0) / (2^192 * 10^decimals1)
 ```
 
 as a fraction of whole token1 per whole token0. `2^192` is
-`18446744073709551616`.
+`6277101735386680763835789423207666416102355444464034512896`.
+In JavaScript use `1n << 192n`; do not type the decimal expansion by hand.
 
 This is exact for Uniswap V3 style pools, because the pool price only
 changes when a swap touches it. The pool in this task is one of them.
