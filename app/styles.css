@@ -1,48 +1,56 @@
-/* Execution Index — Neo-Flux Design System.
+/* ========================================================================
+   EXECUTION INDEX — Neo-Flux Design System v2
    Revolutionary aesthetic: animated gradient mesh, glassmorphism,
-   neon accents, high-contrast typography, micro-interactions. */
+   neon accents, high-contrast typography, micro-interactions.
+   ======================================================================== */
 
+/* ─────────────────────────────────────────────────────────────
+   1. Design tokens
+   ───────────────────────────────────────────────────────────── */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* Core palette — deep navy ink background with neon teal accent */
-  --page: #f3f4f6;
-  --surface: #ffffff;
-  --surface-raised: #f9fafb;
-  --surface-soft: #eef2f7;
-  --border: #e5e7eb;
-  --border-strong: #d1d5db;
-  --text: #0f172a;
-  --text-strong: #020617;
-  --muted: #64748b;
-  --quiet: #94a3b8;
+  --page: #050a16;
+  --surface: #0a1222;
+  --surface-raised: #0f1a33;
+  --surface-soft: #0c1525;
+  --border: #1e2a4a;
+  --border-strong: #2d406a;
+  --text: #e2e8f0;
+  --text-strong: #ffffff;
+  --muted: #94a3b8;
+  --quiet: #64748b;
   --inverse: #ffffff;
 
-  /* Accent — electric teal with cyan shift */
-  --accent: #0891b2;
-  --accent-ink: #ccfbf1;
-  --accent-soft: #cffafe;
-  --accent-glow: rgba(14, 165, 233, 0.18);
-  --accent-glow-strong: rgba(14, 165, 233, 0.35);
+  /* Primary accent — electric cyan */
+  --accent: #00d9ff;
+  --accent-ink: #001a2e;
+  --accent-soft: #e0f7ff;
+  --accent-glow: rgba(0, 217, 255, 0.18);
+  --accent-glow-strong: rgba(0, 217, 255, 0.35);
 
   /* Secondary accent — electric violet */
-  --violet: #7c3aed;
+  --violet: #8b5cf6;
   --violet-soft: #f5f3ff;
-  --violet-glow: rgba(124, 58, 237, 0.16);
+  --violet-glow: rgba(139, 92, 246, 0.16);
 
-  --warning: #b45309;
+  /* Semantic colors */
+  --success: #22d3a6;
+  --success-soft: #ecfdf5;
+  --warning: #f5b942;
   --warning-soft: #fff7ed;
-  --danger: #dc2626;
+  --danger: #ef4444;
   --danger-soft: #fef2f2;
 
   /* Geometry */
   --radius: 16px;
   --radius-sm: 10px;
   --radius-lg: 24px;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.03);
-  --shadow: 0 10px 24px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.02);
-  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.10), 0 10px 20px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.15);
+  --shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 24px 48px rgba(0, 0, 0, 0.5), 0 10px 20px rgba(0, 0, 0, 0.3);
 
   /* Typography */
   --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -55,15 +63,23 @@
 }
 
 /* ========================================================================
-   2. Background mesh — animated radial glows
+   2. Reset & base
    ======================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   background:
-    radial-gradient(circle at 15% 10%, rgba(14, 165, 233, 0.16), transparent 42rem),
-    radial-gradient(circle at 85% -5%, rgba(124, 58, 237, 0.12), transparent 40rem),
-    radial-gradient(circle at 50% 110%, rgba(16, 185, 129, 0.08), transparent 46rem),
+    radial-gradient(circle at 15% 10%, rgba(0, 217, 255, 0.12), transparent 42rem),
+    radial-gradient(circle at 85% -5%, rgba(139, 92, 246, 0.10), transparent 40rem),
+    radial-gradient(circle at 50% 110%, rgba(16, 185, 129, 0.06), transparent 46rem),
     var(--page);
   color: var(--text);
   font-family: var(--sans);
@@ -81,7 +97,7 @@ a {
 }
 
 a:hover {
-  color: #0369a1;
+  color: #3fe0ff;
   transform: translateY(-1px);
 }
 
@@ -103,7 +119,7 @@ code {
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface-soft);
-  color: #0f172a;
+  color: #00d9ff;
   font-family: var(--mono);
   font-size: 0.88em;
 }
@@ -177,8 +193,8 @@ h4 {
   position: sticky;
   top: 0;
   z-index: 60;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.6);
-  background: rgba(255, 255, 255, 0.7);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.15);
+  background: rgba(5, 10, 22, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -210,7 +226,7 @@ h4 {
   font-size: 14px;
   font-weight: 900;
   letter-spacing: 0.06em;
-  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 217, 255, 0.35);
 }
 
 .brand-block h1 {
@@ -332,7 +348,7 @@ section {
 .panel {
   border: 1.5px solid var(--border);
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, #ffffff, #f8fafc);
+  background: linear-gradient(180deg, #0f1a33, #0a1222);
   box-shadow: var(--shadow);
   transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition-fast);
 }
@@ -399,7 +415,7 @@ section {
 .field label {
   display: block;
   margin-bottom: 10px;
-  color: #475569;
+  color: #94a3b8;
   font-size: 13.5px;
   font-weight: 700;
 }
@@ -409,7 +425,7 @@ section {
   width: 100%;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background-color: #ffffff;
+  background-color: #0a1222;
   color: var(--text);
 }
 
@@ -903,7 +919,7 @@ section {
 }
 
 .distribution-stats div:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1134,7 +1150,7 @@ tbody tr:last-child td {
    ======================================================================== */
 .site-footer {
   border-top: 1.5px solid var(--border);
-  background: #ffffff;
+  background: #0a1222;
 }
 
 .footer-inner {
@@ -1420,24 +1436,6 @@ tbody tr:last-child td {
   content: " · lowest";
   color: var(--quiet);
   font-size: 13px;
-}
-
-/* Refinement: subtle hover animations on interactive elements */
-.distribution-stats div:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-}
-
-.pool-compare tr:hover {
-  background: var(--surface-soft);
-}
-
-.price-cell:hover {
-  border-color: var(--accent);
-}
-
-.panel:hover .panel-heading h3 {
-  color: var(--accent);
 }
 
 /* ========================================================================
