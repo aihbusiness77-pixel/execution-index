@@ -6,9 +6,16 @@
   <meta name="description" content="Execution Index Check: estimate quoted versus realized swap execution on Arbitrum One from a public, reproducible measurement.">
   <title>Execution Index — Check</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="effects.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="mesh-bg">
+    <div class="mesh-blob"></div>
+    <div class="mesh-blob"></div>
+    <div class="mesh-blob"></div>
+  </div>
+  <div class="cursor-glow"></div>
   <a class="skip-link" href="#main-content">Skip to Check</a>
 
   <header class="site-header">
@@ -31,7 +38,7 @@
         </div>
         <div>
           <dt>Dataset</dt>
-          <dd>114,125 headline swaps</dd>
+          <dd data-count-target="114125">114,125 headline swaps</dd>
         </div>
       </dl>
     </div>
@@ -41,7 +48,7 @@
   </header>
 
   <main id="main-content" class="shell">
-    <section class="check-section" aria-labelledby="check-title">
+    <section class="check-section reveal" aria-labelledby="check-title">
       <div class="section-heading check-heading">
         <div>
           <p class="eyebrow">Product view</p>
@@ -51,7 +58,7 @@
       </div>
 
       <div class="workbench">
-        <article class="panel input-panel" aria-labelledby="input-title">
+        <article class="panel input-panel card-glow" aria-labelledby="input-title">
           <div class="panel-heading">
             <div>
               <p class="panel-index">01 / Inputs</p>
@@ -151,7 +158,7 @@
           </noscript>
         </article>
 
-        <article class="panel output-panel" aria-labelledby="output-title" aria-busy="false">
+        <article class="panel output-panel card-glow" aria-labelledby="output-title" aria-busy="false">
           <div class="panel-heading">
             <div>
               <p class="panel-index">02 / Estimate</p>
@@ -163,6 +170,9 @@
           <div class="estimate-state" id="estimate-state" role="status" aria-live="polite">
             <p id="estimate-verdict">Interactive estimate unavailable.</p>
             <p id="estimate-context">Enable JavaScript to calculate this view locally. No network request is made.</p>
+          </div>
+          <div class="progress-track" id="progress-track" style="display:none;">
+            <div class="progress-bar" id="progress-bar"></div>
           </div>
 
           <div class="price-comparison" aria-label="Quoted and realized price comparison">
@@ -240,7 +250,7 @@
       </div>
     </section>
 
-    <section class="panel distribution-panel" aria-labelledby="distribution-title">
+    <section class="panel distribution-panel reveal card-glow" aria-labelledby="distribution-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Published snapshot</p>
@@ -322,7 +332,7 @@
       <p class="source-note">Source: <code>data/derived/summary.json</code>, M1 <code>excess_beyond_disclosed_fee</code> and <code>excess_threshold_shares_pct</code>; generated 2026-12-15T17:31:46.219743+00:00. The corresponding narrative snapshot is <code>snapshots/published/2026-12-15T095811Z.md</code>.</p>
     </section>
 
-    <section class="panel usdg-panel" aria-labelledby="usdg-title">
+    <section class="panel usdg-panel reveal card-glow" aria-labelledby="usdg-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Stablecoin benchmark</p>
@@ -370,7 +380,7 @@
       <p class="source-note">Source: <code>data/derived/usdg_benchmark.json</code>, measured with the same method, the same fee treatment and the same arithmetic as the headline index, over the published collection windows. The pools are found by the USDG token address, not by name.</p>
     </section>
 
-    <section class="panel chain-panel" aria-labelledby="chain-title">
+    <section class="panel chain-panel reveal card-glow" aria-labelledby="chain-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">On chain</p>
@@ -399,7 +409,7 @@
       <p class="source-note" id="chain-note">The contract carries the numbers, the digest of the snapshot they came from and the method in one line. It computes nothing: it stores what the collector measured, and only the publisher can write. Each publication keeps the one before it, so the history of the index is on chain.</p>
     </section>
 
-    <section class="method-panel" aria-labelledby="method-title">
+    <section class="panel method-panel reveal card-glow" aria-labelledby="method-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Pre-registered method</p>
@@ -447,7 +457,7 @@
       </ol>
     </section>
 
-    <section class="panel reproduce-panel" aria-labelledby="reproduce-title">
+    <section class="panel reproduce-panel reveal card-glow" aria-labelledby="reproduce-title">
       <div class="reproduce-layout">
         <div>
           <p class="eyebrow">Public inputs</p>
