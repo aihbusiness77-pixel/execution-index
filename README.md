@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/brand/execution-index-lockup-dark.png">
+    <img src="media/brand/execution-index-lockup-light.png" alt="Execution Index" width="560">
+  </picture>
+</p>
+
 # Execution Index
 
 **Quoted price vs realized price, measured.**

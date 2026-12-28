@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 480" width="1600" height="480" role="img" aria-label="Execution Index">
+  <rect width="1600" height="480" fill="#F6F7F9"/>
+  <g transform="translate(165 64)">
+    <rect width="352" height="352" rx="77" fill="#111315"/>
+    <path d="M155 359 V155 H359 M155 257 H273 M155 359 H359"
+          fill="none" stroke="#F6F7F9" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"
+          transform="scale(0.6875)"/>
+    <rect x="322" y="228" width="66" height="58" rx="16" fill="#E3452F" transform="scale(0.6875)"/>
+  </g>
+  <text x="563" y="292" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+        font-size="112" font-weight="800" letter-spacing="-3" fill="#111315">Execution Index<tspan fill="#E3452F">.</tspan></text>
+</svg>
