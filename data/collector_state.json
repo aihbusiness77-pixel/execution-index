@@ -1,6 +1,6 @@
 {
   "endpoint": "https://arb1.arbitrum.io/rpc",
-  "last_block": 538633287,
-  "last_run": "2027-01-01T11:12:42.434535+00:00",
-  "records": 699
+  "last_block": 538635328,
+  "last_run": "2027-01-01T11:22:16.108653+00:00",
+  "records": 500
 }
