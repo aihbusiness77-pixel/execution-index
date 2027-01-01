@@ -1,0 +1,18 @@
+{
+  "blocks": 2215,
+  "calldata_stored": true,
+  "collected_at": "2027-01-01T10:12:21.434155+00:00",
+  "endpoint": "https://arb1.arbitrum.io/rpc",
+  "file": "swaps_20270101T101010Z.ndjson",
+  "from_block": 538618687,
+  "head_block": 538620901,
+  "head_timestamp": 1798798208,
+  "pools": 47,
+  "pools_failed": [],
+  "pools_with_fee_change": 0,
+  "records": 447,
+  "state_endpoint": "https://arbitrum.gateway.tenderly.co",
+  "to_block": 538620901,
+  "transactions_decoded": 447,
+  "transactions_requested": 422
+}
